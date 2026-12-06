@@ -1,8 +1,8 @@
 const D={name:'Nama Kamu',role:'Web Developer & Creative',year:2026,
 bio:'Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat objek D di bagian atas script.',
 heroImg:'',photo:'',cv:'#',email:'',formEndpoint:'',
-edu:[{t:'Nama Universitas',s:'Program Studi',y:'2025 – Sekarang',g:'Mahasiswa'},{t:'Nama Sekolah',s:'Jurusan',y:'2021 – 2024',g:'SMK'}],
-exp:[{t:'Posisi Terbaru',s:'Perusahaan / Komunitas',y:'2026',g:'Peran'},{t:'Posisi Sebelumnya',s:'Perusahaan / Komunitas',y:'2025',g:'Magang'},{t:'Kegiatan Lain',s:'Organisasi',y:'2024',g:'Anggota'}],
+edu:[{o:'Universitas Terbuka',t:'Sistem Informasi (SKOM)',s:'Perguruan Tinggi',y:'2026 – Sekarang',g:'Mahasiswa',l:'img/edu-ut.png'},{o:'SMK Miftahul Bariyyah',t:'Teknik Kendaraan Ringan (TKR)',s:'Sekolah Menengah Kejuruan',y:'2022 – 2025',g:'Lulusan',l:'img/edu-smk.png'},{o:'SMP Alfiah Nahdlatul Ulama',t:'Sekolah Menengah Pertama',s:'Pendidikan Menengah',y:'2019 – 2022',g:'Lulusan',l:'img/edu-smp.png'},{o:'SDN 2 Cirangkong',t:'Sekolah Dasar',s:'Pendidikan Dasar',y:'2013 – 2019',g:'Lulusan',l:'img/edu-sd.png'}],
+exp:Array.from({length:9},(_,i)=>({o:'Nama Perusahaan '+(i+1),t:['UI/UX Designer','Web Developer','Teknisi Otomotif','Asisten Praktikum','Admin Jaringan'][i%5],s:'Kota · Bidang Kerja',y:String(2026-Math.floor(i/2)),g:['Internship','Freelance','Community','Speaker','Member'][i%5],l:''})),
 projects:[1,2,3,4,5,6].map(i=>({t:'Judul Proyek '+i,d:'Deskripsi singkat proyek: apa masalahnya dan apa hasilnya.',tags:['HTML','CSS','JS']})),
 certs:[1,2,3,4,5,6].map(i=>({t:'Nama Sertifikat '+i,d:'Penerbit · Bulan Tahun',tags:[]})),
 awards:[1,2,3,4,5].map(i=>({t:'Nama Penghargaan '+i,d:'Penyelenggara · Tahun',tags:[]})),
@@ -14,8 +14,12 @@ document.title=D.name+' | Portofolio';$('#hrole').textContent=D.role;$('#nm').te
 $('#ft').textContent='© '+D.year+' '+D.name+'. All Rights Reserved.';
 if(D.heroImg){$('#home').style.backgroundImage='linear-gradient(#0006,#0009),url('+D.heroImg+')';$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
 $('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'">':'<div style="text-align:center;color:#6b78b8;font-size:.8rem">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<div>Foto kamu menyusul</div></div>';
-const tl=(a)=>a.map((x,i)=>'<li><span class="n">'+(i+1)+'</span><div><b>'+E(x.t)+'</b><span class="s">'+E(x.s)+'</span><br><span class="chip">'+E(x.y)+'</span><span class="chip">'+E(x.g)+'</span></div></li>').join('');
+const tl=a=>a.map((x,i)=>'<li><span class="n">'+(i+1)+'</span><div><div class="hd">'+(x.l?'<img class="lg" src="'+E(x.l)+'" alt="">':'<span class="lg lp">'+E(x.o.slice(-1))+'</span>')+'<b>'+E(x.o)+'</b><span class="chip">'+E(x.y)+'</span></div><div class="ti">'+E(x.t)+'</div><div class="x"><span class="s">'+E(x.s)+'</span><br><span class="chip">'+E(x.g)+'</span></div></div></li>').join('');
 $('#edu').innerHTML=tl(D.edu);$('#exp').innerHTML=tl(D.exp);
+const cyc=(id,ms,d)=>{const ul=$(id),li=[...ul.children],w=ul.parentElement;let i=d||0,vis=0,hov=0;const st=()=>{li.forEach((e,k)=>e.classList.toggle('a',k===i));const mx=Math.max(0,ul.scrollHeight-w.clientHeight);ul.style.transform='translateY('+(-Math.min(mx,Math.max(0,li[i].offsetTop-26)))+'px)'};st();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(vis&&!hov){i=(i+1)%li.length;st()}},ms);
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(w);w.onpointerenter=()=>hov=1;w.onpointerleave=()=>hov=0;addEventListener('resize',st)};
+cyc('#edu',2600);cyc('#exp',2000,1);
 $('#folders').innerHTML=[['Projects',D.projects],['Certificates',D.certs],['Awards',D.awards]].map(f=>'<div class="fd rv"><div class="bk"></div>'+[0,1,2].map(i=>'<div class="pk" style="--i:'+i+';--r:'+[-7,3,9][i]+'deg"></div>').join('')+'<div class="fr"><div><b>'+f[1].length+'</b>'+f[0]+'</div><span>∞</span></div></div>').join('');
 const card=x=>'<div class="pc"><div class="ph">'+PH+'<span>Gambar menyusul</span></div><div class="bd"><b>'+E(x.t)+'</b><p>'+E(x.d)+'</p>'+x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')+'</div></div>';
 $('#panels').innerHTML=['projects','certs','awards'].map((k,i)=>'<div class="pn'+(i?'':' on')+'" id="p-'+k+'"><button class="ar l" aria-label="Sebelumnya">‹</button><div class="rail">'+D[k].map(card).join('')+'</div><button class="ar r" aria-label="Berikutnya">›</button></div>').join('');
@@ -37,8 +41,6 @@ $('#kf').onsubmit=e=>{e.preventDefault();C.unshift({n:$('#n2').value.trim(),t:$(
 /* animasi */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15});
 $$('.rv,.fd,#inter,#gal').forEach(e=>io.observe(e));
-const fo=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('f',x.isIntersecting)),{rootMargin:'-38% 0px -38% 0px'});
-$$('.tl li').forEach(e=>fo.observe(e));
 const nav=$('#nav'),gh=$('#ghost'),ls=$$('nav a');
 const mv=a=>{gh.style.transform='translateX('+(a.offsetLeft+a.offsetWidth/2-10)+'px)'};
 const so=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const id=x.target.id;ls.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));nav.classList.toggle('lt',id==='portfolio'||id==='contact');mv($('nav a.on'))}),{rootMargin:'-45% 0px -50% 0px'});
