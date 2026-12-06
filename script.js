@@ -1,6 +1,6 @@
 const D={name:'Nama Kamu',role:'Web Developer & Creative',year:2026,
 bio:'Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat objek D di bagian atas script.',
-heroImg:'',photo:'',cv:'#',email:'',formEndpoint:'',
+heroImg:'',photo:'img/foto.png',cv:'#',email:'',formEndpoint:'',
 edu:[{o:'SDN 2 Cirangkong',t:'Sekolah Dasar',s:'Pendidikan Dasar',y:'2013 – 2019',g:'Lulusan',l:'img/edu-sd.png'},{o:'SMP Alfiah Nahdlatul Ulama',t:'Sekolah Menengah Pertama',s:'Pendidikan Menengah',y:'2019 – 2022',g:'Lulusan',l:'img/edu-smp.png'},{o:'SMK Miftahul Bariyyah',t:'Teknik Kendaraan Ringan (TKR)',s:'Sekolah Menengah Kejuruan',y:'2022 – 2025',g:'Lulusan',l:'img/edu-smk.png'},{o:'Universitas Terbuka',t:'Sistem Informasi (SKOM)',s:'Perguruan Tinggi',y:'2026 – Sekarang',g:'Mahasiswa',l:'img/edu-ut.png'}],
 exp:Array.from({length:9},(_,i)=>({o:'Nama Perusahaan '+(i+1),t:['UI/UX Designer','Web Developer','Teknisi Otomotif','Asisten Praktikum','Admin Jaringan'][i%5],s:'Kota · Bidang Kerja',y:String(2022+Math.floor(i/2)),g:['Internship','Freelance','Community','Speaker','Member'][i%5],l:''})),
 projects:[1,2,3,4,5,6].map(i=>({t:'Judul Proyek '+i,d:'Deskripsi singkat proyek: apa masalahnya dan apa hasilnya.',tags:['HTML','CSS','JS']})),
