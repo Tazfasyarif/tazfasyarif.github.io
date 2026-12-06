@@ -62,16 +62,22 @@ const typeRole=()=>{if(typed)return;typed=1;if(RM){hr.textContent=full;return}hr
 new IntersectionObserver(es=>es.forEach(x=>{$('#home').classList.toggle('go',x.isIntersecting);if(x.isIntersecting)typeRole()}),{threshold:.3}).observe($('#home'));
 /* folder berkas: klik -> mekar, klik foto -> tampil besar */
 const FK=[['projects','Projects'],['certs','Certificates'],['awards','Awards']];
-$('#folders').innerHTML=FK.map(([k,nm],fi)=>{const Ls=D[k],n=Math.min(4,Ls.length);
-return '<div class="fd rv" data-k="'+k+'" tabindex="0" role="button" aria-expanded="false" aria-label="Buka folder '+nm+'" style="--k:'+fi+'"><div class="bk"></div>'+
-Ls.slice(0,n).map((x,i)=>'<div class="pk" data-i="'+i+'" style="--i:'+i+';--r:'+((i%2?1:-1)*(1.6+i*.5)).toFixed(1)+'deg">'+(x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'<span class="cp">'+E(x.t)+'</span></div>').join('')+
-'<div class="fr"><div><b>'+Ls.length+'</b>'+nm+'</div><span class="pl">+</span></div></div>'}).join('');
+const BK='M0 70Q0 48 22 48H218C244 48 240 0 266 0H458Q480 0 480 22V363Q480 385 458 385H22Q0 385 0 363Z',FRP='M0 127Q0 105 22 105H178C206 105 204 153 232 153H458Q480 153 480 175V363Q480 385 458 385H22Q0 385 0 363Z';
+const DEFS='<svg class="fd-defs" aria-hidden="true"><defs><linearGradient id="gbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d404b"/><stop offset="1" stop-color="#1a1c25"/></linearGradient><clipPath id="cfr" clipPathUnits="objectBoundingBox"><path transform="scale(.0020833 .0025974)" d="'+FRP+'"/></clipPath></defs></svg>';
+const MO='<svg viewBox="0 0 30 12" aria-hidden="true"><circle cx="6" cy="6" r="4"/><circle cx="15" cy="6" r="4"/><circle cx="24" cy="6" r="4"/></svg>';
+/* tiap folder menampilkan 4 item teratas di array (taruh yang terbaru paling atas) */
+$('#folders').innerHTML=DEFS+FK.map(([k,nm],fi)=>{const Ls=D[k],n=Math.min(4,Ls.length);
+return '<div class="fd rv" data-k="'+k+'" tabindex="0" role="button" aria-expanded="false" aria-label="Buka folder '+nm+'" style="--k:'+fi+'">'+
+'<svg class="sh bk" viewBox="0 0 480 385" preserveAspectRatio="none" aria-hidden="true"><path d="'+BK+'" fill="url(#gbk)" stroke="rgba(255,255,255,.14)" vector-effect="non-scaling-stroke"/></svg>'+
+'<div class="pks">'+Ls.slice(0,n).map((x,i)=>'<div class="pk" data-i="'+i+'" style="--j:'+i+'">'+(x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'<span class="cp">'+E(x.t)+'</span></div>').join('')+'</div>'+
+'<div class="fr"><div class="gl"></div><svg class="sh" viewBox="0 0 480 385" preserveAspectRatio="none" aria-hidden="true"><path d="'+FRP+'" vector-effect="non-scaling-stroke"/></svg><div class="lbl"><b>'+Ls.length+'</b><span>'+nm+'</span></div><span class="mo" title="Lihat semua '+nm+'">'+MO+'</span></div></div>'}).join('');
 const fw=$('#folders'),fds=$$('.fd');
 const setOpen=(f,o)=>{f.classList.toggle('open',o);f.setAttribute('aria-expanded',o)};
-const closeAll=()=>{fds.forEach(f=>setOpen(f,false));fw.classList.remove('has-open')};
-fw.addEventListener('click',e=>{const f=e.target.closest('.fd');if(!f)return;const pk=e.target.closest('.pk');
-if(pk&&f.classList.contains('open')){openLB(f.dataset.k,+pk.dataset.i,f);return}
-const o=!f.classList.contains('open');closeAll();if(o){setOpen(f,true);fw.classList.add('has-open');setTimeout(()=>{const r=f.getBoundingClientRect();if(r.top<290||r.bottom>innerHeight-30)scrollTo({top:r.bottom+scrollY-innerHeight*.78,behavior:'smooth'})},80)}});
+const closeAll=()=>fds.forEach(f=>setOpen(f,false));
+fw.addEventListener('click',e=>{const f=e.target.closest('.fd');if(!f)return;const pk=e.target.closest('.pk'),isOpen=f.classList.contains('open');
+if(pk&&isOpen){openLB(f.dataset.k,+pk.dataset.i,f);return}
+if(isOpen&&e.target.closest('.mo')){const b=$('#seg [data-t="'+f.dataset.k+'"]');b&&b.click();closeAll();$('#portfolio').scrollIntoView({behavior:'smooth'});return}
+closeAll();if(!isOpen){setOpen(f,true);setTimeout(()=>{const r=f.getBoundingClientRect(),up=r.width*.34;if(r.top-up<90||r.bottom>innerHeight-24)scrollTo({top:scrollY+r.top-up-(innerHeight-(r.height+up))/2,behavior:'smooth'})},80)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.fd')&&!e.target.closest('.lb'))closeAll()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('fd')||e.target.classList.contains('pc'))){e.preventDefault();e.target.click()}});
 $('#panels').addEventListener('click',e=>{const c=e.target.closest('.pc');if(c)openLB(c.dataset.k,+c.dataset.i,c)});
