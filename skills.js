@@ -17,7 +17,14 @@ const SK=[
 const root=document.getElementById('skills-chart'),sec=document.getElementById('skills');if(!root||!sec)return;
 const N=SK.length,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const trend=document.getElementById('skT'),avg=document.getElementById('skAvg');
-const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',GREEN='#2dff9f',CYAN='#22d3ee';
+const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+/* warna mengikuti 4 mode tema sidebar (var --g1/--g2 di CSS <- --th1/--th2 yang diset sidebar.js) */
+let C1=[106,166,255],C2=[76,130,255],TX=[200,220,255],K1='',K2='';
+const q1=a=>'rgba('+C1+','+a+')',q2=a=>'rgba('+C2+','+a+')',qt=a=>'rgba('+TX+','+a+')';
+const readTheme=()=>{const cs=getComputedStyle(sec),p=v=>cs.getPropertyValue(v).trim().split(/\s+/).map(Number),a=p('--g1r'),b=p('--g2r');
+ if(a.length===3&&!a.some(isNaN))C1=a;if(b.length===3&&!b.some(isNaN))C2=b;
+ TX=C1.map(v=>Math.round(v+(255-v)*.62));K1='rgb('+C1+')';K2='rgb('+C2+')'};
+readTheme();
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 root.innerHTML='<div class="sk-scr"><canvas class="sk-cv" aria-hidden="true"></canvas></div>'+
@@ -52,18 +59,18 @@ const resize=()=>{const w=Math.round(root.clientWidth);if(!w)return;
  for(let k=0;k<N-1;k++){const dx=xs[k+1]-xs[k],a=xs[k]+dx/3,b=ys[k]+M[k]*dx/3,c=xs[k+1]-dx/3,d=ys[k+1]-M[k+1]*dx/3;
   lp.bezierCurveTo(a,b,c,d,xs[k+1],ys[k+1]);ap.bezierCurveTo(a,b,c,d,xs[k+1],ys[k+1])}
  ap.lineTo(xs[N-1],T+ih);ap.closePath();
- gLine=cx.createLinearGradient(xs[0],0,xs[N-1],0);gLine.addColorStop(0,GREEN);gLine.addColorStop(1,CYAN);
- gArea=cx.createLinearGradient(0,T,0,T+ih);gArea.addColorStop(0,'rgba(45,255,159,.26)');gArea.addColorStop(1,'rgba(34,211,238,0)');
+ gLine=cx.createLinearGradient(xs[0],0,xs[N-1],0);gLine.addColorStop(0,K1);gLine.addColorStop(1,K2);
+ gArea=cx.createLinearGradient(0,T,0,T+ih);gArea.addColorStop(0,q1(.26));gArea.addColorStop(1,q2(0));
  /* layer statis (grid, label sumbu) digambar sekali */
  gridC=document.createElement('canvas');gridC.width=cv.width;gridC.height=cv.height;
  const g=gridC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.font='10px '+MONO;g.textBaseline='middle';
- for(let k=0;k<=4;k++){const y=T+ih*(1-k/4);g.strokeStyle=k===0?'rgba(45,255,159,.3)':'rgba(45,255,159,.09)';g.lineWidth=1;
+ for(let k=0;k<=4;k++){const y=T+ih*(1-k/4);g.strokeStyle=k===0?q1(.3):q1(.09);g.lineWidth=1;
   g.beginPath();g.moveTo(L,y+.5);g.lineTo(W-R,y+.5);g.stroke();
-  g.fillStyle='rgba(150,255,205,.45)';g.textAlign='right';g.fillText(String(k*25),L-8,y)}
- g.setLineDash([2,5]);g.strokeStyle='rgba(34,211,238,.12)';
+  g.fillStyle=qt(.45);g.textAlign='right';g.fillText(String(k*25),L-8,y)}
+ g.setLineDash([2,5]);g.strokeStyle=q2(.12);
  g.textAlign='center';
  for(let i=0;i<N;i++){g.beginPath();g.moveTo(xs[i]+.5,T);g.lineTo(xs[i]+.5,T+ih);g.stroke();
-  g.fillStyle='rgba(150,255,205,.4)';g.fillText(String(i+1).padStart(2,'0'),xs[i],H-9)}
+  g.fillStyle=qt(.4);g.fillText(String(i+1).padStart(2,'0'),xs[i],H-9)}
  draw()};
 
 const draw=()=>{if(!W)return;
@@ -72,27 +79,27 @@ const draw=()=>{if(!W)return;
  /* garis + area (di-clip sampai posisi trace) */
  cx.save();cx.beginPath();cx.rect(0,0,Math.min(W,rx+(tr>=1?30:0)),H);cx.clip();
  cx.fillStyle=gArea;cx.fill(ap);cx.lineJoin='round';cx.lineCap='round';
- cx.strokeStyle='rgba(45,255,159,.15)';cx.lineWidth=9;cx.stroke(lp);
+ cx.strokeStyle=q1(.15);cx.lineWidth=9;cx.stroke(lp);
  cx.strokeStyle=gLine;cx.lineWidth=2.2;cx.stroke(lp);cx.restore();
  /* scanner halus setelah trace selesai */
  const sa=reduced?0:clamp((t-3)/.8);let idx=-1;
  if(sa>0){const ph=((t-3)/7.5)%1,sx=x0+(x1-x0)*ph,al=Math.sin(Math.PI*ph)*sa;idx=Math.round(ph*(N-1));
-  const bg=cx.createLinearGradient(sx-46,0,sx,0);bg.addColorStop(0,'rgba(34,211,238,0)');bg.addColorStop(1,'rgba(34,211,238,'+(.09*al)+')');
+  const bg=cx.createLinearGradient(sx-46,0,sx,0);bg.addColorStop(0,q2(0));bg.addColorStop(1,q2(.09*al));
   cx.fillStyle=bg;cx.fillRect(sx-46,T,46,H-T-B);
-  const vg=cx.createLinearGradient(0,T,0,H-B);vg.addColorStop(0,'rgba(34,211,238,0)');vg.addColorStop(.5,'rgba(34,211,238,'+(.55*al)+')');vg.addColorStop(1,'rgba(34,211,238,0)');
+  const vg=cx.createLinearGradient(0,T,0,H-B);vg.addColorStop(0,q2(0));vg.addColorStop(.5,q2(.55*al));vg.addColorStop(1,q2(0));
   cx.fillStyle=vg;cx.fillRect(sx-.5,T,1,H-T-B);
   const sy=yAt(sx);cx.globalAlpha=al;cx.fillStyle='#fff';cx.beginPath();cx.arc(sx,sy,2.6,0,6.2832);cx.fill();
-  cx.strokeStyle=CYAN;cx.lineWidth=1.2;cx.beginPath();cx.arc(sx,sy,6,0,6.2832);cx.stroke();cx.globalAlpha=1}
+  cx.strokeStyle=K2;cx.lineWidth=1.2;cx.beginPath();cx.arc(sx,sy,6,0,6.2832);cx.stroke();cx.globalAlpha=1}
  /* titik skill + label persen */
  cx.font='600 11px '+MONO;cx.textAlign='center';cx.textBaseline='alphabetic';
  for(let i=0;i<N;i++){const a=clamp((rx-xs[i])/26);if(!a)continue;const act=i===hi;
   cx.globalAlpha=a;
-  if(act){cx.strokeStyle='rgba(45,255,159,.45)';cx.lineWidth=1;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(xs[i]+.5,T);cx.lineTo(xs[i]+.5,H-B);cx.stroke();cx.setLineDash([]);
-   cx.fillStyle='rgba(45,255,159,.16)';cx.beginPath();cx.arc(xs[i],ys[i],11,0,6.2832);cx.fill()}
-  cx.fillStyle='#04120c';cx.strokeStyle=act?'#fff':GREEN;cx.lineWidth=2;cx.beginPath();cx.arc(xs[i],ys[i],act?5.5:4,0,6.2832);cx.fill();cx.stroke();
-  cx.fillStyle=act?'#fff':'rgba(205,255,228,.9)';cx.fillText(Math.round(vals[i])+'%',xs[i],ys[i]-(act?15:11));cx.globalAlpha=1}
+  if(act){cx.strokeStyle=q1(.45);cx.lineWidth=1;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(xs[i]+.5,T);cx.lineTo(xs[i]+.5,H-B);cx.stroke();cx.setLineDash([]);
+   cx.fillStyle=q1(.16);cx.beginPath();cx.arc(xs[i],ys[i],11,0,6.2832);cx.fill()}
+  cx.fillStyle='#050810';cx.strokeStyle=act?'#fff':K1;cx.lineWidth=2;cx.beginPath();cx.arc(xs[i],ys[i],act?5.5:4,0,6.2832);cx.fill();cx.stroke();
+  cx.fillStyle=act?'#fff':'rgba(236,244,255,.92)';cx.fillText(Math.round(vals[i])+'%',xs[i],ys[i]-(act?15:11));cx.globalAlpha=1}
  /* kepala trace */
- if(tr<1&&rx>x0){const hx=Math.min(rx,x1),hy=yAt(hx);cx.fillStyle='rgba(45,255,159,.25)';cx.beginPath();cx.arc(hx,hy,9,0,6.2832);cx.fill();
+ if(tr<1&&rx>x0){const hx=Math.min(rx,x1),hy=yAt(hx);cx.fillStyle=q1(.25);cx.beginPath();cx.arc(hx,hy,9,0,6.2832);cx.fill();
   cx.fillStyle='#eafff5';cx.beginPath();cx.arc(hx,hy,3,0,6.2832);cx.fill()}
  /* status baris perintah */
  let msg;
@@ -130,6 +137,7 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&hi>-1&&!
 
 if('ResizeObserver' in window)new ResizeObserver(()=>{const w=Math.round(root.clientWidth);if(w&&w!==W)resize()}).observe(root);else addEventListener('resize',resize);
 resize();
+new MutationObserver(()=>{const o=C1+'|'+C2;readTheme();if(C1+'|'+C2!==o)resize()}).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
 const card=root.closest('.sk-card')||root;
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{const e=es[es.length-1];
  if(e.isIntersecting&&e.intersectionRatio>=.22){if(!vis)start()}else if(!e.isIntersecting&&vis)stop()},{threshold:[0,.22]}).observe(card);
