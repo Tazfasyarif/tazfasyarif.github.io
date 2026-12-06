@@ -62,16 +62,16 @@ const typeRole=()=>{if(typed)return;typed=1;if(RM){hr.textContent=full;return}hr
 new IntersectionObserver(es=>es.forEach(x=>{$('#home').classList.toggle('go',x.isIntersecting);if(x.isIntersecting)typeRole()}),{threshold:.3}).observe($('#home'));
 /* folder berkas: klik -> mekar, klik foto -> tampil besar */
 const FK=[['projects','Projects'],['certs','Certificates'],['awards','Awards']];
-$('#folders').innerHTML=FK.map(([k,nm],fi)=>{const Ls=D[k],n=Math.min(5,Ls.length);
+$('#folders').innerHTML=FK.map(([k,nm],fi)=>{const Ls=D[k],n=Math.min(4,Ls.length);
 return '<div class="fd rv" data-k="'+k+'" tabindex="0" role="button" aria-expanded="false" aria-label="Buka folder '+nm+'" style="--k:'+fi+'"><div class="bk"></div>'+
-Ls.slice(0,n).map((x,i)=>{const o=i-(n-1)/2;return '<div class="pk" data-i="'+i+'" style="--r:'+(o*17).toFixed(1)+'deg;--j:'+Math.abs(o).toFixed(1)+';--z:'+Math.round(10-Math.abs(o)*2)+'">'+(x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'<span class="cp">'+E(x.t)+'</span></div>'}).join('')+
+Ls.slice(0,n).map((x,i)=>'<div class="pk" data-i="'+i+'" style="--i:'+i+';--r:'+((i%2?1:-1)*(1.6+i*.5)).toFixed(1)+'deg">'+(x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'<span class="cp">'+E(x.t)+'</span></div>').join('')+
 '<div class="fr"><div><b>'+Ls.length+'</b>'+nm+'</div><span class="pl">+</span></div></div>'}).join('');
 const fw=$('#folders'),fds=$$('.fd');
 const setOpen=(f,o)=>{f.classList.toggle('open',o);f.setAttribute('aria-expanded',o)};
 const closeAll=()=>{fds.forEach(f=>setOpen(f,false));fw.classList.remove('has-open')};
 fw.addEventListener('click',e=>{const f=e.target.closest('.fd');if(!f)return;const pk=e.target.closest('.pk');
 if(pk&&f.classList.contains('open')){openLB(f.dataset.k,+pk.dataset.i,f);return}
-const o=!f.classList.contains('open');closeAll();if(o){setOpen(f,true);fw.classList.add('has-open');if(innerWidth<900)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'center'}),60)}});
+const o=!f.classList.contains('open');closeAll();if(o){setOpen(f,true);fw.classList.add('has-open');setTimeout(()=>{const r=f.getBoundingClientRect();if(r.top<290||r.bottom>innerHeight-30)scrollTo({top:r.bottom+scrollY-innerHeight*.78,behavior:'smooth'})},80)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.fd')&&!e.target.closest('.lb'))closeAll()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('fd')||e.target.classList.contains('pc'))){e.preventDefault();e.target.click()}});
 $('#panels').addEventListener('click',e=>{const c=e.target.closest('.pc');if(c)openLB(c.dataset.k,+c.dataset.i,c)});
