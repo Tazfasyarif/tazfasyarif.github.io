@@ -52,7 +52,7 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
    Q('set','Atur',h(Ic,{n:'set'}),()=>setTab(tab==='set'?null:'set'))),
   tab==='warna'?h('div',{className:'pp'},h('div',{className:'sws'},T.map(x=>h('button',{key:x.id,className:'swc'+(theme===x.id?' on':''),'aria-label':x.n,title:x.n,style:{background:'linear-gradient(135deg,'+x.c[0]+','+x.c[1]+')'},onClick:()=>setTheme(x.id)},theme===x.id?h(Ic,{n:'check',s:16,w:3}):null))),h('small',{className:'pn'},T.find(x=>x.id===theme).n)):null,
   tab==='set'?h('div',{className:'pp'},Sw(!calm,'Animasi halus',()=>setCalm(!calm)),Sw(fx,'Efek blur kaca',()=>setFx(!fx))):null,
-  h('div',{className:'ow'},h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,'Mode Owner'),h('small',null,'Login untuk kelola foto')),h('button',{className:'go',onClick:()=>tip('Login owner: segera hadir')},'Masuk'))),
+  h('div',{className:'ow'},h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,'Mode Owner'),h('small',null,'Login untuk kelola foto')),h('button',{className:'go',onClick:()=>{location.href='login.html'}},'Masuk'))),
  toast?h('div',{className:'toast',role:'status'},toast):null)}
 const mt=document.createElement('div');document.body.appendChild(mt);ReactDOM.createRoot(mt).render(h(App));
 })();
