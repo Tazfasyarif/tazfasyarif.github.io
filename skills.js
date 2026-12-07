@@ -38,7 +38,7 @@ const cv=root.querySelector('canvas'),cx=cv.getContext('2d'),rows=[...root.query
 const clamp=v=>v<0?0:v>1?1:v,e3=u=>1-Math.pow(1-u,3),e2=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 let W=0,H=0,dpr=1,L=38,R=22,T=28,B=26,xs=[],ys=[],M=[],lp,ap,gridC,gLine,gArea;
 const vals=SK.map(()=>0),last=SK.map(()=>-1);
-let hi=-1,t=0,t0=0,raf=0,vis=false,done=false,lastMsg='',lastAvg=-1,lastIdx=-1;
+let hi=-1,t=0,t0=0,raf=0,vis=false,paused=false,done=false,lastMsg='',lastAvg=-1,lastIdx=-1;
 
 /* kurva monotone cubic: x(u) linear => titik di kurva mudah dihitung */
 const slopes=()=>{const s=[],m=[];for(let i=0;i<N-1;i++)s[i]=(ys[i+1]-ys[i])/(xs[i+1]-xs[i]);
@@ -115,7 +115,7 @@ const bars=()=>{let sum=0;
  const a=Math.round(sum/N);if(avg&&a!==lastAvg){lastAvg=a;avg.textContent=a+'%'}
  if(t>3.3){done=true;if(trend)trend.classList.add('idle')}};
 
-const frame=ts=>{raf=0;if(!vis)return;if(!t0)t0=ts;t=reduced?9:(ts-t0)/1000;
+const frame=ts=>{raf=0;if(!vis||paused)return;if(!t0)t0=ts;t=reduced?9:(ts-t0)/1000;
  if(!done)bars();draw();if(!reduced)raf=requestAnimationFrame(frame)};
 const start=()=>{if(raf)return;vis=true;done=false;t0=0;lastMsg='';if(trend)trend.classList.remove('idle');
  if(reduced){t=9;bars();done=true;draw();return}raf=requestAnimationFrame(frame)};
@@ -151,5 +151,6 @@ const card=root.closest('.sk-card')||root;
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{const e=es[es.length-1];
  if(e.isIntersecting&&e.intersectionRatio>=.22){if(!vis)start()}else if(!e.isIntersecting&&vis)stop()},{threshold:[0,.22]}).observe(card);
 else start();
+document.addEventListener('app-toggle',e=>{paused=!!e.detail;if(paused){if(raf){cancelAnimationFrame(raf);raf=0}}else if(vis&&!reduced&&!raf){t0=performance.now()-t*1000;raf=requestAnimationFrame(frame)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}else if(vis&&!reduced&&!raf){t0=performance.now()-t*1000;raf=requestAnimationFrame(frame)}});
 })();

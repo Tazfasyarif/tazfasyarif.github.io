@@ -19,6 +19,7 @@ const nm=DD.name||'Tazfa Syarif',rl=DD.role||'Web Developer & Creative',ini=nm.s
 const tip=m=>{setToast(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setToast(''),2200)};
 useEffect(()=>{ls.set('gs-theme',theme);const t=T.find(x=>x.id===theme),st=document.documentElement.style,rgb=hx=>[1,3,5].map(i=>parseInt(hx.slice(i,i+2),16)).join(' ');
  st.setProperty('--blue',t.a);st.setProperty('--th1',t.c[0]);st.setProperty('--th2',t.b);st.setProperty('--th1r',rgb(t.c[0]));st.setProperty('--th2r',rgb(t.b))},[theme]);
+useEffect(()=>{if(window.APPX&&window.APPX.isOpen())setAct('projects');const f=e=>{if(e.detail){setAct('projects');setOpen(false)}};document.addEventListener('app-toggle',f);return()=>document.removeEventListener('app-toggle',f)},[]);
 useEffect(()=>{ls.set('gs-calm',calm)},[calm]);useEffect(()=>{ls.set('gs-fx',fx)},[fx]);
 useEffect(()=>{const k=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(true);setTimeout(()=>sr.current&&sr.current.focus(),200)}else if(e.key==='Escape')setOpen(false)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
 useEffect(()=>{const vis=new Set(),io=new IntersectionObserver(es=>{es.forEach(x=>x.isIntersecting?vis.add(x.target.id):vis.delete(x.target.id));if(Date.now()<lk.current)return;
@@ -26,6 +27,8 @@ useEffect(()=>{const vis=new Set(),io=new IntersectionObserver(es=>{es.forEach(x
  if(cur)setAct(a=>(cur==='about'&&(a==='education'||a==='experience'))||(cur==='portfolio'&&CK.includes(a))?a:cur)},{rootMargin:'-40% 0px -59% 0px'});
  SPY.forEach(s=>{const e=document.getElementById(s[0]);e&&io.observe(e)});return()=>io.disconnect()},[]);
 const go=id=>{setAct(id);lk.current=Date.now()+1200;setOpen(false);let el;
+ if(id==='projects'&&window.APPX){location.hash='#/projects';return}
+ if(window.APPX&&window.APPX.isOpen())window.APPX.exit();
  if(CK.includes(id)){const b=document.querySelector('#seg [data-t="'+id+'"]');b&&b.click();el=document.querySelector('#portfolio')}
  else{el=document.querySelector(TG[id]);if(el&&(id==='education'||id==='experience'))el=el.closest('.cols>div')||el}
  if(el)setTimeout(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}),150)};
