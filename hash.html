@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hitung Hash Token</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6fa;color:#14202f;margin:0;padding:20px;line-height:1.5}
+  main{max-width:520px;margin:0 auto;background:#fff;border:1px solid #dde3ec;border-radius:14px;padding:22px}
+  h1{font-size:1.2rem;margin:0 0 6px}
+  p{color:#5b6879;font-size:.9rem;margin:0 0 16px}
+  label{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px}
+  input,textarea{width:100%;padding:12px;border:1px solid #dde3ec;border-radius:10px;font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+  button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#2d6bff;color:#fff;font:inherit;font-weight:700}
+  button.sec{background:#fff;color:#14202f;border:1px solid #dde3ec}
+  #out{margin-top:16px;display:none}
+  #msg{margin-top:8px;font-size:.85rem;color:#13866b;min-height:1.2em}
+  .warn{background:#fff6e0;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:.82rem;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hitung hash token</h1>
+  <p>Tempel token GitHub, lalu salin hasilnya ke kolom <b>tokenHash</b> di Firestore. Perhitungan terjadi di browser kamu; token tidak dikirim ke mana pun.</p>
+  <label for="t">Token GitHub</label>
+  <input id="t" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_… atau ghp_…">
+  <button id="go">Hitung hash</button>
+  <div id="out">
+    <label for="h" style="margin-top:4px">Hasil (SHA-256, 64 karakter)</label>
+    <textarea id="h" rows="3" readonly></textarea>
+    <button class="sec" id="cp">Salin hasil</button>
+    <div id="msg"></div>
+  </div>
+  <div class="warn">Setelah selesai, hapus file <b>hash.html</b> dari repositori.</div>
+</main>
+<script>
+  const $=s=>document.querySelector(s);
+  $("#go").onclick=async()=>{
+    const v=$("#t").value.trim();
+    if(!v){$("#msg").textContent="";return}
+    if(!crypto.subtle){alert("Buka halaman ini lewat https.");return}
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+    $("#h").value=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    $("#out").style.display="block";$("#msg").textContent="";
+  };
+  $("#cp").onclick=async()=>{
+    const h=$("#h");h.select();
+    try{await navigator.clipboard.writeText(h.value);$("#msg").textContent="Tersalin."}
+    catch(e){document.execCommand("copy");$("#msg").textContent="Tersalin (atau tahan lalu salin manual)."}
+  };
+</script>
+</body>
+</html>
