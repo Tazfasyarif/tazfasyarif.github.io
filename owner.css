@@ -317,3 +317,26 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-pg{grid-template-columns:minmax(0,1fr)}
  #own .o-upw{flex-direction:column}
 }
+
+/* Tahap 6-7: editor musik, projects & produk */
+#own select.o-in2{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mt) 50%),linear-gradient(135deg,var(--mt) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+#own .o-ta2{min-height:0}
+#own .o-pjs,#own .o-prs{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+#own .o-pj{background:rgb(255 255 255/.03);border:1px solid var(--ln);border-radius:14px;min-width:0}
+#own .o-pj.o-pr{background:rgb(255 255 255/.025)}
+#own .o-pj>summary{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;min-width:0;border-radius:14px}
+#own .o-pj>summary::-webkit-details-marker{display:none}
+#own .o-pj>summary:hover{background:rgb(255 255 255/.03)}
+#own .o-pj>summary>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#own .o-pj>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 3px 2px;border-right:2px solid var(--mt);border-bottom:2px solid var(--mt);transform:rotate(45deg);transition:transform .2s}
+#own .o-pj[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+#own .o-pjb{padding:12px 14px 6px;border-top:1px solid var(--ln)}
+#own .o-bdg{font-style:normal;font-size:12px;color:var(--mt);white-space:nowrap}
+#own .o-prh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 10px;padding-top:14px;border-top:1px dashed var(--ln);font-size:14px}
+#own .o-pp0{margin:0 0 10px;font-size:13px}
+#own .o-galb{margin:-4px 0 12px}
+@media (max-width:640px){
+ #own .o-pj>summary{flex-wrap:wrap}
+ #own .o-pj>summary>.o-pill,#own .o-pj>summary>.o-bdg{order:3}
+ #own .o-pj>summary .o-lka{margin-left:auto}
+}
