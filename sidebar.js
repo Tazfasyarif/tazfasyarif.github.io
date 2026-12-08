@@ -4,7 +4,7 @@ const {useState,useEffect,useRef}=React,h=(t,p,...c)=>React.createElement(t,p&&p
 const DD=typeof D!=='undefined'?D:{},cnt=k=>DD[k]?DD[k].length:0;
 const TG={home:'#home',about:'#about',education:'#edu',experience:'#exp',skills:'#skills',portfolio:'#portfolio',gallery:'#gal',contact:'#contact'},CK=['projects','certs','awards'];
 const SPY=[['home','home'],['about','about'],['skills','skills'],['portfolio','portfolio'],['gal','gallery'],['contact','contact'],['ft','contact']];
-const P={home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',cap:'M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5',chart:'M5 20V11M12 20V4M19 20v-6M3 20h18',brief:'M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',image:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21',mail:'M3 5h18v14H3zM3 6l9 7 9-7',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',menu:'M4 7h16M4 12h16M4 17h10',set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',check:'M5 13l4 4L19 7',x:'M6 6l12 12M18 6L6 18'};
+const P={home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',cap:'M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5',chart:'M5 20V11M12 20V4M19 20v-6M3 20h18',brief:'M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',image:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21',mail:'M3 5h18v14H3zM3 6l9 7 9-7',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',menu:'M4 7h16M4 12h16M4 17h10',set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',file:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',check:'M5 13l4 4L19 7',x:'M6 6l12 12M18 6L6 18'};
 const Ic=({n,s=20,w=1.9})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:w,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]}));
 const T=[{id:'aurora',n:'Aurora Blue',c:['#6aa6ff','#2f66f5'],a:'#2f66f5',b:'#4c82ff'},{id:'emerald',n:'Emerald',c:['#4ee0b0','#0f9e76'],a:'#0f9e76',b:'#2dd4a3'},{id:'sunset',n:'Sunset',c:['#ff9a62','#e8583a'],a:'#e8583a',b:'#ff8a5c'},{id:'violet',n:'Violet',c:['#b7a0ff','#7650ee'],a:'#7650ee',b:'#9a7bff'}];
 const NAV=[{id:'home',t:'Home',i:'home'},{id:'about',t:'About',i:'user'},{id:'education',t:'Education',i:'cap'},{id:'experience',t:'Experience',i:'brief'},{id:'skills',t:'Hard Skill',i:'chart'},{id:'portfolio',t:'Portfolio',i:'grid',b:cnt('projects')},{id:'gallery',t:'Gallery',i:'image'},{id:'contact',t:'Contact',i:'mail'}];
@@ -15,6 +15,8 @@ const [theme,setTheme]=useState(()=>{const t=ls.get('gs-theme','aurora');return 
 const [act,setAct]=useState('home'),[open,setOpen]=useState(false),[tab,setTab]=useState(null),[q,setQ]=useState('');
 const [calm,setCalm]=useState(()=>!!ls.get('gs-calm',false)),[fx,setFx]=useState(()=>!!ls.get('gs-fx',false)),[toast,setToast]=useState('');
 const sr=useRef(null),tm=useRef(0),lk=useRef(0);
+const [pho,setPho]=useState(()=>typeof DD.photo==='string'&&!!DD.photo.trim()),cv=/^https?:\/\//i.test(DD.cv||'')?DD.cv:'';
+const face=pho?h('img',{src:DD.photo,alt:'Foto profil',decoding:'async',onError:()=>setPho(false)}):null;
 const nm=DD.name||'Tazfa Syarif',rl=DD.role||'Web Developer & Creative',ini=nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const tip=m=>{setToast(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setToast(''),2200)};
 useEffect(()=>{ls.set('gs-theme',theme);const t=T.find(x=>x.id===theme),st=document.documentElement.style,rgb=hx=>[1,3,5].map(i=>parseInt(hx.slice(i,i+2),16)).join(' ');
@@ -42,17 +44,17 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
  h('button',{className:'fab'+(open?' hide':''),'aria-label':'Buka menu','aria-expanded':open,onClick:()=>setOpen(true)},h(Ic,{n:'menu'}),h('span',{className:'fl'},cur.t)),
  h('div',{className:'ov'+(open?' on':''),onClick:()=>setOpen(false)}),
  h('div',{className:'sb'+(open?' open':''),role:'dialog','aria-label':'Menu navigasi','aria-hidden':!open},
-  h('div',{className:'hd'},h('div',{className:'av'},ini),h('div',{className:'nm'},h('b',null,nm),h('small',null,rl)),h('button',{className:'x','aria-label':'Tutup menu',onClick:()=>setOpen(false)},h(Ic,{n:'x'}))),
+  h('div',{className:'hd'},h('div',{className:'av'+(pho?' ph':'')},pho?face:ini),h('div',{className:'nm'},h('b',null,nm),h('small',null,rl)),h('button',{className:'x','aria-label':'Tutup menu',onClick:()=>setOpen(false)},h(Ic,{n:'x'}))),
   h('label',{className:'se'},h(Ic,{n:'search',s:18}),h('input',{ref:sr,value:q,placeholder:'Cari menu',onChange:e=>setQ(e.target.value),'aria-label':'Cari menu'}),h('kbd',null,'\u2318K')),
   h('div',{className:'sc'},nv.map((x,i)=>It(x,i,false)),kl.length?h('div',{className:'lb'},'Koleksi'):null,kl.map((x,i)=>It(x,i+nv.length,true)),!nv.length&&!kl.length?h('div',{className:'emp'},'Menu tidak ditemukan. Coba kata kunci lain.'):null),
   h('div',{className:'qa'},
    Q('warna','Warna',h('span',{className:'tri'},['#ffb340','#34d399','#f472b6'].map(c=>h('i',{key:c,style:{background:c}}))),()=>setTab(tab==='warna'?null:'warna')),
-   Q('up','Upload',h(Ic,{n:'upload'}),()=>tip('Generator upload foto: segera hadir')),
+   cv?Q('cv','Unduh CV',h(Ic,{n:'file'}),()=>{window.open(cv,'_blank','noopener,noreferrer')}):null,
    Q('share','Bagikan',h(Ic,{n:'share'}),share),
    Q('set','Atur',h(Ic,{n:'set'}),()=>setTab(tab==='set'?null:'set'))),
   tab==='warna'?h('div',{className:'pp'},h('div',{className:'sws'},T.map(x=>h('button',{key:x.id,className:'swc'+(theme===x.id?' on':''),'aria-label':x.n,title:x.n,style:{background:'linear-gradient(135deg,'+x.c[0]+','+x.c[1]+')'},onClick:()=>setTheme(x.id)},theme===x.id?h(Ic,{n:'check',s:16,w:3}):null))),h('small',{className:'pn'},T.find(x=>x.id===theme).n)):null,
   tab==='set'?h('div',{className:'pp'},Sw(!calm,'Animasi halus',()=>setCalm(!calm)),Sw(fx,'Efek blur kaca',()=>setFx(!fx))):null,
-  h('div',{className:'ow'},h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,'Mode Owner'),h('small',null,'Login untuk kelola foto')),h('button',{className:'go',onClick:()=>{location.hash='#/owner'}},'Masuk'))),
+  h('div',{className:'ow'},pho?h('span',{className:'av ph sm'},face):h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,'Login Admin'),h('small',null,'Login Untuk Manage')),h('button',{className:'go',onClick:()=>{location.hash='#/owner'}},'Masuk'))),
  toast?h('div',{className:'toast',role:'status'},toast):null)}
 const mt=document.createElement('div');document.body.appendChild(mt);ReactDOM.createRoot(mt).render(h(App));
 })();
