@@ -79,7 +79,7 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
  h('div',{className:'sb'+(open?' open':''),role:'dialog','aria-label':'Menu navigasi','aria-hidden':!open},
   h('div',{className:'hd'},h('div',{className:'av'+(pho?' ph':'')},pho?face:ini),h('div',{className:'nm'},h('b',null,nm),h('small',null,rl)),h('button',{className:'x','aria-label':'Tutup menu',onClick:()=>setOpen(false)},h(Ic,{n:'x'}))),
   h('label',{className:'se'},h(Ic,{n:'search',s:18}),h('input',{ref:sr,value:q,placeholder:'Cari menu',onChange:e=>setQ(e.target.value),'aria-label':'Cari menu'}),h('kbd',null,'\u2318K')),
-  h('div',{className:'sc'},nv.map((x,i)=>It(x,i,false)),kl.length?h('div',{className:'lb'},'Koleksi'):null,kl.map((x,i)=>It(x,i+nv.length,true)),!nv.length&&!kl.length?h('div',{className:'emp'},'Menu tidak ditemukan. Coba kata kunci lain.'):null,!q.trim()?h(Mini):null),
+  h('div',{className:'sc'},nv.map((x,i)=>It(x,i,false)),kl.length?h('div',{className:'lb'},'Koleksi'):null,kl.map((x,i)=>It(x,i+nv.length,true)),!nv.length&&!kl.length?h('div',{className:'emp'},'Menu tidak ditemukan. Coba kata kunci lain.'):null),
   h('div',{className:'qa'},
    Q('warna','Warna',h('span',{className:'tri'},['#ffb340','#34d399','#f472b6'].map(c=>h('i',{key:c,style:{background:c}}))),()=>setTab(tab==='warna'?null:'warna')),
    cv?Q('cv','Unduh CV',h(Ic,{n:'file'}),()=>{window.open(cv,'_blank','noopener,noreferrer')}):null,
@@ -87,6 +87,7 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
    Q('set','Atur',h(Ic,{n:'set'}),()=>setTab(tab==='set'?null:'set'))),
   tab==='warna'?h('div',{className:'pp'},h('div',{className:'sws'},T.map(x=>h('button',{key:x.id,className:'swc'+(theme===x.id?' on':''),'aria-label':x.n,title:x.n,style:{background:'linear-gradient(135deg,'+x.c[0]+','+x.c[1]+')'},onClick:()=>setTheme(x.id)},theme===x.id?h(Ic,{n:'check',s:16,w:3}):null))),h('small',{className:'pn'},T.find(x=>x.id===theme).n)):null,
   tab==='set'?h('div',{className:'pp'},Sw(!calm,'Animasi halus',()=>setCalm(!calm)),Sw(fx,'Efek blur kaca',()=>setFx(!fx))):null,
+  h(Mini),
   h('div',{className:'ow'},pho?h('span',{className:'av ph sm'},face):h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,'Login Admin'),h('small',null,'Login Untuk Manage')),h('button',{className:'go',onClick:()=>{location.hash='#/owner'}},'Masuk'))),
  toast?h('div',{className:'toast',role:'status'},toast):null)}
 const mt=document.createElement('div');document.body.appendChild(mt);ReactDOM.createRoot(mt).render(h(App));
