@@ -31,7 +31,7 @@ const GP=Array.from({length:GN},(_,i)=>i<5?GP0[i]:[GX[(i-5)%3],88+40*Math.floor(
 if(GS>1)$('#gal').style.height='calc(clamp(320px,62vw,520px)*'+GS.toFixed(3)+')';
 $('#gal').innerHTML=GP.map((p,i)=>{const g=(D.gallery||[])[i];return '<div class="pol" style="--x:'+p[0]+'%;--y:'+(p[1]/GS).toFixed(2)+'%;--r:'+p[2]+'deg;--i:'+Math.min(i,12)+'">'+(g?'<img src="'+E(g.s)+'" alt="'+E(g.a||'')+'" style="object-position:'+E(g.p||'50% 50%')+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'</div>'}).join('');
 if(D.contactImg){const c=$('#cph');c.outerHTML='<img class="cimg" src="'+E(D.contactImg)+'" alt="'+E(D.name)+'" loading="lazy" decoding="async">'}
-$('#links').innerHTML=D.links.map(l=>'<a class="fm" href="'+E(l.u)+'" target="_blank" rel="noopener"><i>'+E(l.i)+'</i><div><b>'+E(l.n)+'</b><small>'+E(l.h)+'</small></div></a>').join('');
+$('#links').innerHTML=D.links.filter(l=>l&&l.u&&l.u!=='#').map(l=>'<a class="fm" href="'+E(l.u)+'" target="_blank" rel="noopener"><i>'+E(l.i)+'</i><div><b>'+E(l.n)+'</b><small>'+E(l.h)+'</small></div></a>').join('');
 /* kontak */
 $('#cf').onsubmit=async e=>{e.preventDefault();const m=$('#cmsg'),v=[$('#n1').value,$('#e1').value,$('#m1').value];
 if(D.formEndpoint){try{const r=await fetch(D.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({nama:v[0],email:v[1],pesan:v[2]})});m.textContent=r.ok?'Pesan terkirim, terima kasih!':'Gagal mengirim, coba lagi.';if(r.ok)e.target.reset()}catch(x){m.textContent='Gagal mengirim, coba lagi.'}}

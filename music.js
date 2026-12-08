@@ -8,7 +8,7 @@ const MUSIC={tracks:[
  {t:'Judul Lagu 4',a:'Nama Artis',src:'',cover:'',d:187},
  {t:'Judul Lagu 5',a:'Nama Artis',src:'',cover:'',d:232}]};
 const root=document.getElementById('music');if(!root)return;
-const TR=window.SITE&&Array.isArray(window.SITE.music)&&window.SITE.music.length?window.SITE.music:MUSIC.tracks,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TR0=window.SITE&&Array.isArray(window.SITE.music)&&window.SITE.music.length?window.SITE.music:MUSIC.tracks,TR1=TR0.filter(t=>t&&String(t.src||'').trim()),TR=TR1.length?TR1:TR0,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const S=(d,x)=>'<svg viewBox="0 0 24 24" '+(x||'fill="currentColor"')+' aria-hidden="true">'+d+'</svg>',ST='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const NOTE=S('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',ST);
