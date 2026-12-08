@@ -27,7 +27,7 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 | 8a | **Login owner via Supabase Auth (email + sandi)** | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
 | 8b | Simpan data situs ke tabel Supabase `site_content`, situs membaca dari DB saat dibuka | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
 | 8c | Upload foto/musik ke Supabase Storage (bucket `media`) | **Kode selesai (2026-12-08), menunggu pemilik menjalankan SQL bucket dan tes upload** |
-| 8d | Aturan akses (RLS) agar hanya owner yang bisa menulis, hapus ketergantungan token GitHub | Belum |
+| 8d | Aturan akses (RLS) hanya owner, hapus ketergantungan token GitHub | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
 | - | Komentar Firebase | Selesai, jangan diubah |
 
 ## Hasil tahap 8a (login), sudah dikodekan
@@ -52,6 +52,14 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 - Diuji dengan fetch palsu: url upload, url publik, penolakan path repo dan `..`, refresh token, pesan RLS, bucket belum ada, rencana pembersihan. BELUM diuji ke Supabase asli.
 - Sisa: migrasi foto/lagu lama dari repo ke bucket (opsional, bisa tetap di repo), tahap 8d.
 
+## Hasil tahap 8d (tanpa token GitHub), sudah dikodekan
+- `owner.js` v10: login cukup email + sandi Supabase, langsung masuk dashboard (mode `O.kind==='sb'`). Langkah token GitHub tidak ada lagi. Mode lama bisa diaktifkan kembali dengan `requireGithub:true` di `supabase` pada `owner-config.js`.
+- Di mode ini: Publish hanya menyimpan ke database; upload lewat Supabase Storage; tidak ada commit ke GitHub, tidak ada salinan cadangan `site-data.js`, tidak ada pembersihan file di repo, riwayat commit di Ringkasan kosong.
+- Konsekuensi: `site-data.js` (cadangan saat database tidak terjawab, mis. project Supabase di-pause) tidak lagi ikut diperbarui, jadi isinya akan makin usang. Situs tetap tampil, tapi dengan data terakhir yang pernah di-commit. Kalau ingin cadangan segar, minta agent menyalin data dari database ke `site-data.js` sesekali, atau aktifkan `requireGithub`.
+- Keamanan tulis ada di RLS: tabel `site_content` dan bucket `media` hanya menerima email owner. Pendaftaran publik di Supabase HARUS dimatikan (Authentication, Allow new users to sign up).
+- Diuji end-to-end di jsdom dengan Supabase palsu: baca data dari DB, login email, dashboard terbuka tanpa form token, edit, Publish (PATCH ke DB), GitHub tidak pernah dipanggil. BELUM diuji ke Supabase asli di browser. Upload foto lewat UI (butuh canvas) hanya diuji di tingkat fungsi.
+- Sisa: tes pemilik di browser live; migrasi file lama di repo ke bucket (opsional); isi konten placeholder.
+
 ## Rencana tahap 8a (versi awal, untuk referensi)
 1. Pemilik membuat project Supabase (region Singapore), membuat 1 user owner (Auto Confirm), dan mematikan pendaftaran publik ("Allow new users to sign up").
 2. Pemilik mengirim **Project URL** dan **anon/publishable key**. Jangan pernah menerima atau memakai `service_role`/secret key di kode frontend.
@@ -66,5 +74,5 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 - Verifikasi tampilan live belum pernah dilakukan dari sisi agent (sandbox tidak bisa membuka tazfasyarif.github.io dan firebasedatabase.app). Minta pemilik tes di browser.
 
 ## Aturan keamanan
-- Token GitHub pernah ditempel di chat (lagi pada 2026-12-08). Pemilik harus revoke dan membuat yang baru (fine-grained, hanya Contents read/write ke repo ini). Jangan simpan token, sandi, atau secret key di file apa pun.
+- Token GitHub pernah ditempel di chat (lagi pada 2026-12-08). Setelah tahap 8d token tidak dipakai dashboard lagi, jadi pemilik cukup revoke token lama dan tidak perlu membuat yang baru. Pemilik harus revoke dan membuat yang baru (fine-grained, hanya Contents read/write ke repo ini). Jangan simpan token, sandi, atau secret key di file apa pun.
 - Kunci yang boleh di frontend: Supabase URL + anon/publishable key saja.
