@@ -37,7 +37,7 @@
 .gs-bd{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-style:normal;font-size:.7rem;font-weight:800;background:rgba(255,255,255,.12)}
 .gs-lb{padding:14px 12px 6px;font-size:.74rem;font-weight:700;color:var(--dim,#9aa3c4)}
 .gs-emp{padding:18px 8px;color:var(--dim,#9aa3c4);font-size:.88rem}
-.gs-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:8px}
+.gs-qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px}
 .gs-q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 0 9px;border-radius:14px;font-size:.68rem;font-weight:600;color:#c9d0ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);transition:background .25s,border-color .25s,color .25s}
 .gs-q:hover{background:rgba(255,255,255,.1);color:#fff}
 .gs-q.gs-on{color:#fff;background:rgb(var(--ar)/.2);border-color:rgb(var(--ar)/.7)}
