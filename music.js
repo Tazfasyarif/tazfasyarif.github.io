@@ -37,8 +37,8 @@ const tr=()=>TR[i],real=()=>!!tr().src,dur=()=>real()&&isFinite(au.duration)?au.
 const ui=()=>{const d=dur(),c=now(),p=d?Math.min(1,c/d)*100:0;el.s.value=p*10;pp(el.s,p);el.c.textContent=fm(c);el.r.textContent='-'+fm(d-c)};
 const tick=t=>{raf=0;if(!playing)return;if(!real()){pos+=(t-last)/1000;if(pos>=dur()){ended();return}}last=t;ui();raf=requestAnimationFrame(tick)};
 const run=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)};
-const meta=()=>{const t=tr();if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:'Portfolio',artwork:t.cover?[{src:t.cover}]:[]})}catch(e){}}};
-const state=()=>{root.classList.toggle('mp-play',playing);el.pp.setAttribute('aria-label',playing?'Jeda':'Putar');if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'};
+const meta=()=>{emit();const t=tr();if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:'Portfolio',artwork:t.cover?[{src:t.cover}]:[]})}catch(e){}}};
+const state=()=>{emit();root.classList.toggle('mp-play',playing);el.pp.setAttribute('aria-label',playing?'Jeda':'Putar');if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'};
 const load=(n,go)=>{i=(n+TR.length)%TR.length;const t=tr();pos=0;
  el.art.innerHTML=(t.cover?cov(t):'<div class="mp-ph">'+NOTE+'</div>');el.t.textContent=t.t;el.a.textContent=t.a+(t.src?'':' \u2022 Audio menyusul');
  rows.forEach((r,k)=>r.classList.toggle('mp-on',k===i));
@@ -61,5 +61,9 @@ rows.forEach(r=>r.onclick=()=>{const n=+r.dataset.i;if(n===i)playing?pause():pla
 au.addEventListener('ended',ended);au.addEventListener('loadedmetadata',()=>{if(isFinite(au.duration)){tr().d=au.duration;rows[i].querySelector('.mp-du').textContent=fm(au.duration);ui()}});
 au.addEventListener('error',()=>{if(tr().src){playing=false;state();el.a.textContent=tr().a+' \u2022 File audio tidak ditemukan'}});
 if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};h('play',play);h('pause',pause);h('previoustrack',prev);h('nexttrack',()=>load(pick(1),playing));h('seekto',e=>{if(real())au.currentTime=e.seekTime;else pos=e.seekTime;ui()})}
+/* API untuk widget musik mini di sidebar (sidebar.js): info() + kontrol, dan event 'mp-change' tiap status berubah */
+const info=()=>({title:tr().t,artist:tr().a,cover:tr().cover||'',playing:playing,ready:TR1.length>0&&real(),progress:dur()?Math.min(1,now()/dur()):0});
+const emit=()=>{try{document.dispatchEvent(new CustomEvent('mp-change',{detail:info()}))}catch(e){}};
+window.MPX={info:info,toggle:()=>playing?pause():play(),next:()=>load(pick(1),playing),prev:prev,canAirplay:typeof au.webkitShowPlaybackTargetPicker==='function',airplay:()=>{try{au.webkitShowPlaybackTargetPicker()}catch(e){}}};
 setVol();load(0,false);
 })();
