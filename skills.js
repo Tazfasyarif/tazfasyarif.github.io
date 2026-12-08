@@ -5,7 +5,7 @@
    - Animasi hanya jalan saat kartu terlihat di layar; berhenti total saat keluar layar / tab disembunyikan.
    Ubah daftar skill di SK: n = nama, p = persen, i = file icon, bg = warna tile. */
 (function(){
-const SK=[
+const SK0=[
  {n:'HTML',p:66,i:'img/skills/html5.svg',bg:'#e44d26'},
  {n:'Photoshop',p:74,i:'img/skills/photoshop.svg',bg:'#001e36'},
  {n:'PHP',p:70,i:'img/skills/php.svg',bg:'#34365a'},
@@ -14,7 +14,9 @@ const SK=[
  {n:'Linux',p:82,i:'img/skills/linux.svg',bg:'#eceefa'},
  {n:'Microsoft Office',p:95,i:'img/skills/microsoft.svg',bg:'#ffffff'},
  {n:'After Effects',p:68,i:'img/skills/aftereffects.svg',bg:'#00005b'}];
+const SK=window.SITE&&Array.isArray(window.SITE.skills)&&window.SITE.skills.length?window.SITE.skills:SK0;
 const root=document.getElementById('skills-chart'),sec=document.getElementById('skills');if(!root||!sec)return;
+if(SK.length<2){const c=root.closest('.sk-card');if(c)c.style.display='none';return}
 const N=SK.length,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const trend=document.getElementById('skT'),avg=document.getElementById('skAvg');
 const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';

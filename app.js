@@ -6,7 +6,7 @@
    diganti ke fetch() kalau sudah pakai backend, tampilan tidak perlu diubah. */
 (function(){
 'use strict';
-const DB=()=>window.APPDATA||{projects:[],meta:{}};
+const DB=()=>window.SITE&&Array.isArray(window.SITE.projects)?{projects:window.SITE.projects,meta:window.SITE.meta||{}}:(window.APPDATA||{projects:[],meta:{}});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const IC={back:'M19 12H5M12 19l-7-7 7-7',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',code:'M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16',check:'M5 13l4 4L19 7',chev:'M9 6l6 6-6 6',doc:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',mail:'M3 5h18v14H3zM3 6l9 7 9-7',dl:'M12 4v12M7 11l5 5 5-5M4 20h16',cart:'M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z'};
