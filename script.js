@@ -37,12 +37,7 @@ $('#cf').onsubmit=async e=>{e.preventDefault();const m=$('#cmsg'),v=[$('#n1').va
 if(D.formEndpoint){try{const r=await fetch(D.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({nama:v[0],email:v[1],pesan:v[2]})});m.textContent=r.ok?'Pesan terkirim, terima kasih!':'Gagal mengirim, coba lagi.';if(r.ok)e.target.reset()}catch(x){m.textContent='Gagal mengirim, coba lagi.'}}
 else if(D.email){location.href='mailto:'+D.email+'?subject='+encodeURIComponent('Pesan dari '+v[0])+'&body='+encodeURIComponent(v[2]+'\n\n'+v[1])}
 else m.textContent='Form belum disambungkan: isi Email atau Form endpoint di Mode Owner (Profil).'};
-/* komentar (demo di browser, belum pakai database) */
-let C=[{n:'dzaki',t:'keren bang, izin jadi referensi',d:Date.now()-864e5},{n:'daus',t:'keren dan mantap',d:Date.now()-2*864e5}];
-try{const s=JSON.parse(localStorage.getItem('cmt')||'null');if(Array.isArray(s))C=s}catch(x){}
-const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'baru saja':m<60?Math.floor(m)+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'};
-const rc=()=>{$('#kc').textContent='('+C.length+')';$('#cl').innerHTML=C.map(c=>'<div class="cm"><i>'+E(c.n[0]||'?').toUpperCase()+'</i><div style="flex:1"><b>'+E(c.n)+'</b><small>'+ago(c.d)+'</small><div style="font-size:.88rem">'+E(c.t)+'</div></div></div>').join('')};rc();
-$('#kf').onsubmit=e=>{e.preventDefault();C.unshift({n:$('#n2').value.trim(),t:$('#k2').value.trim(),d:Date.now()});C=C.slice(0,50);try{localStorage.setItem('cmt',JSON.stringify(C))}catch(x){}e.target.reset();rc()};
+/* komentar live: lihat comments.js (Firebase Realtime Database) */
 /* animasi */
 const nav=$('#nav'),gh=$('#ghost'),ls=$$('nav a');
 const mv=a=>{gh.style.transform='translateX('+(a.offsetLeft+a.offsetWidth/2-10)+'px)'};
