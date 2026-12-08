@@ -19,23 +19,22 @@
 <link rel="stylesheet" href="owner.css?v=6">
 </head>
 <body>
-<nav id="nav"><i id="ghost"></i><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a></nav>
+<nav id="nav"><i id="ghost"></i><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#skills">Keahlian</a><a href="#portfolio">Portofolio</a><a href="#contact">Kontak</a></nav>
 
-<section id="home" data-nav><div class="sun"></div><div class="m"></div><div class="m m2"></div><span class="hnote" id="hnote">foto hero menyusul</span>
-<div><h1 id="hh">WELCOME TO MY PORTFOLIO<small id="hrole"></small></h1></div><div class="cue">SCROLL ↓</div></section>
+<section id="home" data-nav><div class="sun"></div><div class="m"></div><div class="m m2"></div><div><h1 id="hh">SELAMAT DATANG DI PORTOFOLIO SAYA<small id="hrole"></small></h1></div><div class="cue">GULIR ↓</div></section>
 
 <section id="about" class="topo" data-nav><div class="wrap">
-<h2 class="t rv">About Me</h2>
+<h2 class="t rv">Tentang Saya</h2>
 <div class="ag"><div class="av rv" id="av"></div>
-<div class="rv"><div class="hi">Hi, I’m</div><div class="nm" id="nm"></div><p class="bio" id="bio"></p>
-<div class="btns"><a class="btn" id="cv" href="#">📄 View CV</a><a class="btn" href="#portfolio">&lt;/&gt; View Projects</a></div></div></div>
-<div class="cols"><div><h3>Education</h3><div class="cw"><ol class="tl" id="edu"></ol></div></div><div><h3>Experience</h3><div class="cw"><ol class="tl" id="exp"></ol></div></div></div>
+<div class="rv"><div class="hi">Halo, saya</div><div class="nm" id="nm"></div><p class="bio" id="bio"></p>
+<div class="btns"><a class="btn" id="cv" href="#">Lihat CV</a><a class="btn" href="#portfolio">Lihat Proyek</a></div></div></div>
+<div class="cols"><div><h3>Pendidikan</h3><div class="cw"><ol class="tl" id="edu"></ol></div></div><div><h3>Pengalaman</h3><div class="cw"><ol class="tl" id="exp"></ol></div></div></div>
 <div class="mp rv" id="music"></div>
 <div class="folders" id="folders"></div>
 </div></section>
 
 <section id="skills" class="topo sk" data-nav><div class="wrap">
-<h2 class="t rv">Hard Skill</h2>
+<h2 class="t rv">Keahlian</h2>
 <p class="sk-sub rv">Penguasaan teknologi dan tools yang saya gunakan</p>
 <div class="sk-card rv"><div class="sk-top"><span class="sk-dots"><i></i><i></i><i></i></span><span class="sk-cmd">root@portfolio:~$ <b>./skill-monitor</b> --live</span><div class="sk-trend idle" id="skT"><i class="sk-ar"></i><span id="skAvg">0%</span><small>avg</small></div></div>
 <div class="sk-chart" id="skills-chart"></div></div>
@@ -45,32 +44,32 @@
 
 <section id="portfolio" class="light topo" data-nav><div class="wrap">
 <h2 class="t rv">Portofolio</h2>
-<div class="seg rv" id="seg"><button class="on" data-t="projects">&lt;/&gt; Projects</button><button data-t="certs">🎓 Certificates</button><button data-t="awards">🏆 Awards</button></div>
+<div class="seg rv" id="seg"><button class="on" data-t="projects">Proyek</button><button data-t="certs">Sertifikat</button><button data-t="awards">Penghargaan</button></div>
 <div id="panels"></div>
 <div class="gal" id="gal"></div>
 </div></section>
 
 <section id="contact" class="light topo" data-nav style="padding-top:20px"><div class="wrap">
-<h2 class="t rv">Contact</h2>
+<h2 class="t rv">Kontak</h2>
 <div class="cg">
-<div class="rv"><div class="card"><h3>✉️ Kirim Pesan</h3><form id="cf">
+<div class="rv"><div class="card"><h3>Kirim Pesan</h3><form id="cf">
 <label class="fl" for="n1">Nama</label><input class="in2" id="n1" required maxlength="80" placeholder="Nama Anda">
 <label class="fl" for="e1">Email</label><input class="in2" id="e1" type="email" required maxlength="120" placeholder="Email Anda">
 <label class="fl" for="m1">Pesan</label><textarea class="in2" id="m1" required maxlength="1500" placeholder="Ada yang mau didiskusikan? Langsung kirim pesan aja ya..."></textarea>
-<button class="btn" type="submit">➤ Kirim Pesan</button><div class="msg" id="cmsg"></div></form></div>
-<div class="card" style="margin-top:22px"><h3>Find Me</h3><div id="links"></div><div class="ph" id="cph" style="margin-top:16px;border-radius:14px;aspect-ratio:16/10"><span>Foto kamu (menyusul)</span></div></div></div>
-<div class="rv"><div class="card"><h3>💬 Tulis Komentar</h3><form id="kf">
+<button class="btn" type="submit">Kirim Pesan</button><div class="msg" id="cmsg"></div></form></div>
+<div class="card" style="margin-top:22px"><h3>Temukan Saya</h3><div id="links"></div><div class="ph" id="cph" style="margin-top:16px;border-radius:14px;aspect-ratio:16/10"><span>Foto belum tersedia</span></div></div></div>
+<div class="rv"><div class="card"><h3>Tulis Komentar</h3><form id="kf">
 <label class="fl" for="n2">Nama</label><input class="in2" id="n2" required maxlength="40" placeholder="Masukkan nama kamu">
 <label class="fl" for="k2">Komentar</label><textarea class="in2" id="k2" required maxlength="400" placeholder="Tulis komentar kamu di sini..."></textarea>
 <input class="hp" id="kweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn" type="submit">➤ Kirim Komentar</button><div class="msg" id="kmsg" role="status"></div></form></div>
-<div class="card" style="margin-top:22px"><h3>💬 Komentar <span id="kc" style="color:var(--blue)"></span><span class="lv wait" id="kl" role="status" aria-live="polite" title="Sedang menghubungkan ke database..."><i></i><b>Menghubungkan</b></span></h3><div class="cl" id="cl"></div></div></div>
+<button class="btn" type="submit">Kirim Komentar</button><div class="msg" id="kmsg" role="status"></div></form></div>
+<div class="card" style="margin-top:22px"><h3>Komentar <span id="kc" style="color:var(--blue)"></span><span class="lv wait" id="kl" role="status" aria-live="polite" title="Sedang menghubungkan ke database..."><i></i><b>Menghubungkan</b></span></h3><div class="cl" id="cl"></div></div></div>
 </div></div></section>
 <footer id="ft"></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" defer></script>
 <script src="owner-config.js?v=4"></script>
-<script src="site-loader.js?v=2"></script>
+<script src="site-loader.js?v=3"></script>
 </body>
 </html>

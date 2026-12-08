@@ -109,7 +109,7 @@ window.SITE={
   }
  ],
  "meta": {
-  "title": "Projects",
+  "title": "Proyek",
   "subtitle": "Kumpulan project dan produk yang saya bangun. Pilih project untuk melihat produk di dalamnya."
  },
  "certs": [
