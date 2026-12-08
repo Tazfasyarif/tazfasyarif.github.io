@@ -238,7 +238,7 @@ html.own-open #nav{display:none!important}
 /* sembunyikan elemen situs yang melayang saat dashboard terbuka */
 html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!important}
 
-/* ---- Editor Profil (Tahap 4) ---- */
+/* ---- Editor Profil ---- */
 #own .o-fl{display:block;margin-bottom:14px;min-width:0}
 #own .o-fl>span{display:block;font-size:12px;font-weight:600;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
 #own .o-fl>span i{color:var(--er);font-style:normal}
@@ -303,7 +303,7 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-rg{grid-template-columns:minmax(0,1fr)}
 }
 
-/* ---- Foto & upload (Tahap 5) ---- */
+/* ---- Foto & upload ---- */
 #own .o-upw{display:flex;gap:8px;align-items:stretch}
 #own .o-upw .o-in2{flex:1;min-width:0}
 #own .o-upw .o-btn{flex:none;white-space:nowrap}
@@ -318,7 +318,7 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-upw{flex-direction:column}
 }
 
-/* Tahap 6-7: editor musik, projects & produk */
+/* Editor musik, projects & produk */
 #own select.o-in2{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mt) 50%),linear-gradient(135deg,var(--mt) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 #own .o-ta2{min-height:0}
 #own .o-pjs,#own .o-prs{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
