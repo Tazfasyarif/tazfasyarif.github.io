@@ -1,15 +1,24 @@
 # Portofolio
 
-Situs statis (HTML, CSS, JS), tanpa server.
+Situs statis (HTML, CSS, JS), tanpa server. Jalan di GitHub Pages: https://tazfasyarif.github.io
 
-- Isi konten: ubah objek `D` di bagian atas `script.js`.
-- Foto: isi `heroImg` dan `photo` di `D`, taruh file gambarnya di folder ini.
-- Form kontak: isi `formEndpoint` (mis. Formspree) atau `email`.
+## Sumber data
+Semua konten dipusatkan di **`site-data.js`** (objek `window.SITE`): profil, link, skill, galeri, musik, sertifikat, penghargaan, pendidikan, pengalaman, projects.
+- Boleh diedit manual (hati-hati format JSON-nya) atau lewat Mode Owner.
+- Nilai bawaan di bagian atas `script.js` (objek `D`) dan `projects-data.js` (`APPDATA`) hanya dipakai sebagai cadangan kalau `site-data.js` kosong.
+- Foto: taruh file di folder `img/`, lalu isi path-nya di data (mis. `img/nama.jpg`). Folder di About menampilkan 5 item pertama saat dibuka; klik foto untuk melihat besar.
+- Form kontak: isi `profile.formEndpoint` (mis. Formspree) atau `profile.email`.
 - Komentar masih demo (localStorage); butuh database kalau mau dibaca semua pengunjung.
-- Foto proyek/sertifikat/penghargaan: tambahkan `img:'img/nama.jpg'` pada item di `D.projects`, `D.certs`, `D.awards`. Folder di About menampilkan 5 item pertama saat dibuka; klik foto untuk melihat besar.
 
 ## App Projects
 Klik **Projects** di sidebar membuka tampilan aplikasi layar penuh (routing hash: `#/projects`, `#/projects/<id>`, `#/projects/<id>/<produk>`).
-- Semua isi ada di `projects-data.js`: project, dan produk di dalam tiap project. Petunjuk field ada di komentar atas file itu.
+- Isi project dan produk ada di `site-data.js` (`projects`). Petunjuk field lengkap ada di komentar atas `projects-data.js`.
 - Cover kosong = gradient otomatis dari `c:['#warna1','#warna2']`. Foto: isi `img` (project/produk) dan `gallery` (produk).
 - Warna aksen mengikuti 4 mode tema sidebar.
+
+## Mode Owner
+Dashboard kelola situs, dibuka lewat `#/owner`. Login memakai token GitHub.
+- Konfigurasi ada di `owner-config.js` (repo, branch, file data). File itu publik, jangan taruh token di sana.
+- Token hanya dikirim ke `api.github.com`, disimpan di memori (atau sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo.
+- Pakai fine-grained token yang hanya punya akses *Contents: read/write* ke repo ini.
+- Progres: tahap 1-2 selesai (data terpusat, login, kerangka). Berikutnya: mesin Publish, editor, foto, musik, projects, Firebase.

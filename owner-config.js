@@ -3,4 +3,4 @@
    dataFile      : file data situs yang dikelola dashboard
    idleMinutes   : kunci otomatis kalau tidak ada aktivitas
    firebase      : isi nanti (Tahap 8) dengan config web app Firebase { apiKey, authDomain, projectId, appId }. null = login pakai token GitHub saja. */
-window.OWNER_CFG={repo:'tazfasyarif9-prog/portofolio',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null};
+window.OWNER_CFG={repo:'Tazfasyarif/tazfasyarif.github.io',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null};

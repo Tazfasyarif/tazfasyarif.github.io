@@ -2,7 +2,7 @@
      #/projects                  -> daftar semua project
      #/projects/<project>        -> detail project + produk di dalamnya
      #/projects/<project>/<prod> -> detail produk
-   Data dari projects-data.js (APPDATA). Semua data lewat objek `api` di bawah, jadi nanti tinggal
+   Data dari site-data.js (SITE) kalau ada, kalau tidak dari projects-data.js (APPDATA). Semua data lewat objek `api` di bawah, jadi nanti tinggal
    diganti ke fetch() kalau sudah pakai backend, tampilan tidak perlu diubah. */
 (function(){
 'use strict';
