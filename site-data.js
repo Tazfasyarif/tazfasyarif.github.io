@@ -330,11 +330,6 @@ window.SITE={
    "a": "Foto cermin dengan hoodie abu-abu",
    "p": "50% 50%",
    "s": "img/g5.jpg"
-  },
-  {
-   "s": "https://yyexlediwsjahflbifwm.supabase.co/storage/v1/object/public/media/img/g-img-3746-mxehd6z4.jpg",
-   "p": "50% 50%",
-   "a": "Wila"
   }
  ],
  "profile": {
