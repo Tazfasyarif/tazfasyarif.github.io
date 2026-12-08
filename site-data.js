@@ -120,9 +120,9 @@ window.SITE={
   {
    "t": "Judul Lagu 1",
    "a": "Nama Artis",
-   "src": "",
-   "cover": "",
-   "d": 215
+   "src": "music/lagu-dj-aku-anak-kampung-remi-mxebkihm.mp3",
+   "cover": "img/cover-img-3761-mxebkz3a.jpg",
+   "d": 230
   },
   {
    "t": "Judul Lagu 2",
