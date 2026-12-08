@@ -10,7 +10,7 @@ window.SITE={
   "photo": "img/foto.png",
   "contactImg": "img/contact.jpg",
   "cv": "#",
-  "email": "",
+  "email": "tazfasyarif9@gmail.com",
   "formEndpoint": ""
  },
  "links": [
