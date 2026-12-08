@@ -302,3 +302,18 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 @media(max-width:760px){
  #own .o-rg{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---- Foto & upload (Tahap 5) ---- */
+#own .o-upw{display:flex;gap:8px;align-items:stretch}
+#own .o-upw .o-in2{flex:1;min-width:0}
+#own .o-upw .o-btn{flex:none;white-space:nowrap}
+#own .o-rth .o-th.big{width:84px;height:62px;border-radius:10px}
+#own .o-pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+#own .o-pg label{display:grid;grid-template-columns:auto minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--mt)}
+#own .o-pg input[type=range]{width:100%;accent-color:var(--g2)}
+#own .o-pg b{font-size:12px;color:var(--tx);text-align:right}
+#own .o-rg .o-pos{margin-bottom:6px}
+@media(max-width:760px){
+ #own .o-pg{grid-template-columns:minmax(0,1fr)}
+ #own .o-upw{flex-direction:column}
+}
