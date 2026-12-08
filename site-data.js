@@ -334,7 +334,7 @@ window.SITE={
  ],
  "profile": {
   "cv": "https://drive.google.com/file/d/1f2lp7mFrIHm7OpwavIyEcGZWF40CwoeY/view?usp=drivesdk",
-  "bio": "Halloooo",
+  "bio": "Sebagai mahasiswa Fakultas Sistem Informasi Universitas Terbuka (UT), berfokus pada pengembangan teknologi yang tidak hanya fungsional, tetapi juga menghadirkan pengalaman digital yang menarik dan berdampak.",
   "name": "Tazfa Syarif",
   "role": "Web Developer & Creative",
   "year": 2026,
