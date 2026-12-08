@@ -1,7 +1,7 @@
 /* Pemuat data situs.
    Saat situs dibuka: ambil data dari tabel Supabase (baca publik, hanya kunci publishable), lalu pasang ke window.SITE
    dan jalankan script situs berurutan. Kalau database tidak terjawab (offline, timeout 3,5 detik, tabel kosong),
-   dipakai site-data.js sebagai cadangan, yang otomatis disalin tiap Publish dari dashboard. */
+   dipakai salinan terakhir yang sukses (localStorage), dan kalau belum ada, site-data.js sebagai cadangan awal. */
 (function(){
 'use strict';
 var C=window.OWNER_CFG||{},S=C.supabase||{},T=S.table||'site_content',BASE=String(S.url||'').replace(/\/+$/,'');
@@ -20,22 +20,53 @@ function pick(rows){
  return null}
 window.SITEDB={table:T,pick:pick,isSite:isSite};
 
-function fromDb(){
+var CK='sl:last:v1';
+function saveSnap(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
+function loadSnap(){try{var s=localStorage.getItem(CK),d=s&&JSON.parse(s);return isSite(d)?d:null}catch(e){return null}}
+
+/* Satu kali tarik dari database. Mengembalikan data situs, atau null kalau gagal / timeout / kosong. */
+function pull(ms){
  if(!BASE||!S.anonKey||!window.fetch)return Promise.resolve(null);
- var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},3500);
+ var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},ms);
  return fetch(BASE+'/rest/v1/'+encodeURIComponent(T)+'?select=*&limit=20',{headers:{apikey:S.anonKey,Accept:'application/json'},cache:'no-store',signal:ac?ac.signal:undefined})
   .then(function(r){return r.ok?r.json():null})
   .then(function(rows){clearTimeout(t);var p=pick(rows);return p?p.data:null})
   .catch(function(){clearTimeout(t);return null})}
 
+/* Permintaan ke database tetap jalan di belakang layar sampai selesai (maks 15 detik) dan hasilnya disimpan untuk kunjungan berikutnya,
+   walau halaman sudah memakai salinan lama karena jaringan lambat. Gagal cepat (koneksi goyang) dicoba sekali lagi. */
+function pullR(){var t0=Date.now();
+ return pull(15000).then(function(d){return d||(Date.now()-t0<3000?pull(10000):null)}).then(function(d){if(d)saveSnap(d);return d})}
+/* Tunggu paling lama ms supaya data terbaru yang tampil. Ada salinan terakhir: tunggu singkat lalu pakai salinan itu (bukan site-data.js yang bisa basi). */
+function fromDb(ms){var p=pullR();
+ return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
+
 var JS=['projects-data.js?v=1','@site','script.js?v=15','comments.js?v=1','sidebar.js?v=8','music.js?v=3','skills.js?v=8','app.js?v=3','owner.js?v=10','water.js?v=2'];
-function boot(useFile){
- JS.forEach(function(src){
-  if(src==='@site'){if(!useFile)return;src='site-data.js?v='+Math.floor(Date.now()/60000)}
-  var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})}
+/* done() jalan setelah semua script penting termuat. owner.js (dashboard, berat) tidak ditunggu kecuali buka langsung #/owner. */
+function boot(useFile,done){
+ var ownerHash=/^#\/owner/.test(location.hash),need=0,fin=false;
+ function one(){if(!fin&&--need<=0){fin=true;done()}}
+ var list=JS.filter(function(s){return s!=='@site'||useFile});
+ list.forEach(function(src){
+  if(src==='@site')src='site-data.js?v='+Math.floor(Date.now()/60000);
+  var s=document.createElement('script');s.src=src;s.async=false;
+  if(ownerHash||src.indexOf('owner.js')!==0){need++;s.onload=s.onerror=one}
+  document.body.appendChild(s)});
+ if(!need){fin=true;done()}}
+
+/* Halaman disembunyikan (class sl-boot dari index.html) sampai data dan foto hero siap, supaya tidak ada kilatan placeholder atau foto lama. */
+function reveal(){var h=document.documentElement;h.className=h.className.replace(/\s*sl-boot\b/g,'')}
+function afterBoot(){
+ var u=window.SITE&&window.SITE.profile&&window.SITE.profile.heroImg,fin=false;
+ function go(){if(!fin){fin=true;reveal()}}
+ if(typeof u==='string'&&u&&window.Image&&!/^#\/(owner|projects)/.test(location.hash)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,1500)}
+ else go()}
 
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
-Promise.all([fromDb(),dom]).then(function(a){
- var d=a[0];if(d){window.SITE=d;window.SITE_SRC='db'}else window.SITE_SRC='file';
- boot(!d)});
+var snap=loadSnap();
+Promise.all([fromDb(snap?2500:6000),dom]).then(function(a){
+ var d=a[0],src='db';
+ if(!d){d=snap;src='cache'}
+ if(d){window.SITE=d;window.SITE_SRC=src;boot(false,afterBoot)}
+ else{window.SITE_SRC='file';boot(true,afterBoot)}});
 })();
