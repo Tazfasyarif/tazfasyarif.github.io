@@ -17,7 +17,7 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 3. **JANGAN ubah sistem komentar** (`comments.js`, `firebase-rules.json`, Firebase Realtime Database). Tetap Firebase seperti sekarang, jalan dan tidak perlu disentuh.
 
 ## Belum diputuskan
-- Tempat file foto dan musik: Supabase Storage (gratis 1 GB, egress 5 GB/bulan) atau Cloudflare R2 (gratis 10 GB, egress gratis). Usulan: R2 untuk musik karena traffic-nya berat. Tanyakan pemilik sebelum memulai.
+- Tempat file foto dan musik: **diputuskan Supabase Storage** (gratis 1 GB, egress 5 GB/bulan). Kalau penuh, pemilik berhenti upload; jalur murah berikutnya memindahkan file ke Cloudflare R2 (10 GB gratis, butuh Worker), bukan upgrade Pro $25/bulan.
 - Hosting situs: tetap GitHub Pages atau pindah ke Cloudflare Pages.
 
 ## Status tahap
@@ -26,7 +26,7 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 | 1-7 | Data terpusat, login token GitHub, mesin Publish, editor teks, foto, musik, projects/produk | Selesai (versi GitHub-commit) |
 | 8a | **Login owner via Supabase Auth (email + sandi)** | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
 | 8b | Simpan data situs ke tabel Supabase `site_content`, situs membaca dari DB saat dibuka | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
-| 8c | Upload foto/musik ke storage (Supabase atau R2), ganti mesin Publish | Belum |
+| 8c | Upload foto/musik ke Supabase Storage (bucket `media`) | **Kode selesai (2026-12-08), menunggu pemilik menjalankan SQL bucket dan tes upload** |
 | 8d | Aturan akses (RLS) agar hanya owner yang bisa menulis, hapus ketergantungan token GitHub | Belum |
 | - | Komentar Firebase | Selesai, jangan diubah |
 
@@ -43,6 +43,14 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 - Kolom dideteksi otomatis saat baca (kolom yang berisi objek situs). Skema yang diasumsikan untuk seed: `id text 'main'`, `data jsonb`, `updated_at`. Lihat `supabase-setup.sql`.
 - Diuji: loader di jsdom (DB ok, DB gagal, DB kosong) dan logika DB dengan fetch palsu (baca, tulis, konflik, RLS, seed, kolom `content`, string JSON). BELUM diuji ke Supabase asli (sandbox tidak bisa mengakses). Alur Publish end-to-end di UI belum diuji di browser.
 - Masih dipakai: token GitHub untuk upload foto/musik dan salinan cadangan (dihapus di 8c-8d). Komentar Firebase tidak disentuh.
+
+## Hasil tahap 8c (Supabase Storage), sudah dikodekan
+- Bucket publik `media` (maks 20 MB per file), dibuat lewat `supabase-setup.sql` (bagian Tahap 8c). Hanya login dengan email owner yang boleh upload, ganti, dan hapus (RLS di `storage.objects`).
+- `owner.js` v9: upload foto/lagu (setelah dikompres) langsung ke Supabase Storage lewat token login, bukan commit GitHub. Data menyimpan URL publik penuh (`.../storage/v1/object/public/media/img/xxx.jpg`). File lama di repo (path relatif `img/...`) tetap jalan, dua jenis boleh campur. Kalau Supabase tidak aktif, upload kembali ke repo GitHub seperti dulu.
+- Saat Publish, file di bucket yang tidak dipakai lagi data (dihapus/diganti, atau diupload tapi tidak jadi dipakai) ikut dihapus setelah data tersimpan di DB. Daftar jumlahnya tampil di dialog konfirmasi. Pembersihan file repo lama (GitHub) tetap berjalan terpisah.
+- Token kedaluwarsa (pesan `"exp" claim`) ditangani dengan refresh otomatis lalu coba ulang.
+- Diuji dengan fetch palsu: url upload, url publik, penolakan path repo dan `..`, refresh token, pesan RLS, bucket belum ada, rencana pembersihan. BELUM diuji ke Supabase asli.
+- Sisa: migrasi foto/lagu lama dari repo ke bucket (opsional, bisa tetap di repo), tahap 8d.
 
 ## Rencana tahap 8a (versi awal, untuk referensi)
 1. Pemilik membuat project Supabase (region Singapore), membuat 1 user owner (Auto Confirm), dan mematikan pendaftaran publik ("Allow new users to sign up").
