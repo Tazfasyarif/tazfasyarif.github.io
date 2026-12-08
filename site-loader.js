@@ -28,7 +28,7 @@ function fromDb(){
   .then(function(rows){clearTimeout(t);var p=pick(rows);return p?p.data:null})
   .catch(function(){clearTimeout(t);return null})}
 
-var JS=['projects-data.js?v=1','@site','script.js?v=14','comments.js?v=1','sidebar.js?v=8','music.js?v=2','skills.js?v=8','app.js?v=3','owner.js?v=8','water.js?v=2'];
+var JS=['projects-data.js?v=1','@site','script.js?v=15','comments.js?v=1','sidebar.js?v=8','music.js?v=3','skills.js?v=8','app.js?v=3','owner.js?v=8','water.js?v=2'];
 function boot(useFile){
  JS.forEach(function(src){
   if(src==='@site'){if(!useFile)return;src='site-data.js?v='+Math.floor(Date.now()/60000)}
