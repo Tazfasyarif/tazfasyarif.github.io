@@ -7,6 +7,10 @@ projects:(typeof APPDATA!=='undefined'&&APPDATA.projects?APPDATA.projects.map(p=
 certs:[{"t":"Pemateri Sinau Bareng: UTS Pemrograman Dasar","d":"KBMDSI FILKOM Universitas Brawijaya · 30 September 2026","tags":["Pemateri"],"img":"img/sert-pemateri.jpg"},{"t":"GDGoC UB Community Member 25.26","d":"Google Developer Groups on Campus UB · Periode 2025–2026","tags":["Komunitas"],"img":"img/sert-gdgoc.jpg"},{"t":"Digitalisasi Safety & Peran Teknologi dalam Manajemen K3","d":"Akualita · 9 Mei 2026","tags":["K3","Daring"],"img":"img/sert-akualita.jpg"},{"t":"Belajar Dasar Data Science","d":"Dicoding Indonesia · 19 Januari 2026","tags":["Data Science"],"img":"img/sert-dicoding.jpg"},{"t":"Kecerdasan Buatan Generatif","d":"IDEA-AI Australia · 31 Desember 2025","tags":["Generative AI"],"img":"img/sert-ideaai.jpg"},{"t":"Microsoft Office untuk Pekerja","d":"Digitalskillsarea · Agustus – September 2025","tags":["Nilai A"],"img":"img/sert-dsa.jpg"},{"t":"Keterampilan Dasar Menggunakan AI untuk Membantu Mengajar","d":"Diklat Online · 2 – 4 Mei 2025","tags":["32 JP","Sangat Baik"],"img":"img/sert-diklat.jpg"}],
 awards:[{"t":"Finalist Lomba UI/UX","d":"IT FEST 2026 · Departemen Sistem Informasi FILKOM UB · 29 Agustus 2026","tags":["Finalis","UI/UX"],"img":"img/award-uiux.jpg"},{"t":"Bronze Medal, Essay Pendidikan & Sains","d":"Edutalk Fair Competition Semarang · 30 Mei 2026","tags":["Bronze","Essay"],"img":"img/award-essay.jpg"}],
 links:[{n:'LinkedIn',h:'@username',u:'#',i:'in'},{n:'Instagram',h:'@username',u:'#',i:'IG'},{n:'GitHub',h:'@username',u:'#',i:'GH'},{n:'TikTok',h:'@username',u:'#',i:'TT'}]};
+/* Konten dari site-data.js (dikelola lewat Mode Owner) menimpa nilai bawaan di atas */
+(function(){const S=window.SITE;if(!S)return;const P=S.profile||{};Object.keys(P).forEach(k=>{D[k]=P[k]});
+['links','gallery','certs','awards','edu','exp'].forEach(k=>{if(Array.isArray(S[k]))D[k]=S[k]});
+if(Array.isArray(S.projects))D.projects=S.projects.map(p=>({id:p.id,t:p.t,d:p.d,tags:p.tags||[],img:p.img||undefined}))})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -22,8 +26,10 @@ const card=(x,i,k)=>'<div class="pc" tabindex="0" role="button" data-k="'+k+'" d
 $('#panels').innerHTML=['projects','certs','awards'].map((k,i)=>'<div class="pn'+(i?'':' on')+'" id="p-'+k+'"><button class="ar l" aria-label="Sebelumnya">‹</button><div class="rail">'+D[k].map((x,i)=>card(x,i,k)).join('')+'</div><button class="ar r" aria-label="Berikutnya">›</button></div>').join('');
 $$('.pn').forEach(p=>{const r=p.querySelector('.rail');p.querySelector('.l').onclick=()=>r.scrollBy({left:-340,behavior:'smooth'});p.querySelector('.r').onclick=()=>r.scrollBy({left:340,behavior:'smooth'})});
 $$('#seg button').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t))});
-const GP=[[4,6,-7],[34,3,5],[64,9,-4],[22,46,6],[56,42,-7]];
-$('#gal').innerHTML=GP.map((p,i)=>{const g=(D.gallery||[])[i];return '<div class="pol" style="--x:'+p[0]+'%;--y:'+p[1]+'%;--r:'+p[2]+'deg;--i:'+i+'">'+(g?'<img src="'+E(g.s)+'" alt="'+E(g.a||'')+'" style="object-position:'+E(g.p||'50% 50%')+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'</div>'}).join('');
+const GP0=[[4,6,-7],[34,3,5],[64,9,-4],[22,46,6],[56,42,-7]],GN=Math.max(5,(D.gallery||[]).length),GX=[10,38,66],GR=[-5,4,-6,6,-4,5],GRW=Math.ceil(Math.max(0,GN-5)/3),GS=GRW?(88+40*(GRW-1)+46)/92:1;
+const GP=Array.from({length:GN},(_,i)=>i<5?GP0[i]:[GX[(i-5)%3],88+40*Math.floor((i-5)/3),GR[i%6]]);
+if(GS>1)$('#gal').style.height='calc(clamp(320px,62vw,520px)*'+GS.toFixed(3)+')';
+$('#gal').innerHTML=GP.map((p,i)=>{const g=(D.gallery||[])[i];return '<div class="pol" style="--x:'+p[0]+'%;--y:'+(p[1]/GS).toFixed(2)+'%;--r:'+p[2]+'deg;--i:'+Math.min(i,12)+'">'+(g?'<img src="'+E(g.s)+'" alt="'+E(g.a||'')+'" style="object-position:'+E(g.p||'50% 50%')+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'</div>')+'</div>'}).join('');
 if(D.contactImg){const c=$('#cph');c.outerHTML='<img class="cimg" src="'+E(D.contactImg)+'" alt="'+E(D.name)+'" loading="lazy" decoding="async">'}
 $('#links').innerHTML=D.links.map(l=>'<a class="fm" href="'+E(l.u)+'" target="_blank" rel="noopener"><i>'+E(l.i)+'</i><div><b>'+E(l.n)+'</b><small>'+E(l.h)+'</small></div></a>').join('');
 /* kontak */
