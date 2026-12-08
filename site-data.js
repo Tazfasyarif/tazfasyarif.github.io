@@ -192,10 +192,10 @@ window.SITE={
    "u": "https://github.com/Tazfasyarif"
   },
   {
-   "h": "Youratta",
+   "h": "",
    "i": "TT",
    "n": "TikTok",
-   "u": "https://www.tiktok.com/@attayourtata"
+   "u": "#"
   }
  ],
  "music": [
