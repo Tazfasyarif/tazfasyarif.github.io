@@ -345,3 +345,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-lg.o-ph{position:relative;overflow:hidden;background:#0b1224}
 #own .o-lg.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #own .o-lg.o-ph.ok svg{display:none}
+#own .o-av.o-ph{position:relative;overflow:hidden;background:#0b1224}
+#own .o-av.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#own .o-av.o-ph.ok{color:transparent}

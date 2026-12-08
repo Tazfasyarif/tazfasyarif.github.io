@@ -41,7 +41,7 @@ function pullR(){var t0=Date.now();
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
-var JS=['projects-data.js?v=1','@site','script.js?v=15','comments.js?v=1','sidebar.js?v=9','music.js?v=3','skills.js?v=8','app.js?v=3','owner.js?v=11','water.js?v=2'];
+var JS=['projects-data.js?v=1','@site','script.js?v=15','comments.js?v=1','sidebar.js?v=9','music.js?v=3','skills.js?v=8','app.js?v=3','owner.js?v=12','water.js?v=2'];
 /* done() jalan setelah semua script penting termuat. owner.js (dashboard, berat) tidak ditunggu kecuali buka langsung #/owner. */
 function boot(useFile,done){
  var ownerHash=/^#\/owner/.test(location.hash),need=0,fin=false;

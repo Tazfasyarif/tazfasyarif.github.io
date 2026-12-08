@@ -162,8 +162,8 @@ const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" c
 const vSbLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
  lgIcon()+'<h1>Portofolio Login</h1><p class="o-sub">Masuk dengan Email &amp; Password</p>'+
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
- '<form id="sbForm" autocomplete="on"><label class="o-f"><span>Email</span><div class="o-pw"><input id="sbEm" type="email" spellcheck="false" autocapitalize="off" autocomplete="username" placeholder="email@owner.com" required></div></label>'+
- '<label class="o-f"><span>Sandi</span><div class="o-pw"><input id="sbPw" type="password" autocomplete="current-password" required><button type="button" class="o-eye" data-act="peek-sb" aria-label="Tampilkan sandi">'+ic('eye',18)+'</button></div></label>'+
+ '<form id="sbForm" autocomplete="on"><label class="o-f"><span>Email</span><div class="o-pw"><input id="sbEm" type="email" spellcheck="false" autocapitalize="off" autocomplete="username" placeholder="Email@gmail.com" required></div></label>'+
+ '<label class="o-f"><span>Password</span><div class="o-pw"><input id="sbPw" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" class="o-eye" data-act="peek-sb" aria-label="Tampilkan password">'+ic('eye',18)+'</button></div></label>'+
  '<label class="o-ck"><input type="checkbox" id="sbRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
  '<button class="o-btn o-wide" type="submit" id="sbGo">Masuk</button><div class="o-err" id="sbErr" role="alert"></div></form>'+
  '<div class="o-foot">'+ic('shield',15)+'<span>Area khusus admin</span><i>terenkripsi</i></div></div></div>';
@@ -172,9 +172,9 @@ const vLoading=()=>'<div class="o-login"><div class="o-lc o-ldg"><div class="o-s
 /* ---------- tampilan: kerangka ---------- */
 const secOf=id=>SEC.find(s=>s.id===id)||SEC[0];
 const vShell=()=>{const grp=[...new Set(SEC.map(s=>s.g))],cur=secOf(O.sec),d=O.data||{};
- return '<div class="o-shell'+(navOpen?' nav-open':'')+'"><aside class="o-nav" id="oNav" aria-label="Menu owner"><div class="o-brand"><span class="o-lg sm">'+ic('lock',18)+'</span><div><b>Mode Owner</b><small>'+esc((d.profile&&d.profile.name)||'Situs saya')+'</small></div></div>'+
+ return '<div class="o-shell'+(navOpen?' nav-open':'')+'"><aside class="o-nav" id="oNav" aria-label="Menu owner"><div class="o-brand">'+lgIcon('sm',18)+'<div><b>Mode Owner</b><small>'+esc((d.profile&&d.profile.name)||'Situs saya')+'</small></div></div>'+
   grp.map(g=>'<div class="o-grp">'+esc(g)+'</div>'+SEC.filter(s=>s.g===g).map(s=>'<a href="#/owner/'+s.id+'" class="o-it'+(s.id===O.sec?' on':'')+'" data-act="nav">'+ic(s.i,17)+'<span>'+esc(s.t)+'</span>'+(s.n?'<em>'+s.n(d)+'</em>':'')+'</a>').join('')).join('')+
-  '<div class="o-user"><span class="o-av">'+esc(O.user.charAt(0).toUpperCase())+'</span><div><b>'+esc(O.user)+'</b><small>'+(O.kind==='fine'?'Token fine-grained':O.kind==='classic'?'Token classic':O.kind==='sb'?'Login Supabase':'Token GitHub')+'</small></div><button type="button" data-act="lock" aria-label="Kunci sekarang" title="Kunci sekarang">'+ic('lock',17)+'</button><button type="button" data-act="logout" aria-label="Keluar" title="Keluar">'+ic('out',17)+'</button></div></aside>'+
+  '<div class="o-user">'+avIcon(O.user.charAt(0).toUpperCase())+'<div><b>'+esc(O.user)+'</b><small>'+(O.kind==='fine'?'Token fine-grained':O.kind==='classic'?'Token classic':O.kind==='sb'?'Login Supabase':'Token GitHub')+'</small></div><button type="button" data-act="lock" aria-label="Kunci sekarang" title="Kunci sekarang">'+ic('lock',17)+'</button><button type="button" data-act="logout" aria-label="Keluar" title="Keluar">'+ic('out',17)+'</button></div></aside>'+
   '<div class="o-scrim" data-act="menu"></div><div class="o-col"><header class="o-bar"><button type="button" class="o-ib o-mb" data-act="menu" aria-label="Menu">'+ic('menu',20)+'</button>'+
   '<button type="button" class="o-ib o-xb" data-act="exit" aria-label="Kembali ke website">'+ic('back',18)+'<span>Website</span></button><div class="o-crumb"><span>Owner</span><i>/</i><b>'+esc(cur.t)+'</b></div><div class="o-sp"></div>'+
   '<button type="button" class="o-cmdb" data-act="cmd" aria-label="Cari perintah">'+ic('search',16)+'<span>Cari...</span><kbd>Ctrl K</kbd></button>'+
