@@ -5,7 +5,7 @@ window.SITE={
   "name": "Tazfa Syarif",
   "role": "Web Developer & Creative",
   "year": 2026,
-  "bio": "Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat objek D di bagian atas script.",
+  "bio": "Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat Mode Owner (#/owner) atau ubah profile.bio di site-data.js.",
   "heroImg": "img/hero.jpg",
   "photo": "img/foto.png",
   "contactImg": "img/contact.jpg",
