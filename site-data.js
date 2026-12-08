@@ -5,11 +5,11 @@ window.SITE={
   "name": "Tazfa Syarif",
   "role": "Web Developer & Creative",
   "year": 2026,
-  "bio": "Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat Mode Owner (#/owner) atau ubah profile.bio di site-data.js.",
+  "bio": "Sebagai mahasiswa Fakultas Sistem Informasi Universitas Terbuka (UT), Aku berfokus pada pengembangan teknologi yang tidak hanya fungsional, tetapi juga menghadirkan pengalaman digital yang menarik dan berdampak.",
   "heroImg": "img/hero.jpg",
   "photo": "img/foto.png",
   "contactImg": "img/contact-img-2939-mxebo0zf.jpg",
-  "cv": "#",
+  "cv": "https://drive.google.com/file/d/1f2lp7mFrIHm7OpwavIyEcGZWF40CwoeY/view?usp=drivesdk",
   "email": "tazfasyarif9@gmail.com",
   "formEndpoint": ""
  },
@@ -22,20 +22,20 @@ window.SITE={
   },
   {
    "n": "Instagram",
-   "h": "@username",
-   "u": "#",
+   "h": "Youratta_",
+   "u": "https://www.instagram.com/yourattaa_?hvrq=emViMzV1dGIzYTJ6&utm_source=qr",
    "i": "IG"
   },
   {
    "n": "GitHub",
-   "h": "@username",
-   "u": "#",
+   "h": "Tazfa syarif",
+   "u": "https://github.com/Tazfasyarif",
    "i": "GH"
   },
   {
    "n": "TikTok",
    "h": "Youratta",
-   "u": "attayourtata",
+   "u": "https://www.tiktok.com/@attayourtata",
    "i": "TT"
   }
  ],
