@@ -8,7 +8,7 @@ window.SITE={
   "bio": "Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat Mode Owner (#/owner) atau ubah profile.bio di site-data.js.",
   "heroImg": "img/hero.jpg",
   "photo": "img/foto.png",
-  "contactImg": "img/contact.jpg",
+  "contactImg": "img/contact-img-2939-mxebo0zf.jpg",
   "cv": "#",
   "email": "tazfasyarif9@gmail.com",
   "formEndpoint": ""
