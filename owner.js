@@ -1,5 +1,5 @@
 /* Mode Owner: dashboard kelola situs (layar penuh, routing hash #/owner/<bagian>).
-   Tahap 1-3: login token GitHub, kerangka, ringkasan, mesin Publish (satu commit, draft, tolak konflik). Tahap 4: editor teks (profil, skill, sertifikat, penghargaan, pendidikan, pengalaman).
+   Tahap 1-3: login token GitHub, kerangka, ringkasan, mesin Publish (satu commit, draft, tolak konflik). Tahap 4: editor teks. Tahap 5: foto (galeri, hero, profil, dst) dengan kompres otomatis dan upload ke repo.
    Token hanya dikirim ke api.github.com, disimpan di memori (dan sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo. */
 (function(){
 'use strict';
@@ -22,11 +22,12 @@ const SEC=[
  {id:'exp',t:'Pengalaman',i:'brief',g:'Konten',stage:4,n:d=>(d.exp||[]).length},
  {id:'setelan',t:'Pengaturan',i:'shield',g:'Sistem'}];
 const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Firebase dan penguatan keamanan',8]];
-const DONE=4,PART={};
+const DONE=5,PART={};
 
 /* ---------- util ---------- */
 const rel=iso=>{const s=(Date.now()-new Date(iso))/1000;if(!(s>=0))return '';if(s<60)return 'baru saja';const m=s/60;if(m<60)return Math.floor(m)+' menit lalu';const h=m/60;if(h<24)return Math.floor(h)+' jam lalu';const d=h/24;if(d<30)return Math.floor(d)+' hari lalu';return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
-const th=(src,t)=>'<span class="o-th">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((t||'?').trim().charAt(0).toUpperCase())+'</b>')+'</span>';
+const lu=s=>(O&&O.local&&O.local[s])||s;
+const th=(src,t)=>'<span class="o-th">'+(src?'<img src="'+esc(lu(src))+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((t||'?').trim().charAt(0).toUpperCase())+'</b>')+'</span>';
 const fm=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const b64text=c=>new TextDecoder().decode(Uint8Array.from(atob(String(c).replace(/\s/g,'')),ch=>ch.charCodeAt(0)));
 const b64enc=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
@@ -38,7 +39,7 @@ const gh={tok:'',async req(p,o){const r=await fetch('https://api.github.com'+p,O
  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e}return r.status===204?null:r.json()}};
 
 /* ---------- state ---------- */
-const O={sha:'',head:'',busy:false,restored:false,tok:'',user:'',kind:'?',push:null,sec:'ringkas',data:null,orig:'',src:'',size:0,commits:[],last:Date.now(),warned:false,locked:false,view:'login',msg:''};
+const O={local:{},upBusy:false,sha:'',head:'',busy:false,restored:false,tok:'',user:'',kind:'?',push:null,sec:'ringkas',data:null,orig:'',src:'',size:0,commits:[],last:Date.now(),warned:false,locked:false,view:'login',msg:''};
 let root,idleT=0,isOpen=false,closeT=0,navOpen=false;
 const dirty=()=>!!O.data&&JSON.stringify(O.data)!==O.orig;
 
@@ -158,7 +159,9 @@ const pChk=d=>{const p=d.profile||{},e={},s=v=>String(v==null?'':v).trim();
   if(s(l.h).length>40)e['l'+i+'h']='Maksimal 40.';
   if(!s(l.u)||!URLOK(l.u))e['l'+i+'u']='Isi https://... atau # kalau belum ada.'});
  return e};
-const fld=(key,label,val,o)=>{o=o||{};return '<label class="o-fl"><span>'+label+(o.req?' <i>*</i>':'')+'</span><input class="o-in2" data-f="'+key+'" type="'+(o.type||'text')+'" value="'+esc(val)+'"'+(o.max?' maxlength="'+o.max+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' spellcheck="false" autocomplete="off"><small class="o-h">'+(o.hint||'')+'</small><small class="o-er" data-e="'+key+'"></small></label>'};
+const upBtn=()=>'<button type="button" class="o-btn g sm" data-act="up">'+ic('upload',15)+'<span>Upload</span></button>';
+const fld=(key,label,val,o)=>{o=o||{};const inp='<input class="o-in2" data-f="'+key+'" type="'+(o.type||'text')+'" value="'+esc(val)+'"'+(o.max?' maxlength="'+o.max+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' spellcheck="false" autocomplete="off">';
+ return '<label class="o-fl"><span>'+label+(o.req?' <i>*</i>':'')+'</span>'+(o.up?'<div class="o-upw">'+inp+upBtn()+'</div>':inp)+'<small class="o-h">'+(o.hint||'')+'</small><small class="o-er" data-e="'+key+'"></small></label>'};
 const lkf=(i,k,val,ph,cls,max)=>'<label class="o-lkf '+cls+'"><input class="o-in2" data-l="'+i+'.'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+' link '+(i+1)+'" maxlength="'+max+'" spellcheck="false" autocomplete="off"><small class="o-er" data-e="l'+i+k+'"></small></label>';
 const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
  const pv=(k,t)=>'<figure data-pv="'+k+'" data-t="'+esc(t)+'">'+th(p[k],t)+'<figcaption>'+t+'</figcaption><em class="o-miss">File tidak ditemukan</em></figure>';
@@ -172,10 +175,10 @@ const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
   '<div class="o-cst" id="oCst"></div>'+
   fld('cv','Link CV',p.cv,{ph:'cv.pdf atau https://...',hint:'Untuk tombol View CV. Isi # kalau belum ada.'})+
  '</section><div><section class="o-card"><h2>Foto</h2><div class="o-ph3 o-pv">'+pv('heroImg','Hero')+pv('photo','Profil')+pv('contactImg','Kontak')+'</div>'+
-  fld('heroImg','Foto Hero',p.heroImg,{ph:'img/hero.jpg',hint:'Latar halaman Home.'})+
-  fld('photo','Foto Profil',p.photo,{ph:'img/foto.png',hint:'Bagian About.'})+
-  fld('contactImg','Foto Kontak',p.contactImg,{ph:'img/contact.jpg',hint:'Kartu Find Me di Contact.'})+
-  '<p class="o-hint2">'+ic('upload',14)+'<span>Upload dan kompres foto otomatis aktif di <b>Tahap 5</b>. Sementara isi path file yang sudah ada di folder <code>img/</code>.</span></p></section></div></div>'+
+  fld('heroImg','Foto Hero',p.heroImg,{ph:'img/hero.jpg',up:1,hint:'Latar halaman Home. Klik Upload untuk ganti (dikompres otomatis).'})+
+  fld('photo','Foto Profil',p.photo,{ph:'img/foto.png',up:1,hint:'Bagian About.'})+
+  fld('contactImg','Foto Kontak',p.contactImg,{ph:'img/contact.jpg',up:1,hint:'Kartu Find Me di Contact.'})+
+  '<p class="o-hint2">'+ic('upload',14)+'<span>Foto dikompres otomatis lalu diunggah ke folder <code>img/</code> di repo. Foto baru tayang di situs setelah kamu klik <b>Publish</b>.</span></p></section></div></div>'+
  card('Bio','<label class="o-fl"><textarea class="o-in2 o-ta" data-f="bio" rows="5" maxlength="700" placeholder="Perkenalan singkat: fokus, minat, dan apa yang ingin dibangun.">'+esc(p.bio)+'</textarea><small class="o-h"><span data-c="bio">0</span>/600 karakter. Baris baru tidak tampil di situs.</small><small class="o-er" data-e="bio"></small></label>')+
  card('Link sosial <em class="o-cnt">'+L.length+' dari 8</em>','<ul class="o-lks">'+(L.map((l,i)=>'<li class="o-lk"><span class="o-th"><b data-lp="'+i+'">'+esc((l.i||'?').slice(0,3))+'</b></span><div class="o-lkg">'+lkf(i,'i',l.i,'Ikon','i',3)+lkf(i,'n',l.n,'Nama','n',30)+lkf(i,'h',l.h,'Username','h',40)+lkf(i,'u',l.u,'https://...','u',300)+'</div><div class="o-lka"><button type="button" class="o-ib" data-act="lk-up" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button type="button" class="o-ib" data-act="lk-dn" data-i="'+i+'" aria-label="Turun"'+(i===L.length-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button><button type="button" class="o-ib dng" data-act="lk-del" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></li>').join('')||'<li class="o-mut">Belum ada link.</li>')+'</ul><div class="o-acts"><button type="button" class="o-btn g sm" data-act="lk-add"'+(L.length>=8?' disabled':'')+'>+ Tambah link</button></div>')+
  card('Pratinjau','<div class="o-prev"><small>Judul tab: <span data-pr="title"></span></small><b data-pr="name"></b><span data-pr="role"></span><p data-pr="bio"></p><small data-pr="foot"></small></div>')};
@@ -197,20 +200,23 @@ const pSet=el=>{const D=O.data,f=el.dataset.f,l=el.dataset.l;
 
 /* ---------- editor daftar: skill, sertifikat, penghargaan, pendidikan, pengalaman (Tahap 4) ---------- */
 const hex6=c=>{c=String(c||'');return /^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():/^#[0-9a-f]{3}$/i.test(c)?'#'+c.slice(1).split('').map(x=>x+x).join('').toLowerCase():'#000000'};
-const CARDF=(one)=>[{k:'t',l:'Judul',req:1,max:120,w:1},{k:'d',l:'Deskripsi',max:200,w:1,h:'Penyelenggara dan tanggal.'},{k:'tags',l:'Tag',kind:'tags',ph:'Pemateri, Komunitas',h:'Pisahkan dengan koma, maksimal 6.'},{k:'img',l:'Gambar (path)',kind:'path',ph:'img/'+one+'-nama.jpg',h:'Upload foto aktif di Tahap 5.'}];
-const HISTF=(lbl)=>[{k:'o',l:lbl,req:1,max:80,w:1},{k:'t',l:'Jenjang / jabatan',max:80},{k:'s',l:'Keterangan',max:80},{k:'y',l:'Tahun',max:30,ph:'2019 – 2022'},{k:'g',l:'Label status',max:30,ph:'Lulusan'},{k:'l',l:'Logo (path)',kind:'path',ph:'img/logo.png'}];
+const CARDF=(one)=>[{k:'t',l:'Judul',req:1,max:120,w:1},{k:'d',l:'Deskripsi',max:200,w:1,h:'Penyelenggara dan tanggal.'},{k:'tags',l:'Tag',kind:'tags',ph:'Pemateri, Komunitas',h:'Pisahkan dengan koma, maksimal 6.'},{k:'img',l:'Gambar (path)',kind:'path',up:'cert',ph:'img/'+one+'-nama.jpg',w:1}];
+const HISTF=(lbl)=>[{k:'o',l:lbl,req:1,max:80,w:1},{k:'t',l:'Jenjang / jabatan',max:80},{k:'s',l:'Keterangan',max:80},{k:'y',l:'Tahun',max:30,ph:'2019 – 2022'},{k:'g',l:'Label status',max:30,ph:'Lulusan'},{k:'l',l:'Logo (path)',kind:'path',up:'logo',ph:'img/logo.png',w:1}];
 const SCH={
+ gallery:{title:'Galeri',one:'foto',sub:'Foto polaroid di halaman depan. Urutan = urutan tampil.',note:'Foto dikompres otomatis sebelum diunggah. Geser slider Fokus supaya bagian terpenting foto tidak terpotong.',max:15,tt:'a',ttl:'deskripsi',th:'s',blank:()=>({s:'',p:'50% 50%',a:''}),
+  fields:[{k:'s',l:'Foto (path)',kind:'path',req:1,up:'gal',w:1,ph:'img/g-nama.jpg'},{k:'a',l:'Deskripsi foto',req:1,max:120,w:1,h:'Dibaca pembaca layar dan tampil kalau foto gagal dimuat.'},{k:'p',l:'Fokus foto',kind:'pos',w:1,h:'Titik tengah foto saat dipotong jadi bingkai polaroid.'}]},
  skills:{title:'Hard Skill',one:'skill',sub:'Grafik skill di halaman depan. Urutan = urutan kiri ke kanan di grafik.',note:'Minimal 2 skill supaya grafik tampil. Persen tidak boleh di bawah 66.',max:12,min:2,tt:'n',ttl:'nama',th:'i',blank:()=>({n:'Skill baru',p:70,i:'',bg:'#1c2236'}),
-  fields:[{k:'n',l:'Nama',req:1,max:30},{k:'p',l:'Persen',type:'number',min:66,max:100,h:'66 sampai 100.'},{k:'i',l:'Ikon (path)',kind:'path',ph:'img/skills/html5.svg',h:'File SVG atau PNG di repo.'},{k:'bg',l:'Warna tile',kind:'color'}]},
+  fields:[{k:'n',l:'Nama',req:1,max:30},{k:'p',l:'Persen',type:'number',min:66,max:100,h:'66 sampai 100.'},{k:'i',l:'Ikon (path)',kind:'path',up:'icon',ph:'img/skills/html5.svg',h:'SVG (maks 100 KB) atau PNG kecil.'},{k:'bg',l:'Warna tile',kind:'color'}]},
  certs:{title:'Sertifikat',one:'sertifikat',sub:'Sertifikat di tab Portofolio.',note:'Folder di About menampilkan 5 item pertama, jadi taruh yang terpenting di atas.',max:30,tt:'t',ttl:'judul',th:'img',blank:()=>({t:'Sertifikat baru',d:'',tags:[],img:''}),fields:CARDF('sert')},
  awards:{title:'Penghargaan',one:'penghargaan',sub:'Penghargaan di tab Portofolio.',note:'Folder di About menampilkan 5 item pertama, jadi taruh yang terpenting di atas.',max:30,tt:'t',ttl:'judul',th:'img',blank:()=>({t:'Penghargaan baru',d:'',tags:[],img:''}),fields:CARDF('award')},
  edu:{title:'Pendidikan',one:'pendidikan',sub:'Riwayat pendidikan di halaman About. Urutan = urutan dari atas.',max:8,tt:'o',ttl:'institusi',th:'l',blank:()=>({o:'Institusi baru',t:'',s:'',y:'',g:'',l:''}),fields:HISTF('Institusi')},
  exp:{title:'Pengalaman',one:'pengalaman',sub:'Riwayat pengalaman di halaman About. Urutan = urutan dari atas.',max:20,tt:'o',ttl:'tempat',th:'l',blank:()=>({o:'Tempat baru',t:'',s:'',y:'',g:'',l:''}),fields:HISTF('Perusahaan / tempat')}};
-const SECMAP={skills:'skill',certs:'certs',awards:'awards',edu:'edu',exp:'exp'};
+const SECMAP={gallery:'galeri',skills:'skill',certs:'certs',awards:'awards',edu:'edu',exp:'exp'};
 const listChk=d=>{const e={};Object.keys(SCH).forEach(sk=>{const sc=SCH[sk],A=d[sk]||[];
  if(sc.min&&A.length<sc.min)e['s.'+sk+'.count']='Minimal '+sc.min+' item supaya tampil di situs.';
  A.forEach((x,i)=>sc.fields.forEach(f=>{const v=x[f.k],T=Array.isArray(v),sv=T?v.join(','):String(v==null?'':v).trim(),key='s.'+sk+'.'+i+'.'+f.k;
   if(f.type==='number'){const n=+v;if(sv===''||!Number.isInteger(n)||n<f.min||n>f.max)e[key]='Isi angka '+f.min+' sampai '+f.max+'.';return}
+  if(f.kind==='pos'){const m=/^(\d{1,3})% (\d{1,3})%$/.exec(sv);if(!m||+m[1]>100||+m[2]>100)e[key]='Format fokus tidak valid.';return}
   if(f.req&&!sv){e[key]='Wajib diisi.';return}
   if(f.kind==='tags'){if(T&&v.length>6)e[key]='Maksimal 6 tag.';else if(T&&v.some(t=>String(t).length>24))e[key]='Tiap tag maksimal 24 karakter.';return}
   if(f.kind==='color'){if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(sv))e[key]='Warna hex tidak valid.';return}
@@ -219,10 +225,14 @@ const listChk=d=>{const e={};Object.keys(SCH).forEach(sk=>{const sc=SCH[sk],A=d[
 const allChk=d=>Object.assign(pChk(d),listChk(d));
 const errSec=k=>{const m=/^s\.(\w+)\./.exec(k);return m&&SECMAP[m[1]]||'profil'};
 const rowTitle=(sk,x)=>String(x[SCH[sk].tt]||'').trim()||'(tanpa '+SCH[sk].ttl+')';
-const rowTh=(sk,x)=>{const sc=SCH[sk],src=String(x[sc.th]||'').trim(),t=rowTitle(sk,x),bg=sk==='skills'&&/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x.bg||'')?x.bg:'';
- return '<span class="o-th"'+(bg?' style="background:'+bg+'"':'')+'>'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':'<b>'+esc(t.charAt(0).toUpperCase())+'</b>')+'</span>'};
-const sfld=(sk,i,f,x)=>{const v=f.kind==='tags'?(Array.isArray(x.tags)?x.tags:[]).join(', '):f.kind==='color'?hex6(x[f.k]):x[f.k];
- return '<label class="o-fl'+(f.w?' w':'')+'"><span>'+f.l+(f.req?' <i>*</i>':'')+'</span><input class="o-in2" data-s="'+sk+'.'+i+'.'+f.k+'" type="'+(f.type||(f.kind==='color'?'color':'text'))+'" value="'+esc(v==null?'':v)+'"'+(f.max&&!f.type?' maxlength="'+f.max+'"':'')+(f.type==='number'?' min="'+f.min+'" max="'+f.max+'" inputmode="numeric"':'')+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+' spellcheck="false" autocomplete="off">'+(f.h?'<small class="o-h">'+f.h+'</small>':'')+'<small class="o-er" data-e="s.'+sk+'.'+i+'.'+f.k+'"></small></label>'};
+const rowTh=(sk,x)=>{const sc=SCH[sk],src=String(x[sc.th]||'').trim(),t=rowTitle(sk,x),bg=sk==='skills'&&/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x.bg||'')?x.bg:'',g=sk==='gallery',pos=g&&/^\d{1,3}% \d{1,3}%$/.test(x.p||'')?x.p:'50% 50%';
+ return '<span class="o-th'+(g?' big':'')+'"'+(bg?' style="background:'+bg+'"':'')+'>'+(src?'<img src="'+esc(lu(src))+'" alt="" loading="lazy" decoding="async"'+(g?' style="object-position:'+pos+'"':'')+'>':'<b>'+esc(t.charAt(0).toUpperCase())+'</b>')+'</span>'};
+const sfld=(sk,i,f,x)=>{const id='s.'+sk+'.'+i+'.'+f.k;
+ if(f.kind==='pos'){const m=/^(\d{1,3})% (\d{1,3})%$/.exec(x.p||'')||[0,50,50];
+  return '<div class="o-fl w o-pos"><span>'+f.l+'</span><div class="o-pg"><label>Horizontal<input type="range" min="0" max="100" value="'+m[1]+'" data-gp="'+i+'.x"><b>'+m[1]+'%</b></label><label>Vertikal<input type="range" min="0" max="100" value="'+m[2]+'" data-gp="'+i+'.y"><b>'+m[2]+'%</b></label></div>'+(f.h?'<small class="o-h">'+f.h+'</small>':'')+'<small class="o-er" data-e="'+id+'"></small></div>'}
+ const v=f.kind==='tags'?(Array.isArray(x.tags)?x.tags:[]).join(', '):f.kind==='color'?hex6(x[f.k]):x[f.k];
+ const inp='<input class="o-in2" data-s="'+sk+'.'+i+'.'+f.k+'" type="'+(f.type||(f.kind==='color'?'color':'text'))+'" value="'+esc(v==null?'':v)+'"'+(f.max&&!f.type?' maxlength="'+f.max+'"':'')+(f.type==='number'?' min="'+f.min+'" max="'+f.max+'" inputmode="numeric"':'')+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+' spellcheck="false" autocomplete="off">';
+ return '<label class="o-fl'+(f.w?' w':'')+'"><span>'+f.l+(f.req?' <i>*</i>':'')+'</span>'+(f.up?'<div class="o-upw">'+inp+upBtn()+'</div>':inp)+(f.h?'<small class="o-h">'+f.h+'</small>':'')+'<small class="o-er" data-e="'+id+'"></small></label>'};
 const srow=(sk,x,i,n)=>'<li class="o-rw"><div class="o-rh"><span class="o-rth" data-rth="'+sk+'.'+i+'">'+rowTh(sk,x)+'</span><b data-rt="'+sk+'.'+i+'">'+esc(rowTitle(sk,x))+'</b><em>#'+(i+1)+'</em><div class="o-lka">'+
  '<button type="button" class="o-ib" data-act="it-up" data-sec="'+sk+'" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button>'+
  '<button type="button" class="o-ib" data-act="it-dn" data-sec="'+sk+'" data-i="'+i+'" aria-label="Turun"'+(i===n-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button>'+
@@ -230,8 +240,57 @@ const srow=(sk,x,i,n)=>'<li class="o-rw"><div class="o-rh"><span class="o-rth" d
 const vList=sk=>()=>{const sc=SCH[sk],A=(O.data||{})[sk]||[];
  return head(sc.title,sc.sub)+'<div class="o-note">'+ic('eye',16)+'<span>'+esc(sc.note||'Perubahan baru tayang setelah Publish.')+'</span></div>'+
  '<section class="o-card"><h2>'+sc.title+' <em class="o-cnt">'+A.length+' dari '+sc.max+'</em></h2><small class="o-er o-ec" data-e="s.'+sk+'.count"></small><ul class="o-rws">'+(A.map((x,i)=>srow(sk,x,i,A.length)).join('')||'<li class="o-mut o-rempty">Belum ada item.</li>')+'</ul>'+
- '<div class="o-acts"><button type="button" class="o-btn g sm" data-act="it-add" data-sec="'+sk+'"'+(A.length>=sc.max?' disabled':'')+'>+ Tambah '+sc.one+'</button></div></section>'};
+ '<div class="o-acts"><button type="button" class="o-btn g sm" data-act="it-add" data-sec="'+sk+'"'+(A.length>=sc.max?' disabled':'')+'>+ Tambah '+sc.one+'</button>'+(sk==='gallery'?'<button type="button" class="o-btn sm" data-act="gal-multi"'+(A.length>=sc.max?' disabled':'')+'>'+ic('upload',15)+'<span>Upload beberapa foto</span></button>':'')+'</div></section>'};
 const rowSync=(sk,i)=>{const x=((O.data||{})[sk]||[])[i];if(!x)return;const t=root.querySelector('[data-rt="'+sk+'.'+i+'"]'),h=root.querySelector('[data-rth="'+sk+'.'+i+'"]');if(t)t.textContent=rowTitle(sk,x);if(h)h.innerHTML=rowTh(sk,x)};
+
+/* ---------- foto: kompres otomatis + upload ke repo (Tahap 5) ---------- */
+const UP={hero:{max:1920,q:.8,pre:'hero'},photo:{max:1000,q:.85,pre:'foto'},contact:{max:1200,q:.82,pre:'contact'},gal:{max:1400,q:.82,pre:'g'},cert:{max:1600,q:.82,pre:'sert'},logo:{max:256,png:1,pre:'logo'},icon:{max:128,png:1,svg:1,pre:'skill',dir:'img/skills/'}};
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const accept=sp=>'image/jpeg,image/png,image/webp,image/gif'+(sp.svg?',image/svg+xml':'');
+const pick=(multiple,acc)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=acc;i.multiple=!!multiple;i.style.display='none';document.body.appendChild(i);
+ const done=f=>{i.remove();res(f)};i.addEventListener('change',()=>done([...i.files]));i.addEventListener('cancel',()=>done([]));i.click()});
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Gagal membaca file.'));r.readAsDataURL(b)});
+const loadBmp=async f=>{if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{return await createImageBitmap(f)}catch(_){}}}
+ return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('File gambar tidak bisa dibaca.'))};im.src=u})};
+const toBlob=(cv,type,q)=>new Promise(res=>cv.toBlob(res,type,q));
+const compress=async(file,sp)=>{
+ if(file.type==='image/svg+xml'){if(!sp.svg)throw new Error('SVG hanya boleh untuk ikon skill.');if(file.size>100*1024)throw new Error('SVG terlalu besar (maks 100 KB).');return {blob:file,ext:'.svg',from:file.size}}
+ if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error('Format belum didukung. Pakai JPG, PNG, WebP, atau GIF.');
+ if(file.size>25*1024*1024)throw new Error('File terlalu besar (maks 25 MB).');
+ const im=await loadBmp(file),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(!W||!H)throw new Error('File gambar tidak bisa dibaca.');
+ const png=!!sp.png,type=png?'image/png':'image/jpeg',cv=document.createElement('canvas');let sc=Math.min(1,sp.max/Math.max(W,H)),q=sp.q||.82;
+ const draw=()=>{cv.width=Math.max(1,Math.round(W*sc));cv.height=Math.max(1,Math.round(H*sc));const cx=cv.getContext('2d');if(!png){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)}cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,cv.width,cv.height)};
+ draw();let blob=await toBlob(cv,type,q);const LIM=png?300*1024:1.2*1024*1024;
+ for(let n=0;blob&&blob.size>LIM&&n<6;n++){if(!png&&q>.62)q-=.1;else sc*=.85;draw();blob=await toBlob(cv,type,q)}
+ if(im.close)im.close();
+ if(!blob)throw new Error('Gagal memproses gambar.');
+ if(blob.size>2*1024*1024)throw new Error('Gambar masih terlalu besar setelah dikompres. Coba foto lain atau kecilkan dulu.');
+ return {blob,ext:png?'.png':'.jpg',from:file.size}};
+const processUpload=async(file,key,sk)=>{
+ if(O.upBusy)throw new Error('Masih ada upload berjalan. Tunggu sebentar.');
+ if(O.push===false)throw new Error('Token tidak punya izin tulis (Contents: Read and write).');
+ const sp=Object.assign({},UP[key]);if(key==='cert')sp.pre=sk==='awards'?'award':'sert';
+ O.upBusy=true;
+ try{const c=await compress(file,sp),base=String(file.name||'foto').replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'foto',
+   path=(sp.dir||'img/')+sp.pre+'-'+base+'-'+Date.now().toString(36)+c.ext,b64=await blobB64(c.blob);
+  await gh.req('/repos/'+CFG.repo+'/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Owner: upload '+path,content:b64,branch:CFG.branch})});
+  O.local[path]=URL.createObjectURL(c.blob);return {path,size:c.blob.size,from:c.from}}
+ finally{O.upBusy=false}};
+const upFail=e=>{if(e&&e.status===401)lockNow('Token ditolak GitHub. Masuk lagi. Perubahan kamu tersimpan sebagai draft.');
+ else toast('Upload gagal: '+(e&&(e.status===403||e.status===404)?'tidak punya izin tulis ke repo ('+e.message+')':e&&e.status===409?'bentrok dengan commit lain, coba lagi':(e&&e.message)||'error tidak dikenal'),'err')};
+const doUp=async b=>{const inp=b.closest('.o-upw').querySelector('input'),d=inp.dataset;let key,sk='';
+ if(d.f)key={heroImg:'hero',photo:'photo',contactImg:'contact'}[d.f];else if(d.s){const t=d.s.split('.');sk=t[0];const f=SCH[sk].fields.find(x=>x.k===t[2]);key=f&&f.up}
+ const sp=UP[key];if(!sp)return;const files=await pick(false,accept(sp));if(!files.length)return;
+ const lab=b.querySelector('span'),old=lab.textContent;b.disabled=true;lab.textContent='Mengunggah...';
+ try{const r=await processUpload(files[0],key,sk);inp.value=r.path;inp.dispatchEvent(new Event('input',{bubbles:true}));
+  toast('Foto terupload ('+kb(r.size)+(r.from?', dari '+kb(r.from):'')+'). Klik Publish supaya tampil di situs.','ok')}
+ catch(e){upFail(e)}finally{if(b.isConnected){b.disabled=false;lab.textContent=old}}};
+const galMulti=async b=>{const G=O.data.gallery||(O.data.gallery=[]),room=SCH.gallery.max-G.length;if(room<=0){toast('Galeri sudah penuh (maks '+SCH.gallery.max+').','warn');return}
+ let files=await pick(true,accept(UP.gal));if(!files.length)return;if(files.length>room){toast('Hanya '+room+' foto pertama yang diproses (slot tersisa).','warn');files=files.slice(0,room)}
+ const lab=b.querySelector('span'),old=lab.textContent;b.disabled=true;let ok=0;
+ try{for(let i=0;i<files.length;i++){lab.textContent='Mengunggah '+(i+1)+'/'+files.length+'...';try{const r=await processUpload(files[i],'gal','gallery');G.push({s:r.path,p:'50% 50%',a:''});ok++}catch(e){upFail(e);if(e&&e.status===401)return}}}
+ finally{if(ok){view(true);touched();toast(ok+' foto terupload. Isi deskripsi tiap foto, lalu Publish.','ok')}if(b.isConnected){b.disabled=false;lab.textContent=old}}};
+const gpSet=el=>{const t=el.dataset.gp.split('.'),i=+t[0],o=(O.data.gallery||[])[i];if(!o)return;const m=/^(\d{1,3})% (\d{1,3})%$/.exec(o.p||'')||[0,50,50];let x=+m[1],y=+m[2];if(t[1]==='x')x=+el.value;else y=+el.value;o.p=x+'% '+y+'%';const lb=el.nextElementSibling;if(lb)lb.textContent=el.value+'%';rowSync('gallery',i);pRefresh();touched()};
 
 /* ---------- mesin Publish (Tahap 3) ---------- */
 const DRAFT='own-draft',HEAD0='/* Data situs. Dikelola lewat Mode Owner (#/owner). Boleh diedit manual, tapi hati-hati dengan format JSON-nya. */\n';
@@ -266,7 +325,6 @@ const discard=async()=>{if(!dirty()||O.busy)return;if(!await ask('Buang perubaha
 
 const vProjects=()=>{const P=(O.data||{}).projects||[];return head('Projects & Produk','Project beserta produk di dalamnya.')+note(7)+(P.length?'<div class="o-tree">'+P.map(p=>'<section class="o-card"><div class="o-row">'+th(p.img,p.t)+'<div><b>'+esc(p.t)+'</b><small>'+esc(p.cat||'')+(p.year?' &middot; '+esc(p.year):'')+'</small></div><span class="o-pill st-'+esc(p.status==='Selesai'?'ok':p.status==='Berjalan'?'run':'idea')+'">'+esc(p.status||'Konsep')+'</span></div>'+
   ((p.products||[]).length?'<ul class="o-sub2">'+p.products.map(x=>'<li>'+ic('cert',14)+'<span>'+esc(x.t)+'</span>'+(x.badge?'<em>'+esc(x.badge)+'</em>':'')+'</li>').join('')+'</ul>':'<p class="o-mut o-pp">Belum ada produk</p>')+'</section>').join('')+'</div>':empty('Belum ada project'))};
-const vGaleri=()=>{const G=(O.data||{}).gallery||[];return head('Galeri','Foto polaroid di halaman depan.')+note(5)+(G.length?'<div class="o-gal">'+G.map((g,i)=>'<figure><div class="o-ph1">'+(g.s?'<img src="'+esc(g.s)+'" alt="'+esc(g.a||'')+'" loading="lazy" decoding="async">':'')+'</div><figcaption><b>'+(i+1)+'</b>'+esc(g.a||'Tanpa deskripsi')+'</figcaption></figure>').join('')+'</div>':empty('Belum ada foto'))};
 const vMusik=()=>{const M=(O.data||{}).music||[],tot=M.reduce((a,m)=>a+(+m.d||0),0);return head('Musik','Playlist player di halaman depan.')+note(6)+card('Playlist <em class="o-cnt">'+M.length+' dari 15 lagu &middot; '+fm(tot)+'</em>',M.length?'<ol class="o-list o-num">'+M.map(m=>'<li>'+th(m.cover,m.t)+'<div><b>'+esc(m.t)+'</b><small>'+esc(m.a||'')+'</small></div><span class="o-pill'+(m.src?' ok':' warn')+'">'+(m.src?'Audio ada':'Belum ada audio')+'</span><em>'+fm(m.d)+'</em></li>').join('')+'</ol>':empty('Belum ada lagu'))};
 const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check':'alert',15)+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></li>';
  return head('Pengaturan','Sesi, keamanan, dan data.')+'<div class="o-cols">'+
@@ -275,7 +333,7 @@ const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
-const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,galeri:vGaleri,musik:vMusik,certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
+const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,galeri:vList('gallery'),musik:vMusik,certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
 
 /* ---------- render ---------- */
 const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=dirty();c.className='o-chip'+(O.busy?'':(d?' warn':' ok'));c.innerHTML='<i></i>'+(O.busy?'Menyimpan...':d?'Ada perubahan':'Tersimpan');
@@ -308,6 +366,7 @@ const route=()=>{const r=parse();if(!r){close();return}open();O.sec=r.sec;navOpe
 const bind=()=>{
  root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='exit')exit();else if(a==='lock')lockNow('Terkunci. Masuk lagi untuk melanjutkan.');else if(a==='logout')logout();else if(a==='reload')reload();else if(a==='cmd')palette();else if(a==='publish')publish();else if(a==='discard')discard();
+  else if(a==='up')doUp(b);else if(a==='gal-multi')galMulti(b);
   else if(a==='it-add'){const sk=b.dataset.sec,sc=SCH[sk],A=O.data[sk]||(O.data[sk]=[]);if(A.length>=sc.max){toast('Maksimal '+sc.max+' item.','warn');return}A.push(sc.blank());view(true);touched();const r=root.querySelectorAll('.o-rw');const f=r.length&&r[r.length-1];if(f){f.scrollIntoView({block:'center',behavior:'smooth'});const i=f.querySelector('input');if(i&&i.type!=='color'){i.focus();i.select()}}}
   else if(a==='it-del'){O.data[b.dataset.sec].splice(+b.dataset.i,1);view(true);touched()}
   else if(a==='it-up'||a==='it-dn'){const L=O.data[b.dataset.sec],i=+b.dataset.i,j=a==='it-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
@@ -319,7 +378,7 @@ const bind=()=>{
   else if(a==='peek'){const i=root.querySelector('#oTok');if(i){i.type=i.type==='password'?'text':'password'}}});
  root.addEventListener('submit',async e=>{if(e.target.id!=='oForm')return;e.preventDefault();const btn=root.querySelector('#oGo'),err=root.querySelector('#oErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
   try{await doLogin(root.querySelector('#oTok').value,root.querySelector('#oRem').checked);await enter()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
- root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.f||t.dataset.l||t.dataset.s))pSet(t)});
+ root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t)}});
  root.addEventListener('error',e=>{const t=e.target,f=t&&t.tagName==='IMG'&&t.closest('figure[data-pv]');if(f)f.classList.add('miss');const r=t&&t.tagName==='IMG'&&t.closest('.o-rth');if(r){const h=t.parentElement;h.classList.add('miss');h.innerHTML='<b>!</b>';h.title='File gambar tidak ditemukan'}},true);
  addEventListener('hashchange',route);
  document.addEventListener('keydown',e=>{if(!isOpen)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();palette()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();publish()}else if(e.key==='Escape'&&navOpen&&!root.querySelector('.o-modal')){navOpen=false;const w=root.querySelector('.o-shell');w&&w.classList.remove('nav-open')}},true);
