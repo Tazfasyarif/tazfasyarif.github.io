@@ -2,5 +2,6 @@
    repo / branch : repo GitHub tempat situs ini disimpan (yang akan di-commit oleh dashboard)
    dataFile      : file data situs yang dikelola dashboard
    idleMinutes   : kunci otomatis kalau tidak ada aktivitas
-   firebase      : isi nanti (Tahap 8) dengan config web app Firebase { apiKey, authDomain, projectId, appId }. null = login pakai token GitHub saja. */
-window.OWNER_CFG={repo:'Tazfasyarif/tazfasyarif.github.io',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null};
+   supabase      : { url, anonKey } project Supabase untuk gerbang login email + sandi (Tahap 8a). Hanya kunci publishable (sb_publishable_...) yang boleh di sini, JANGAN pernah service_role/secret. null = login pakai token GitHub saja.
+   firebase      : tidak dipakai (komentar punya konfigurasi sendiri di comments.js). */
+window.OWNER_CFG={repo:'Tazfasyarif/tazfasyarif.github.io',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null,supabase:{url:'https://yyexlediwsjahflbifwm.supabase.co',anonKey:'sb_publishable_LThvKT91AXJ6nOVkwoHqaA_QEJVK3Kr'}};

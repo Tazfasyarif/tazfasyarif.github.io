@@ -21,7 +21,7 @@ Dashboard kelola situs, dibuka lewat `#/owner`. Login memakai token GitHub.
 - Konfigurasi ada di `owner-config.js` (repo, branch, file data). File itu publik, jangan taruh token di sana.
 - Token hanya dikirim ke `api.github.com`, disimpan di memori (atau sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo.
 - Pakai fine-grained token yang hanya punya akses *Contents: read/write* ke repo ini.
-- Progres: tahap 1-7 selesai (data terpusat, login, mesin Publish, editor teks, foto, musik, projects dan produk). Berikutnya: tahap 8, login Firebase dan penguatan keamanan.
+- Progres: tahap 1-7 selesai (data terpusat, login, mesin Publish, editor teks, foto, musik, projects dan produk). Tahap 8a selesai: gerbang login Supabase (email + sandi) sebelum login token GitHub, konfigurasi `supabase` di `owner-config.js`. Berikutnya: tahap 8b-8d (data ke database, upload file, aturan akses).
 - Musik: upload MP3/M4A/OGG/WAV (maks 15 MB per lagu) ke folder `music/`, durasi terbaca otomatis, sampul dikompres, urutan bisa digeser.
 - Projects & Produk: tambah, edit, hapus, dan urutkan project beserta produknya. Foto cover dan produk diunggah ke `img/projects/`.
 - Pembersihan file: saat Publish, foto/lagu yang sudah tidak dipakai data (dihapus atau diganti) ikut dihapus dari folder `img/` dan `music/` di repo, dalam satu commit yang sama dengan `site-data.js`. File yang masih dirujuk file HTML/CSS situs tidak dihapus. Daftar file yang akan dihapus tampil di dialog konfirmasi Publish.
