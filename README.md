@@ -17,11 +17,11 @@ Klik **Projects** di sidebar membuka tampilan aplikasi layar penuh (routing hash
 - Warna aksen mengikuti 4 mode tema sidebar.
 
 ## Mode Owner
-Dashboard kelola situs, dibuka lewat `#/owner`. Login memakai token GitHub.
+Dashboard kelola situs, dibuka lewat `#/owner`. Login memakai email + sandi Supabase.
 - Konfigurasi ada di `owner-config.js` (repo, branch, file data). File itu publik, jangan taruh token di sana.
 - Token hanya dikirim ke `api.github.com`, disimpan di memori (atau sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo.
 - Pakai fine-grained token yang hanya punya akses *Contents: read/write* ke repo ini.
-- Progres: tahap 1-7 selesai (data terpusat, login, mesin Publish, editor teks, foto, musik, projects dan produk). Tahap 8a selesai: gerbang login Supabase (email + sandi) sebelum login token GitHub, konfigurasi `supabase` di `owner-config.js`. Tahap 8b selesai: data situs disimpan di tabel Supabase `site_content` dan dibaca situs saat dibuka (`site-loader.js`), `site-data.js` jadi cadangan otomatis. Tahap 8c selesai: foto dan lagu baru diunggah ke Supabase Storage (bucket `media`, setup di `supabase-setup.sql`). Berikutnya: tahap 8d (aturan akses, hapus ketergantungan token GitHub).
+- Progres: tahap 1-7 selesai (data terpusat, login, mesin Publish, editor teks, foto, musik, projects dan produk). Tahap 8a selesai: gerbang login Supabase (email + sandi) sebelum login token GitHub, konfigurasi `supabase` di `owner-config.js`. Tahap 8b selesai: data situs disimpan di tabel Supabase `site_content` dan dibaca situs saat dibuka (`site-loader.js`), `site-data.js` jadi cadangan otomatis. Tahap 8c selesai: foto dan lagu baru diunggah ke Supabase Storage (bucket `media`, setup di `supabase-setup.sql`). Tahap 8d selesai: login dashboard cukup email + sandi Supabase, tanpa token GitHub (aturan akses di RLS database dan bucket). `site-data.js` kini hanya cadangan awal yang tidak diperbarui otomatis.
 - Musik: upload MP3/M4A/OGG/WAV (maks 15 MB per lagu) ke folder `music/`, durasi terbaca otomatis, sampul dikompres, urutan bisa digeser.
 - Projects & Produk: tambah, edit, hapus, dan urutkan project beserta produknya. Foto cover dan produk diunggah ke `img/projects/`.
 - Pembersihan file: saat Publish, foto/lagu yang sudah tidak dipakai data (dihapus atau diganti) ikut dihapus dari folder `img/` dan `music/` di repo, dalam satu commit yang sama dengan `site-data.js`. File yang masih dirujuk file HTML/CSS situs tidak dihapus. Daftar file yang akan dihapus tampil di dialog konfirmasi Publish.
