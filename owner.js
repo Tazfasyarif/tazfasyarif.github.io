@@ -75,13 +75,13 @@ const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
 const sbH=x=>Object.assign({'apikey':CFG.supabase.anonKey,'Content-Type':'application/json'},x||{});
 const sbSet=(j,remember)=>{O.sb={at:j.access_token,rt:j.refresh_token||'',email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};if(remember&&j.refresh_token)SS.set(SBK,j.refresh_token);else SS.del(SBK)};
 const sbCall=async(path,body)=>{let r,j=null;
- try{r=await fetch(sbU(path),{method:'POST',headers:sbH(),body:JSON.stringify(body)})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{r=await fetch(sbU(path),{method:'POST',headers:sbH(),body:JSON.stringify(body)})}catch(e){throw new Error('Tidak bisa menghubungi server. Cek koneksi internet.')}
  try{j=await r.json()}catch(e){}
  if(!r.ok||!j||!j.access_token){const c=(j&&(j.error_code||j.code))||'';
   if(c==='invalid_credentials')throw new Error('Email atau sandi salah.');
   if(c==='email_not_confirmed')throw new Error('Email belum dikonfirmasi. Di Supabase, buat ulang user dengan Auto Confirm User, atau matikan Confirm Email.');
   if(r.status===429||c==='over_request_rate_limit')throw new Error('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.');
-  if(r.status===401||r.status===403)throw new Error('Kunci Supabase ditolak. Cek anonKey di owner-config.js.');
+  if(r.status===401||r.status===403)throw new Error('Konfigurasi login ditolak. Cek anonKey di owner-config.js.');
   throw new Error('Login gagal'+(j&&(j.msg||j.message)?': '+(j.msg||j.message):' (kode '+r.status+').'))}
  return j};
 const sbLogin=async(email,pw,remember)=>{email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');sbSet(await sbCall('token?grant_type=password',{email,password:pw}),remember)};
@@ -95,7 +95,7 @@ const dbU=q=>String(CFG.supabase.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURICo
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>{o[kk]=x[kk];return o},{}):x);
 const dbReq=async(method,q,body,retry)=>{let r,j=null;
  const h=sbH({'Accept':'application/json'});if(O.sb&&O.sb.at)h.Authorization='Bearer '+O.sb.at;if(method!=='GET')h.Prefer='return=representation';
- try{r=await fetch(dbU(q),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{r=await fetch(dbU(q),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Tidak bisa menghubungi server. Cek koneksi internet.')}
  try{j=await r.json()}catch(e){}
  if(r.status===401&&!retry&&O.sb&&O.sb.rt){await sbRefresh(O.sb.rt);return dbReq(method,q,body,true)}
  if(!r.ok){const e=new Error((j&&(j.message||j.hint))||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
@@ -141,8 +141,11 @@ const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isO
  ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(O.tok){O.last=Date.now();O.warned=false}},{passive:true,capture:true}))};
 
 /* ---------- tampilan: login ---------- */
+/* Ikon login = foto profil dari data situs (profile.photo, sama dengan yang dipakai sidebar). Kalau kosong atau gagal dimuat, kembali ke ikon gembok. */
+const lgIcon=()=>{const p=window.SITE&&window.SITE.profile,u=p&&typeof p.photo==='string'?p.photo.trim():'';
+ return '<div class="o-lg'+(u?' o-ph':'')+'">'+ic('lock',26)+(u?'<img src="'+esc(u)+'" alt="Foto profil" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+'</div>'};
 const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
- '<div class="o-lg">'+ic('lock',26)+'</div><h1>Mode Owner</h1><p class="o-sub">'+(sbOn()?'Langkah 2 dari 2: token GitHub untuk menyimpan perubahan.':'Kelola isi situs tanpa menyentuh kode.')+'</p>'+
+ lgIcon()+'<h1>Portofolio Login</h1><p class="o-sub">'+(sbOn()?'Langkah 2 dari 2: token GitHub untuk menyimpan perubahan.':'Kelola isi situs tanpa menyentuh kode.')+'</p>'+
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
  '<form id="oForm" autocomplete="off"><label class="o-f"><span>Token GitHub</span><div class="o-pw"><input id="oTok" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github_pat_..." required><button type="button" class="o-eye" data-act="peek" aria-label="Tampilkan token">'+ic('eye',18)+'</button></div></label>'+
  '<label class="o-ck"><input type="checkbox" id="oRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
@@ -155,13 +158,13 @@ const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" c
  '<li>Salin token, tempel di atas. Jangan kirim ke chat atau simpan di file repo.</li></ol></details>'+
  '<div class="o-foot">'+ic('git',15)+'<span>'+esc(CFG.repo)+'</span><i>'+esc(CFG.branch)+'</i></div></div></div>';
 const vSbLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
- '<div class="o-lg">'+ic('lock',26)+'</div><h1>Mode Owner</h1><p class="o-sub">Langkah 1 dari 2: masuk dengan akun owner.</p>'+
+ lgIcon()+'<h1>Portofolio Login</h1><p class="o-sub">Masuk dengan Email &amp; Password</p>'+
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
  '<form id="sbForm" autocomplete="on"><label class="o-f"><span>Email</span><div class="o-pw"><input id="sbEm" type="email" spellcheck="false" autocapitalize="off" autocomplete="username" placeholder="email@owner.com" required></div></label>'+
  '<label class="o-f"><span>Sandi</span><div class="o-pw"><input id="sbPw" type="password" autocomplete="current-password" required><button type="button" class="o-eye" data-act="peek-sb" aria-label="Tampilkan sandi">'+ic('eye',18)+'</button></div></label>'+
  '<label class="o-ck"><input type="checkbox" id="sbRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
  '<button class="o-btn o-wide" type="submit" id="sbGo">Masuk</button><div class="o-err" id="sbErr" role="alert"></div></form>'+
- '<div class="o-foot">'+ic('shield',15)+'<span>Supabase Auth</span><i>email + sandi</i></div></div></div>';
+ '<div class="o-foot">'+ic('shield',15)+'<span>Area khusus admin</span><i>terenkripsi</i></div></div></div>';
 const vLoading=()=>'<div class="o-login"><div class="o-lc o-ldg"><div class="o-spin"></div><b>Menghubungkan...</b><span>Memuat data situs</span></div></div>';
 
 /* ---------- tampilan: kerangka ---------- */
@@ -346,7 +349,7 @@ const stKey=u=>{const p=stBase()+'object/public/'+STB()+'/';if(!CFG.supabase||ty
 const MIME={'.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 const stCall=async(method,url,hd,body,retry)=>{let r,j=null;
  const h=Object.assign({'apikey':CFG.supabase.anonKey,'Authorization':'Bearer '+(O.sb&&O.sb.at||'')},hd||{});
- try{r=await fetch(url,{method,headers:h,body})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{r=await fetch(url,{method,headers:h,body})}catch(e){throw new Error('Tidak bisa menghubungi server. Cek koneksi internet.')}
  try{j=await r.json()}catch(e){}
  const msg=(j&&(j.message||j.error))||('HTTP '+r.status);
  if(!r.ok&&!retry&&O.sb&&O.sb.rt&&(r.status===401||/jwt|"exp"|exp claim|expired/i.test(msg))){await sbRefresh(O.sb.rt);return stCall(method,url,hd,body,true)}

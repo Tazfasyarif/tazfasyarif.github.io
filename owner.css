@@ -33,7 +33,7 @@ html.own-open #nav{display:none!important}
 #own .o-lc h1{margin:0;font-size:24px;letter-spacing:-.02em}
 #own .o-sub{margin:4px 0 20px;color:var(--mt)}
 #own .o-f{display:block;text-align:left;margin-bottom:12px}
-#own .o-f>span{display:block;font-size:12px;font-weight:600;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+#own .o-f>span{display:block;font-size:13px;font-weight:600;color:var(--mt);margin-bottom:6px}
 #own .o-pw{position:relative}
 #own .o-pw input{width:100%;padding:12px 44px 12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--ln);transition:border-color .15s,box-shadow .15s}
 #own .o-pw input:focus{outline:0;border-color:var(--g1);box-shadow:0 0 0 3px rgb(var(--g1r)/.2)}
@@ -340,3 +340,8 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-pj>summary>.o-pill,#own .o-pj>summary>.o-bdg{order:3}
  #own .o-pj>summary .o-lka{margin-left:auto}
 }
+
+/* ikon login = foto profil */
+#own .o-lg.o-ph{position:relative;overflow:hidden;background:#0b1224}
+#own .o-lg.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#own .o-lg.o-ph.ok svg{display:none}
