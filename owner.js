@@ -3,7 +3,7 @@
    Token hanya dikirim ke api.github.com, disimpan di memori (dan sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo. */
 (function(){
 'use strict';
-const CFG=Object.assign({repo:'',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null},window.OWNER_CFG||{});
+const CFG=Object.assign({repo:'',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null,supabase:null},window.OWNER_CFG||{});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const IC={home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',music:'M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8.2 13.9L7 22l5-3 5 3-1.2-8.1',cert:'M7 3h10a2 2 0 0 1 2 2v14l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h4',cap:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',brief:'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',menu:'M4 6h16M4 12h16M4 18h16',x:'M6 6l12 12M18 6L6 18',check:'M5 13l4 4L19 7',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',git:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',key:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 11l-8 8v2h3v-2h2v-2h2l1-1',back:'M19 12H5M12 19l-7-7 7-7',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',dot:'M12 12h.01'};
@@ -21,7 +21,7 @@ const SEC=[
  {id:'edu',t:'Pendidikan',i:'cap',g:'Konten',stage:4,n:d=>(d.edu||[]).length},
  {id:'exp',t:'Pengalaman',i:'brief',g:'Konten',stage:4,n:d=>(d.exp||[]).length},
  {id:'setelan',t:'Pengaturan',i:'shield',g:'Sistem'}];
-const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Firebase dan penguatan keamanan',8]];
+const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Supabase (email + sandi) dan penguatan keamanan',8]];
 const DONE=7,PART={};
 
 /* ---------- util ---------- */
@@ -39,7 +39,7 @@ const gh={tok:'',async req(p,o){const r=await fetch('https://api.github.com'+p,O
  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e}return r.status===204?null:r.json()}};
 
 /* ---------- state ---------- */
-const O={local:{},open:{},ups:[],upBusy:false,sha:'',head:'',busy:false,restored:false,tok:'',user:'',kind:'?',push:null,sec:'ringkas',data:null,orig:'',src:'',size:0,commits:[],last:Date.now(),warned:false,locked:false,view:'login',msg:''};
+const O={local:{},open:{},ups:[],upBusy:false,sha:'',head:'',busy:false,restored:false,tok:'',user:'',kind:'?',push:null,sec:'ringkas',data:null,orig:'',src:'',size:0,commits:[],last:Date.now(),warned:false,locked:false,view:'login',msg:'',sb:null};
 let root,idleT=0,isOpen=false,closeT=0,navOpen=false;
 const dirty=()=>!!O.data&&JSON.stringify(O.data)!==O.orig;
 
@@ -64,7 +64,26 @@ const loadData=async()=>{let txt=null;
 const loadCommits=async()=>{try{O.commits=await gh.req('/repos/'+CFG.repo+'/commits?sha='+encodeURIComponent(CFG.branch)+'&per_page=6')}catch(e){O.commits=[]}};
 
 /* ---------- login ---------- */
-const lockNow=reason=>{O.tok='';gh.tok='';SS.del('own-tok');O.locked=true;O.msg=reason||'';O.view='login';render()};
+/* Gerbang login Supabase (tahap 8a): email + sandi lewat REST Auth, tanpa SDK. Hanya URL dan kunci publishable yang ada di browser. */
+const SBK='own-sb';
+const sbOn=()=>!!(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anonKey);
+const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
+const sbH=x=>Object.assign({'apikey':CFG.supabase.anonKey,'Content-Type':'application/json'},x||{});
+const sbSet=(j,remember)=>{O.sb={at:j.access_token,email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};if(remember&&j.refresh_token)SS.set(SBK,j.refresh_token);else SS.del(SBK)};
+const sbCall=async(path,body)=>{let r,j=null;
+ try{r=await fetch(sbU(path),{method:'POST',headers:sbH(),body:JSON.stringify(body)})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{j=await r.json()}catch(e){}
+ if(!r.ok||!j||!j.access_token){const c=(j&&(j.error_code||j.code))||'';
+  if(c==='invalid_credentials')throw new Error('Email atau sandi salah.');
+  if(c==='email_not_confirmed')throw new Error('Email belum dikonfirmasi. Di Supabase, buat ulang user dengan Auto Confirm User, atau matikan Confirm Email.');
+  if(r.status===429||c==='over_request_rate_limit')throw new Error('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.');
+  if(r.status===401||r.status===403)throw new Error('Kunci Supabase ditolak. Cek anonKey di owner-config.js.');
+  throw new Error('Login gagal'+(j&&(j.msg||j.message)?': '+(j.msg||j.message):' (kode '+r.status+').'))}
+ return j};
+const sbLogin=async(email,pw,remember)=>{email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');sbSet(await sbCall('token?grant_type=password',{email,password:pw}),remember)};
+const sbRefresh=async rt=>{sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:rt}),true)};
+const sbOut=()=>{const at=O.sb&&O.sb.at;O.sb=null;SS.del(SBK);if(at)fetch(sbU('logout'),{method:'POST',headers:sbH({'Authorization':'Bearer '+at})}).catch(()=>{})};
+const lockNow=reason=>{O.tok='';gh.tok='';SS.del('own-tok');sbOut();O.locked=true;O.msg=reason||'';O.view=sbOn()?'sblogin':'login';render()};
 const doLogin=async(tok,remember)=>{tok=(tok||'').trim();if(!tok)throw new Error('Tempel token GitHub dulu.');gh.tok=tok;
  let info;try{info=await gh.req('/repos/'+CFG.repo)}catch(e){gh.tok='';
   if(e.status===401)throw new Error('Token tidak valid atau sudah kedaluwarsa.');
@@ -86,7 +105,7 @@ const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isO
 
 /* ---------- tampilan: login ---------- */
 const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
- '<div class="o-lg">'+ic('lock',26)+'</div><h1>Mode Owner</h1><p class="o-sub">Kelola isi situs tanpa menyentuh kode.</p>'+
+ '<div class="o-lg">'+ic('lock',26)+'</div><h1>Mode Owner</h1><p class="o-sub">'+(sbOn()?'Langkah 2 dari 2: token GitHub untuk menyimpan perubahan.':'Kelola isi situs tanpa menyentuh kode.')+'</p>'+
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
  '<form id="oForm" autocomplete="off"><label class="o-f"><span>Token GitHub</span><div class="o-pw"><input id="oTok" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="github_pat_..." required><button type="button" class="o-eye" data-act="peek" aria-label="Tampilkan token">'+ic('eye',18)+'</button></div></label>'+
  '<label class="o-ck"><input type="checkbox" id="oRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
@@ -98,6 +117,14 @@ const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" c
  '<li><b>Expiration:</b> 30-90 hari, lalu buat baru kalau habis.</li>'+
  '<li>Salin token, tempel di atas. Jangan kirim ke chat atau simpan di file repo.</li></ol></details>'+
  '<div class="o-foot">'+ic('git',15)+'<span>'+esc(CFG.repo)+'</span><i>'+esc(CFG.branch)+'</i></div></div></div>';
+const vSbLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
+ '<div class="o-lg">'+ic('lock',26)+'</div><h1>Mode Owner</h1><p class="o-sub">Langkah 1 dari 2: masuk dengan akun owner.</p>'+
+ (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
+ '<form id="sbForm" autocomplete="on"><label class="o-f"><span>Email</span><div class="o-pw"><input id="sbEm" type="email" spellcheck="false" autocapitalize="off" autocomplete="username" placeholder="email@owner.com" required></div></label>'+
+ '<label class="o-f"><span>Sandi</span><div class="o-pw"><input id="sbPw" type="password" autocomplete="current-password" required><button type="button" class="o-eye" data-act="peek-sb" aria-label="Tampilkan sandi">'+ic('eye',18)+'</button></div></label>'+
+ '<label class="o-ck"><input type="checkbox" id="sbRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
+ '<button class="o-btn o-wide" type="submit" id="sbGo">Masuk</button><div class="o-err" id="sbErr" role="alert"></div></form>'+
+ '<div class="o-foot">'+ic('shield',15)+'<span>Supabase Auth</span><i>email + sandi</i></div></div></div>';
 const vLoading=()=>'<div class="o-login"><div class="o-lc o-ldg"><div class="o-spin"></div><b>Menghubungkan ke GitHub...</b><span>Memverifikasi akses dan memuat data situs</span></div></div>';
 
 /* ---------- tampilan: kerangka ---------- */
@@ -458,7 +485,7 @@ const ppAct=async(a,b,ev)=>{if(ev)ev.preventDefault();const P=O.data.projects||(
 
 const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check':'alert',15)+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></li>';
  return head('Pengaturan','Sesi, keamanan, dan data.')+'<div class="o-cols">'+
- card('Sesi','<dl class="o-kv"><dt>Akun GitHub</dt><dd>'+esc(O.user)+'</dd><dt>Repo</dt><dd>'+esc(CFG.repo)+'</dd><dt>Branch</dt><dd>'+esc(CFG.branch)+'</dd><dt>Jenis token</dt><dd>'+(O.kind==='fine'?'Fine-grained':O.kind==='classic'?'Classic':'Tidak dikenali')+'</dd><dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Disimpan di</dt><dd>'+(SS.get('own-tok')?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
+ card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+'<dt>Akun GitHub</dt><dd>'+esc(O.user)+'</dd><dt>Repo</dt><dd>'+esc(CFG.repo)+'</dd><dt>Branch</dt><dd>'+esc(CFG.branch)+'</dd><dt>Jenis token</dt><dd>'+(O.kind==='fine'?'Fine-grained':O.kind==='classic'?'Classic':'Tidak dikenali')+'</dd><dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Disimpan di</dt><dd>'+(SS.get('own-tok')?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
  card('Keamanan','<ul class="o-ckl">'+ok(O.kind==='fine','Token fine-grained',O.kind==='fine'?'Hanya untuk repo yang dipilih.':'Classic token punya akses lebih luas. Disarankan ganti ke fine-grained.')+ok(O.push!==false,'Izin tulis ke repo',O.push===null?'Tidak bisa diverifikasi, akan dicek saat Publish.':'Contents: Read and write terdeteksi.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Token tidak ada di kode atau repo','Hanya dikirim ke api.github.com.')+'</ul>')+'</div>'+
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
@@ -471,7 +498,7 @@ const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=di
  root.querySelectorAll('[data-act=publish]').forEach(b=>{b.disabled=!d||O.busy||O.push===false;b.title=O.push===false?'Token tidak punya izin tulis':'Publish ke GitHub (Ctrl S)'})};
 const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=(VIEWS[O.sec]||vRingkas)();v.classList.remove('o-v');void v.offsetWidth;v.classList.add('o-v');const m=root.querySelector('#oMain');if(m&&!keep){m.scrollTop=0}pRefresh();saveChip();
  document.title=secOf(O.sec).t+' · Owner | '+document.title.replace(/^.*?·\s*Owner\s*\|\s*/,'').replace(/^.*\|\s*/,'')};
-const render=()=>{if(O.view==='login'){root.innerHTML=vLogin();const t=root.querySelector('#oTok');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='loading')root.innerHTML=vLoading();else{root.innerHTML=vShell();view()}};
+const render=()=>{if(O.view==='sblogin'){root.innerHTML=vSbLogin();const t=root.querySelector('#sbEm');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='login'){root.innerHTML=vLogin();const t=root.querySelector('#oTok');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='loading')root.innerHTML=vLoading();else{root.innerHTML=vShell();view()}};
 
 /* ---------- palet perintah ---------- */
 const palette=()=>{if(O.view!=='shell'||root.querySelector('.o-pal'))return;
@@ -487,10 +514,13 @@ const palette=()=>{if(O.view!=='shell'||root.querySelector('.o-pal'))return;
 
 /* ---------- aksi ---------- */
 const reload=async()=>{if(dirty()&&!await ask('Muat ulang data?','Perubahan yang belum disimpan akan dibuang.','Muat ulang',true))return;clearDraft();O.data=null;O.view='loading';render();try{await Promise.all([loadData(),loadCommits()]);O.view='shell';render();toast('Data dimuat ulang dari GitHub','ok')}catch(e){if(e.status===401){lockNow('Token ditolak GitHub. Masuk lagi.');return}O.view='shell';render();toast('Gagal memuat: '+e.message,'err')}};
-const logout=async()=>{if(dirty()&&!await ask('Keluar sekarang?','Ada perubahan yang belum disimpan dan akan hilang.','Keluar',true))return;clearDraft();O.tok='';gh.tok='';O.data=null;O.orig='';SS.del('own-tok');O.msg='';O.view='login';render();toast('Anda sudah keluar')};
+const logout=async()=>{if(dirty()&&!await ask('Keluar sekarang?','Ada perubahan yang belum disimpan dan akan hilang.','Keluar',true))return;clearDraft();O.tok='';gh.tok='';O.data=null;O.orig='';SS.del('own-tok');sbOut();O.msg='';O.view=sbOn()?'sblogin':'login';render();toast('Anda sudah keluar')};
 const parse=()=>{const m=location.hash.match(/^#\/owner(?:\/([a-z]+))?\/?$/);return m?{sec:SEC.some(s=>s.id===m[1])?m[1]:'ringkas'}:null};
 const route=()=>{const r=parse();if(!r){close();return}open();O.sec=r.sec;navOpen=false;
  if(O.view==='shell'){const wrap=root.querySelector('.o-shell');wrap&&wrap.classList.remove('nav-open');root.querySelectorAll('.o-it').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/owner/'+O.sec));const c=root.querySelector('.o-crumb b');if(c)c.textContent=secOf(O.sec).t;view()}
+ else if((O.view==='login'||O.view==='sblogin')&&sbOn()&&!O.sb){const r0=SS.get(SBK);
+  if(r0&&!O.locked){O.view='loading';render();sbRefresh(r0).then(()=>{O.view='login';route()}).catch(()=>{SS.del(SBK);O.view='sblogin';O.msg='Sesi berakhir. Masuk lagi.';render()})}
+  else{O.view='sblogin';render()}}
  else if(O.view==='login'&&!O.tok){const s=SS.get('own-tok');if(s&&!O.locked){O.view='loading';render();doLogin(s,true).then(enter).catch(e=>{SS.del('own-tok');O.view='login';O.msg=e.message;render()})}else render()}};
 
 const bind=()=>{
@@ -506,7 +536,10 @@ const bind=()=>{
   else if(/^(pj|pr)-/.test(a)||a==='pp-gal')ppAct(a,b,e);
   else if(a==='menu'){navOpen=!navOpen;const w=root.querySelector('.o-shell');w&&w.classList.toggle('nav-open',navOpen)}
   else if(a==='nav'){navOpen=false}
+  else if(a==='peek-sb'){const i=root.querySelector('#sbPw');if(i){i.type=i.type==='password'?'text':'password'}}
   else if(a==='peek'){const i=root.querySelector('#oTok');if(i){i.type=i.type==='password'?'text':'password'}}});
+ root.addEventListener('submit',async e=>{if(e.target.id!=='sbForm')return;e.preventDefault();const btn=root.querySelector('#sbGo'),err=root.querySelector('#sbErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
+  try{await sbLogin(root.querySelector('#sbEm').value,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);O.msg='';O.locked=false;O.view='login';route()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
  root.addEventListener('submit',async e=>{if(e.target.id!=='oForm')return;e.preventDefault();const btn=root.querySelector('#oGo'),err=root.querySelector('#oErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
   try{await doLogin(root.querySelector('#oTok').value,root.querySelector('#oRem').checked);await enter()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
  root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t)}});
