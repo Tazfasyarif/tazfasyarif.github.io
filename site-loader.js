@@ -1,4 +1,4 @@
-/* Pemuat data situs (Tahap 8b).
+/* Pemuat data situs.
    Saat situs dibuka: ambil data dari tabel Supabase (baca publik, hanya kunci publishable), lalu pasang ke window.SITE
    dan jalankan script situs berurutan. Kalau database tidak terjawab (offline, timeout 3,5 detik, tabel kosong),
    dipakai site-data.js sebagai cadangan, yang otomatis disalin tiap Publish dari dashboard. */

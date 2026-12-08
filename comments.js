@@ -1,6 +1,6 @@
 /* Komentar live (Firebase Realtime Database lewat REST + Server-Sent Events, tanpa SDK).
    Data: /comments/<pushId> = {n: nama, t: isi, d: waktu server (ms)}.
-   Aturan keamanan database ada di firebase-rules.json (tempel di Firebase Console, Realtime Database, Rules).
+   Aturan keamanan database diatur di Firebase Console (Realtime Database, Rules): komentar hanya bisa dibuat, tidak bisa diedit atau dihapus publik.
    Alamat database bisa diganti lewat window.CMT_DB sebelum file ini dimuat. */
 (function(){
 'use strict';
