@@ -118,8 +118,8 @@ window.SITE={
  ],
  "music": [
   {
-   "t": "Judul Lagu 1",
-   "a": "Nama Artis",
+   "t": "Dj remix aku anak kampung (Thailand)",
+   "a": "Fnvky remix",
    "src": "music/lagu-dj-aku-anak-kampung-remi-mxebkihm.mp3",
    "cover": "img/cover-img-3761-mxebkz3a.jpg",
    "d": 230
