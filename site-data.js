@@ -34,8 +34,8 @@ window.SITE={
   },
   {
    "n": "TikTok",
-   "h": "@username",
-   "u": "#",
+   "h": "Youratta",
+   "u": "attayourtata",
    "i": "TT"
   }
  ],
