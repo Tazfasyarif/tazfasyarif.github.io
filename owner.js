@@ -142,8 +142,10 @@ const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isO
 
 /* ---------- tampilan: login ---------- */
 /* Ikon login = foto profil dari data situs (profile.photo, sama dengan yang dipakai sidebar). Kalau kosong atau gagal dimuat, kembali ke ikon gembok. */
-const lgIcon=()=>{const p=window.SITE&&window.SITE.profile,u=p&&typeof p.photo==='string'?p.photo.trim():'';
- return '<div class="o-lg'+(u?' o-ph':'')+'">'+ic('lock',26)+(u?'<img src="'+esc(u)+'" alt="Foto profil" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+'</div>'};
+const phUrl=()=>{const dp=O&&O.data&&O.data.profile,sp=window.SITE&&window.SITE.profile,u=(dp&&typeof dp.photo==='string'&&dp.photo.trim())?lu(dp.photo.trim()):(sp&&typeof sp.photo==='string'?sp.photo.trim():'');return u||''};
+const lgIcon=(cls,sz)=>{const u=phUrl();
+ return '<div class="o-lg'+(cls?' '+cls:'')+(u?' o-ph':'')+'">'+ic('lock',sz||26)+(u?'<img src="'+esc(u)+'" alt="Foto profil" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+'</div>'};
+const avIcon=ch=>{const u=phUrl();return '<span class="o-av'+(u?' o-ph':'')+'">'+esc(ch)+(u?'<img src="'+esc(u)+'" alt="Foto profil" decoding="async" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+'</span>'};
 const vLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button" class="o-lx" data-act="exit" aria-label="Kembali ke website">'+ic('x',18)+'</button>'+
  lgIcon()+'<h1>Portofolio Login</h1><p class="o-sub">'+(sbOn()?'Langkah 2 dari 2: token GitHub untuk menyimpan perubahan.':'Kelola isi situs tanpa menyentuh kode.')+'</p>'+
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
