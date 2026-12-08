@@ -67,3 +67,30 @@
 .gs-av.gs-ph{background:#0b1224}
 .gs-av img{width:100%;height:100%;object-fit:cover;display:block}
 .gs-ow>.gs-av.gs-sm{width:36px;height:36px;border-radius:12px;box-shadow:none}
+
+/* widget musik mini gaya iPhone */
+.gs-mini{margin:14px 2px 6px;padding:14px 14px 12px;border-radius:26px;background:linear-gradient(180deg,#19191b,#111113);border:1px solid rgba(255,255,255,.07);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.gs-mi-top{display:flex;align-items:flex-start;justify-content:space-between}
+.gs-mi-art{width:56px;height:56px;border-radius:15px;overflow:hidden;display:grid;place-items:center;background:#2a2a2d;color:#6d6d73;flex:none}
+.gs-mi-art img{width:100%;height:100%;object-fit:cover;display:block}
+.gs-mi-art svg{width:24px;height:24px}
+.gs-mi-ap,.gs-mi-eq{width:42px;height:42px;border-radius:50%;background:#262629;color:#fff;display:grid;place-items:center;flex:none}
+.gs-mi-ap svg{width:22px;height:22px}
+.gs-mi-ap:active{background:#333337}
+.gs-mi-eq{display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:12px;height:42px}
+.gs-mi-eq i{display:block;width:3px;height:6px;border-radius:2px;background:#6d6d73;transition:background .3s}
+.gs-mi-eq.gs-on i{background:var(--ac);animation:gs-eq 1s ease-in-out infinite}
+.gs-mi-eq.gs-on i:nth-child(2){animation-delay:-.3s}.gs-mi-eq.gs-on i:nth-child(3){animation-delay:-.6s}.gs-mi-eq.gs-on i:nth-child(4){animation-delay:-.15s}
+@keyframes gs-eq{0%,100%{height:5px}50%{height:16px}}
+.gs-mi-ti{margin-top:14px;font-size:.98rem;font-weight:700;color:#5c5c61;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-mi-ti.gs-on{color:#fff}
+.gs-mi-ar{margin-top:2px;font-size:.78rem;color:#9a9aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-mi-pr{margin-top:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.gs-mi-pr i{display:block;height:100%;border-radius:2px;background:var(--ac);transition:width .5s linear}
+.gs-mi-ctl{display:flex;align-items:center;justify-content:space-around;margin-top:12px}
+.gs-mi-b{display:grid;place-items:center;width:46px;height:40px;color:#fff;transition:transform .15s,opacity .2s,color .2s}
+.gs-mi-b svg{width:26px;height:26px}
+.gs-mi-b.gs-mi-pp svg{width:30px;height:30px}
+.gs-mi-b:active:not(:disabled){transform:scale(.88)}
+.gs-mi-b:disabled{color:#555559;cursor:default}
+.gs-mi-b.gs-mi-pp:disabled{color:#fff;opacity:.9}
