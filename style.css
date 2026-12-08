@@ -84,7 +84,7 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 .in2:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f66f533}
 textarea.in2{min-height:110px;resize:vertical}
 .card .btn{width:100%;margin-top:16px}
-.fm{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #eef0f8;text-decoration:none;transition:padding .25s}
+.fm{display:flex;gap:12px;align-items:center;padding:14px 6px;border-bottom:1px solid #eef0f8;text-decoration:none;transition:padding .25s}
 .fm:hover{padding-left:10px}.fm i{width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
 .fm small{display:block;color:#7d88b4}
 .cm{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eef0f8}
@@ -206,3 +206,10 @@ transition:transform .9s cubic-bezier(.34,1.3,.5,1),box-shadow .4s}
 .cm0{padding:18px 0;color:#8a93b6;text-align:center;font-size:.88rem}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.lv i,.cm.new{animation:none}}
+
+/* Find Me: ikon link keluar di tepi kanan tiap baris */
+.fm::after{content:"";flex:none;margin-left:auto;width:18px;height:18px;background-color:#9aa3bd;transition:background-color .25s,transform .25s;
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3C/svg%3E") center/contain no-repeat;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3C/svg%3E") center/contain no-repeat}
+.fm:hover::after,.fm:focus-visible::after{background-color:var(--blue);transform:translate(2px,-2px)}
+.fm:last-child{border-bottom:0}
