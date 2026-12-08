@@ -22,7 +22,7 @@ const SEC=[
  {id:'exp',t:'Pengalaman',i:'brief',g:'Konten',stage:4,n:d=>(d.exp||[]).length},
  {id:'setelan',t:'Pengaturan',i:'shield',g:'Sistem'}];
 const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Supabase, data ke database, dan penguatan keamanan',8]];
-const DONE=7,PART={8:'8a login dan 8b database selesai, sisa 8c-8d'};
+const DONE=7,PART={8:'8a-8c selesai (login, database, penyimpanan), sisa 8d'};
 
 /* ---------- util ---------- */
 const rel=iso=>{const s=(Date.now()-new Date(iso))/1000;if(!(s>=0))return '';if(s<60)return 'baru saja';const m=s/60;if(m<60)return Math.floor(m)+' menit lalu';const h=m/60;if(h<24)return Math.floor(h)+' jam lalu';const d=h/24;if(d<30)return Math.floor(d)+' hari lalu';return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
@@ -238,7 +238,7 @@ const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
   fld('heroImg','Foto Hero',p.heroImg,{ph:'img/hero.jpg',up:1,hint:'Latar halaman Home. Klik Upload untuk ganti (dikompres otomatis).'})+
   fld('photo','Foto Profil',p.photo,{ph:'img/foto.png',up:1,hint:'Bagian About.'})+
   fld('contactImg','Foto Kontak',p.contactImg,{ph:'img/contact.jpg',up:1,hint:'Kartu Find Me di Contact.'})+
-  '<p class="o-hint2">'+ic('upload',14)+'<span>Foto dikompres otomatis lalu diunggah ke folder <code>img/</code> di repo. Foto baru tayang di situs setelah kamu klik <b>Publish</b>.</span></p></section></div></div>'+
+  '<p class="o-hint2">'+ic('upload',14)+'<span>Foto dikompres otomatis lalu diunggah ke penyimpanan Supabase (kalau Supabase tidak aktif, ke folder <code>img/</code> di repo). Foto baru tayang di situs setelah kamu klik <b>Publish</b>.</span></p></section></div></div>'+
  card('Bio','<label class="o-fl"><textarea class="o-in2 o-ta" data-f="bio" rows="5" maxlength="700" placeholder="Perkenalan singkat: fokus, minat, dan apa yang ingin dibangun.">'+esc(p.bio)+'</textarea><small class="o-h"><span data-c="bio">0</span>/600 karakter. Baris baru tidak tampil di situs.</small><small class="o-er" data-e="bio"></small></label>')+
  card('Link sosial <em class="o-cnt">'+L.length+' dari 8</em>','<ul class="o-lks">'+(L.map((l,i)=>'<li class="o-lk"><span class="o-th"><b data-lp="'+i+'">'+esc((l.i||'?').slice(0,3))+'</b></span><div class="o-lkg">'+lkf(i,'i',l.i,'Ikon','i',3)+lkf(i,'n',l.n,'Nama','n',30)+lkf(i,'h',l.h,'Username','h',40)+lkf(i,'u',l.u,'https://...','u',300)+'</div><div class="o-lka"><button type="button" class="o-ib" data-act="lk-up" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button type="button" class="o-ib" data-act="lk-dn" data-i="'+i+'" aria-label="Turun"'+(i===L.length-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button><button type="button" class="o-ib dng" data-act="lk-del" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></li>').join('')||'<li class="o-mut">Belum ada link.</li>')+'</ul><div class="o-acts"><button type="button" class="o-btn g sm" data-act="lk-add"'+(L.length>=8?' disabled':'')+'>+ Tambah link</button></div>')+
  card('Pratinjau','<div class="o-prev"><small>Judul tab: <span data-pr="title"></span></small><b data-pr="name"></b><span data-pr="role"></span><p data-pr="bio"></p><small data-pr="foot"></small></div>')};
@@ -332,17 +332,39 @@ const compress=async(file,sp)=>{
  if(!blob)throw new Error('Gagal memproses gambar.');
  if(blob.size>2*1024*1024)throw new Error('Gambar masih terlalu besar setelah dikompres. Coba foto lain atau kecilkan dulu.');
  return {blob,ext:png?'.png':'.jpg',from:file.size}};
+/* ---------- penyimpanan Supabase Storage (tahap 8c) ---------- */
+/* Foto dan lagu baru diunggah ke bucket publik Supabase (login owner + RLS), bukan lagi di-commit ke repo. Data menyimpan URL publiknya. File lama di repo tetap jalan. */
+const stOn=()=>dbOn()&&!!O.sb;
+const STB=()=>(CFG.supabase&&CFG.supabase.bucket)||'media';
+const stBase=()=>String(CFG.supabase.url).replace(/\/+$/,'')+'/storage/v1/';
+const stPub=k=>stBase()+'object/public/'+STB()+'/'+k;
+const stKey=u=>{const p=stBase()+'object/public/'+STB()+'/';if(!CFG.supabase||typeof u!=='string'||u.indexOf(p)!==0||/\.\./.test(u))return null;try{return decodeURIComponent(u.slice(p.length))}catch(e){return null}};
+const MIME={'.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
+const stCall=async(method,url,hd,body,retry)=>{let r,j=null;
+ const h=Object.assign({'apikey':CFG.supabase.anonKey,'Authorization':'Bearer '+(O.sb&&O.sb.at||'')},hd||{});
+ try{r=await fetch(url,{method,headers:h,body})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{j=await r.json()}catch(e){}
+ const msg=(j&&(j.message||j.error))||('HTTP '+r.status);
+ if(!r.ok&&!retry&&O.sb&&O.sb.rt&&(r.status===401||/jwt|"exp"|exp claim|expired/i.test(msg))){await sbRefresh(O.sb.rt);return stCall(method,url,hd,body,true)}
+ if(!r.ok){const e=new Error(/bucket not found/i.test(msg)?'Bucket "'+STB()+'" belum dibuat. Jalankan supabase-setup.sql di Supabase.':/row-level security|unauthorized/i.test(msg)?'Supabase menolak upload. Pastikan login dengan email owner dan policy bucket sudah dibuat (supabase-setup.sql).':/exceeded|too large|size/i.test(msg)?'File terlalu besar untuk bucket (maks 20 MB).':msg);e.status=r.status;throw e}
+ return j};
+const stPut=(key,blob,ext)=>stCall('POST',stBase()+'object/'+STB()+'/'+key,{'Content-Type':MIME[ext]||blob.type||'application/octet-stream','x-upsert':'false','cache-control':'max-age=31536000'},blob);
+const stDel=keys=>stCall('DELETE',stBase()+'object/'+STB(),{'Content-Type':'application/json'},JSON.stringify({prefixes:keys}));
+const stRefs=d=>{const set=new Set(),w=v=>{if(typeof v==='string'){const t=v.trim();if(stKey(t))set.add(t)}else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(d);return set};
+const planStCleanup=()=>{let old;try{old=JSON.parse(O.orig)}catch(e){return []}
+ const now=stRefs(O.data),c=new Set();stRefs(old).forEach(u=>{if(!now.has(u))c.add(u)});O.ups.forEach(u=>{if(stKey(u)&&!now.has(u))c.add(u)});return [...c]};
 const processUpload=async(file,key,sk)=>{
  if(O.upBusy)throw new Error('Masih ada upload berjalan. Tunggu sebentar.');
- if(O.push===false)throw new Error('Token tidak punya izin tulis (Contents: Read and write).');
+ if(!stOn()&&O.push===false)throw new Error('Token tidak punya izin tulis (Contents: Read and write).');
  const sp=Object.assign({},UP[key]);if(key==='cert')sp.pre=sk==='awards'?'award':'sert';
  O.upBusy=true;
  try{const c=sp.audio?await audioPrep(file):await compress(file,sp),base=String(file.name||'foto').replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'foto',
-   path=(sp.dir||'img/')+sp.pre+'-'+base+'-'+Date.now().toString(36)+c.ext,b64=await blobB64(c.blob);
-  await gh.req('/repos/'+CFG.repo+'/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Owner: upload '+path,content:b64,branch:CFG.branch})});
-  O.ups.push(path);SS.set('own-ups',JSON.stringify(O.ups));O.local[path]=URL.createObjectURL(c.blob);return {path,size:c.blob.size,from:c.from,dur:c.dur}}
+   path=(sp.dir||'img/')+sp.pre+'-'+base+'-'+Date.now().toString(36)+c.ext;let ref=path;
+  if(stOn()){await stPut(path,c.blob,c.ext);ref=stPub(path)}
+  else{const b64=await blobB64(c.blob);await gh.req('/repos/'+CFG.repo+'/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Owner: upload '+path,content:b64,branch:CFG.branch})})}
+  O.ups.push(ref);SS.set('own-ups',JSON.stringify(O.ups));O.local[ref]=URL.createObjectURL(c.blob);return {path:ref,size:c.blob.size,from:c.from,dur:c.dur}}
  finally{O.upBusy=false}};
-const upFail=e=>{if(e&&e.status===401)lockNow('Token ditolak GitHub. Masuk lagi. Perubahan kamu tersimpan sebagai draft.');
+const upFail=e=>{if(e&&e.status===401)lockNow('Sesi atau token ditolak. Masuk lagi. Perubahan kamu tersimpan sebagai draft.');
  else toast('Upload gagal: '+(e&&(e.status===403||e.status===404)?'tidak punya izin tulis ke repo ('+e.message+')':e&&e.status===409?'bentrok dengan commit lain, coba lagi':(e&&e.message)||'error tidak dikenal'),'err')};
 const doUp=async b=>{const inp=b.closest('.o-upw').querySelector('input'),d=inp.dataset;let key,sk='';
  if(d.f)key={heroImg:'hero',photo:'photo',contactImg:'contact'}[d.f];else if(d.pp!=null)key=d.up;else if(d.s){const t=d.s.split('.');sk=t[0];const f=SCH[sk].fields.find(x=>x.k===t[2]);key=f&&f.up}
@@ -399,16 +421,17 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  const useDb=dbOn()&&!!O.sb;if(useDb&&(!O.db||O.db.mode!=='row')){toast('Database Supabase belum terhubung'+(O.dbErr?' ('+O.dbErr+')':'')+'. Keluar lalu masuk lagi, atau cek tabel dan policy-nya.','err');return}
  norm();const er=allChk(O.data),ek=Object.keys(er);if(ek.length){const to=errSec(ek[0]);toast('Ada isian yang belum benar. Cek tanda merah'+(to!==O.sec?' di bagian '+secOf(to).t:'')+'.','err');const mm=/^pj\.(\d+)(?:\.products\.(\d+))?\./.exec(ek[0]);if(mm){O.open['p'+mm[1]]=true;if(mm[2]!=null)O.open['p'+mm[1]+'.'+mm[2]]=true}if(to!==O.sec)location.hash='#/owner/'+to;else if(mm)view(true);else pRefresh();saveChip();return}
  const L=changed();if(!L.length){O.orig=JSON.stringify(O.data);saveChip();return}
- let del=[];O.busy=true;saveChip();
+ let del=[];const sdel=useDb&&stOn()?planStCleanup():[];O.busy=true;saveChip();
  try{del=(await planCleanup()).del}catch(e){if(e&&e.status===401){O.busy=false;lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');return}toast('Pembersihan file lama dilewati: '+((e&&e.message)||'error'),'warn')}finally{O.busy=false;saveChip()}
- if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. '+(useDb?'Disimpan ke database Supabase dan langsung tampil di situs, tanpa menunggu build. Salinan cadangan (site-data.js) ikut di-commit ke branch '+CFG.branch+'.':'Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).')+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':''),'Publish'))return;
+ if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. '+(useDb?'Disimpan ke database Supabase dan langsung tampil di situs, tanpa menunggu build. Salinan cadangan (site-data.js) ikut di-commit ke branch '+CFG.branch+'.':'Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).')+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':'')+(sdel.length?' File lama di penyimpanan Supabase yang tidak dipakai lagi ikut dihapus ('+sdel.length+').':''),'Publish'))return;
  O.busy=true;saveChip();let dbDone=false;
  try{if(useDb){try{await dbSave(O.data);dbDone=true;O.orig=JSON.stringify(O.data);clearDraft()}catch(e){
    if(e.status===409)toast('Publish ditolak: data di database sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang halaman lalu masuk lagi supaya perubahan itu tidak tertimpa.','err');
    else if(e.status===401)lockNow('Sesi login berakhir. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
    else if(e.rls||e.status===403)toast('Database menolak penyimpanan. Pastikan login dengan email owner dan policy "owner ubah" aktif.','err');
    else toast('Gagal menyimpan ke database: '+e.message,'err');
-   return}}
+   return}
+  if(sdel.length){try{await stDel(sdel.map(stKey))}catch(e){toast('Sebagian file lama di penyimpanan tidak terhapus: '+((e&&e.message)||'error'),'warn')}}}
   let cur=null;try{cur=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile+'?ref='+encodeURIComponent(CFG.branch))}catch(e){if(e.status!==404)throw e}
   if(!useDb&&(cur?cur.sha:'')!==(O.sha||'')){toast('Publish ditolak: '+CFG.dataFile+' di GitHub sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang data dulu supaya perubahan itu tidak tertimpa.','err');return}
   const head=O.head||HEAD0,text=head+'window.SITE='+JSON.stringify(O.data,null,1)+';\n';
