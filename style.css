@@ -28,6 +28,7 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 #home small{display:block;margin-top:14px;font-size:clamp(.8rem,2vw,1rem);font-weight:500;letter-spacing:.2em;opacity:.8}
 .cue{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;font-size:.75rem;letter-spacing:.2em;opacity:.7;animation:bob 1.8s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
+.hnote{position:absolute;top:84px;right:14px;font-size:.68rem;opacity:.5;border:1px dashed #fff8;padding:3px 8px;border-radius:8px}
 /* about */
 .ag{display:grid;gap:36px;align-items:center;margin-top:24px}
 @media(min-width:860px){.ag{grid-template-columns:5fr 6fr;gap:64px}}

@@ -1,6 +1,6 @@
 const D={name:'Tazfa Syarif',role:'Web Developer & Creative',year:2026,
 bio:'Tulis perkenalan singkat tentang dirimu di sini: fokus, minat, dan apa yang ingin kamu bangun. Ganti teks ini lewat Mode Owner (#/owner) atau ubah profile.bio di site-data.js.',
-heroImg:'img/hero.jpg',contactImg:'',gallery:[{"s":"img/g1.jpg","p":"50% 55%","a":"Foto malam di taman kampus"},{"s":"img/g2.jpg","p":"50% 38%","a":"Foto cermin dengan jaket"},{"s":"img/g3.jpg","p":"50% 58%","a":"Foto santai di teras malam hari"},{"s":"img/g4.jpg","p":"50% 55%","a":"Foto duduk di depan kaca toko"},{"s":"img/g5.jpg","p":"50% 50%","a":"Foto cermin dengan hoodie abu-abu"}],photo:'img/foto.png',cv:'#',email:'',formEndpoint:'',
+heroImg:'img/hero.jpg',contactImg:'img/contact.jpg',gallery:[{"s":"img/g1.jpg","p":"50% 55%","a":"Foto malam di taman kampus"},{"s":"img/g2.jpg","p":"50% 38%","a":"Foto cermin dengan jaket"},{"s":"img/g3.jpg","p":"50% 58%","a":"Foto santai di teras malam hari"},{"s":"img/g4.jpg","p":"50% 55%","a":"Foto duduk di depan kaca toko"},{"s":"img/g5.jpg","p":"50% 50%","a":"Foto cermin dengan hoodie abu-abu"}],photo:'img/foto.png',cv:'#',email:'',formEndpoint:'',
 edu:[{o:'SDN 2 Cirangkong',t:'Sekolah Dasar',s:'Pendidikan Dasar',y:'2013 – 2019',g:'Lulusan',l:'img/edu-sd.png'},{o:'SMP Alfiah Nahdlatul Ulama',t:'Sekolah Menengah Pertama',s:'Pendidikan Menengah',y:'2019 – 2022',g:'Lulusan',l:'img/edu-smp.png'},{o:'SMK Miftahul Bariyyah',t:'Teknik Kendaraan Ringan (TKR)',s:'Sekolah Menengah Kejuruan',y:'2022 – 2025',g:'Lulusan',l:'img/edu-smk.png'},{o:'Universitas Terbuka',t:'Sistem Informasi (SKOM)',s:'Perguruan Tinggi',y:'2026 – Sekarang',g:'Mahasiswa',l:'img/edu-ut.png'}],
 exp:Array.from({length:9},(_,i)=>({o:'Nama Perusahaan '+(i+1),t:['UI/UX Designer','Web Developer','Teknisi Otomotif','Asisten Praktikum','Admin Jaringan'][i%5],s:'Kota · Bidang Kerja',y:String(2022+Math.floor(i/2)),g:['Internship','Freelance','Community','Speaker','Member'][i%5],l:''})),
 projects:(typeof APPDATA!=='undefined'&&APPDATA.projects?APPDATA.projects.map(p=>({id:p.id,t:p.t,d:p.d,tags:p.tags||[],img:p.img||undefined})):[1,2,3,4,5,6].map(i=>({t:'Judul Proyek '+i,d:'Deskripsi singkat proyek: apa masalahnya dan apa hasilnya.',tags:['HTML','CSS','JS']}))),
@@ -15,14 +15,14 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.title=D.name+' | Portofolio';$('#hrole').textContent=D.role;$('#nm').textContent=D.name;$('#bio').textContent=D.bio;$('#cv').href=D.cv;
-$('#ft').textContent='© '+D.year+' '+D.name+'. Seluruh hak cipta dilindungi.';
-if(D.heroImg){$('#home').classList.add('himg');$('#home').style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';$$('#home .m,#home .sun').forEach(e=>e.remove())}
-$('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'">':'<div style="text-align:center;color:#6b78b8;font-size:.8rem">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<div>Foto belum tersedia</div></div>';
+$('#ft').textContent='© '+D.year+' '+D.name+'. All Rights Reserved.';
+if(D.heroImg){$('#home').classList.add('himg');$('#home').style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
+$('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'">':'<div style="text-align:center;color:#6b78b8;font-size:.8rem">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<div>Foto kamu menyusul</div></div>';
 const tl=a=>a.map((x,i)=>'<li><span class="n"></span><div><div class="hd">'+(x.l?'<img class="lg" src="'+E(x.l)+'" alt="">':'<span class="lg lp">'+E(x.o.slice(-1))+'</span>')+'<b>'+E(x.o)+'</b><span class="chip">'+E(x.y)+'</span></div><div class="ti">'+E(x.t)+'</div><div class="x"><span class="s">'+E(x.s)+'</span><br><span class="chip">'+E(x.g)+'</span></div></div></li>').join('');
 $('#edu').innerHTML=tl(D.edu);$('#exp').innerHTML=tl(D.exp);
 const sc=id=>{const ul=$(id),w=ul.parentElement,li=[...ul.children];const up=()=>{const mx=w.scrollHeight-w.clientHeight,p=mx>0?w.scrollTop/mx:0,ref=w.scrollTop+p*w.clientHeight;let b=0,bd=1e9;li.forEach((e,k)=>{const d=Math.abs(e.offsetTop+e.offsetHeight/2-ref);if(d<bd){bd=d;b=k}});li.forEach((e,k)=>e.classList.toggle('a',k===b))};w.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);up()};
 sc('#edu');sc('#exp');
-const card=(x,i,k)=>'<div class="pc" tabindex="0" role="button" data-k="'+k+'" data-i="'+i+'">'+(x.img?'<img class="pi" src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'<span>Gambar belum tersedia</span></div>')+'<div class="bd"><b>'+E(x.t)+'</b><p>'+E(x.d)+'</p>'+x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')+'</div></div>';
+const card=(x,i,k)=>'<div class="pc" tabindex="0" role="button" data-k="'+k+'" data-i="'+i+'">'+(x.img?'<img class="pi" src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'<span>Gambar menyusul</span></div>')+'<div class="bd"><b>'+E(x.t)+'</b><p>'+E(x.d)+'</p>'+x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')+'</div></div>';
 $('#panels').innerHTML=['projects','certs','awards'].map((k,i)=>'<div class="pn'+(i?'':' on')+'" id="p-'+k+'"><button class="ar l" aria-label="Sebelumnya">‹</button><div class="rail">'+D[k].map((x,i)=>card(x,i,k)).join('')+'</div><button class="ar r" aria-label="Berikutnya">›</button></div>').join('');
 $$('.pn').forEach(p=>{const r=p.querySelector('.rail');p.querySelector('.l').onclick=()=>r.scrollBy({left:-340,behavior:'smooth'});p.querySelector('.r').onclick=()=>r.scrollBy({left:340,behavior:'smooth'})});
 $$('#seg button').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t))});
@@ -64,7 +64,7 @@ const hr=$('#hrole'),full=D.role;let typed=0;if(!RM)hr.textContent='';
 const typeRole=()=>{if(typed)return;typed=1;if(RM){hr.textContent=full;return}hr.textContent='';hr.classList.add('ty');let n=0;setTimeout(()=>{const t=setInterval(()=>{hr.textContent=full.slice(0,++n);if(n>=full.length)clearInterval(t)},62)},1300)};
 new IntersectionObserver(es=>es.forEach(x=>{$('#home').classList.toggle('go',x.isIntersecting);if(x.isIntersecting)typeRole()}),{threshold:.3}).observe($('#home'));
 /* folder berkas: klik -> mekar, klik foto -> tampil besar */
-const FK=[['projects','Proyek'],['certs','Sertifikat'],['awards','Penghargaan']];
+const FK=[['projects','Projects'],['certs','Certificates'],['awards','Awards']];
 const BK='M0 70Q0 48 22 48H218C244 48 240 0 266 0H458Q480 0 480 22V363Q480 385 458 385H22Q0 385 0 363Z',FRP='M0 127Q0 105 22 105H178C206 105 204 153 232 153H458Q480 153 480 175V363Q480 385 458 385H22Q0 385 0 363Z';
 const DEFS='<svg class="fd-defs" aria-hidden="true"><defs><linearGradient id="gbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d404b"/><stop offset="1" stop-color="#1a1c25"/></linearGradient><clipPath id="cfr" clipPathUnits="objectBoundingBox"><path transform="scale(.0020833 .0025974)" d="'+FRP+'"/></clipPath></defs></svg>';
 const MO='<svg viewBox="0 0 30 12" aria-hidden="true"><circle cx="6" cy="6" r="4"/><circle cx="15" cy="6" r="4"/><circle cx="24" cy="6" r="4"/></svg>';
@@ -90,7 +90,7 @@ lb.innerHTML='<button class="lx" aria-label="Tutup">✕</button><button class="l
 document.body.appendChild(lb);
 const q=s=>lb.querySelector(s);let LK='',LI=0,LF=null;
 const showLB=()=>{const Ls=D[LK],x=Ls[LI],im=q('.im');
-im.innerHTML=x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'">':'<div class="lph">'+PH+'<span>Gambar belum tersedia</span></div>';
+im.innerHTML=x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'">':'<div class="lph">'+PH+'<span>Gambar menyusul</span></div>';
 im.style.animation='none';im.offsetWidth;im.style.animation='';
 q('b').textContent=x.t;q('p').textContent=x.d;q('.lc').textContent=(LI+1)+' / '+Ls.length;q('.lt').innerHTML=x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')};
 const openLB=(k,i,from)=>{LK=k;LI=i;LF=from;showLB();lb.classList.add('on');document.body.style.overflow='hidden';q('.lx').focus({preventScroll:true})};
