@@ -8,7 +8,7 @@ Semua konten dipusatkan di **`site-data.js`** (objek `window.SITE`): profil, lin
 - Nilai bawaan di bagian atas `script.js` (objek `D`) dan `projects-data.js` (`APPDATA`) hanya dipakai sebagai cadangan kalau `site-data.js` kosong.
 - Foto: taruh file di folder `img/`, lalu isi path-nya di data (mis. `img/nama.jpg`). Folder di About menampilkan 5 item pertama saat dibuka; klik foto untuk melihat besar.
 - Form kontak: isi `profile.formEndpoint` (mis. Formspree) atau `profile.email`.
-- Komentar masih demo (localStorage); butuh database kalau mau dibaca semua pengunjung.
+- Komentar: live lewat Firebase Realtime Database (`comments.js`, tanpa SDK, pakai REST + streaming). Titik hijau LIVE di judul menandakan terhubung. Alamat database ada di bagian atas `comments.js`. Aturan keamanan ada di `firebase-rules.json`, tempel di Firebase Console, Realtime Database, tab Rules, lalu Publish. Hapus komentar lewat Firebase Console (tab Data).
 
 ## App Projects
 Klik **Projects** di sidebar membuka tampilan aplikasi layar penuh (routing hash: `#/projects`, `#/projects/<id>`, `#/projects/<id>/<produk>`).
