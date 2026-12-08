@@ -2,8 +2,6 @@
 
 Situs statis (HTML, CSS, JS), tanpa server. Jalan di GitHub Pages: https://tazfasyarif.github.io
 
-> Status tahap, pekerjaan yang belum selesai, dan aturan teks UI ada di [`HANDOFF.md`](HANDOFF.md). Baca dulu sebelum mengubah apa pun.
-
 ## Sumber data
 Konten situs disimpan di tabel Supabase `site_content` dan dibaca saat situs dibuka (`site-loader.js`). **`site-data.js`** (objek `window.SITE`) adalah cadangan yang dipakai kalau database tidak terjawab. Isinya: profil, link, skill, galeri, musik, sertifikat, penghargaan, pendidikan, pengalaman, projects.
 - Nilai bawaan di bagian atas `script.js` (objek `D`) dan `projects-data.js` (`APPDATA`) hanya cadangan terakhir kalau data kosong.
