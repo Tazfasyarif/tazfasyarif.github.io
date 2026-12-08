@@ -25,7 +25,7 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 |---|---|---|
 | 1-7 | Data terpusat, login token GitHub, mesin Publish, editor teks, foto, musik, projects/produk | Selesai (versi GitHub-commit) |
 | 8a | **Login owner via Supabase Auth (email + sandi)** | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
-| 8b | Simpan data situs ke tabel Supabase, situs membaca dari DB saat dibuka | Belum |
+| 8b | Simpan data situs ke tabel Supabase `site_content`, situs membaca dari DB saat dibuka | **Kode selesai (2026-12-08), menunggu tes pemilik di browser live** |
 | 8c | Upload foto/musik ke storage (Supabase atau R2), ganti mesin Publish | Belum |
 | 8d | Aturan akses (RLS) agar hanya owner yang bisa menulis, hapus ketergantungan token GitHub | Belum |
 | - | Komentar Firebase | Selesai, jangan diubah |
@@ -36,6 +36,13 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 - Diuji di jsdom dengan fetch palsu (sandi salah, login sukses, pemulihan sesi saat reload). BELUM diuji ke server Supabase asli karena sandbox tidak bisa mengaksesnya.
 - `comments.js` dan `firebase-rules.json` tidak diubah.
 - Pastikan di Supabase: user owner dibuat dengan Auto Confirm User, dan "Allow new users to sign up" dimatikan. Kalau pendaftaran masih terbuka, orang lain bisa membuat akun dan melewati gerbang (Publish tetap butuh token GitHub, tapi gerbang jadi tidak berarti).
+
+## Hasil tahap 8b (data ke database), sudah dikodekan
+- `site-loader.js` (baru): saat situs dibuka, ambil baris dari tabel `site_content` lewat REST (hanya kunci publishable, policy "baca publik"), pasang ke `window.SITE`, lalu jalankan script situs berurutan. Timeout 3,5 detik. Kalau DB gagal atau kosong, otomatis pakai `site-data.js` (cadangan). `index.html` sekarang hanya memuat `owner-config.js` dan `site-loader.js`; daftar script dan versinya ada di `site-loader.js` (array `JS`). Ini sekaligus menutup bug cache `site-data.js?v=2`.
+- `owner.js` v8: setelah login, data dibaca dari DB (sumber utama). Tabel kosong = data yang tampil disalin otomatis sebagai isi awal. Publish: simpan ke DB dulu (langsung tayang, tanpa build), lalu salinan cadangan `site-data.js` + pembersihan file yatim tetap di-commit ke GitHub (kalau gagal hanya peringatan). Konflik dicek dengan membandingkan isi DB (urutan key diabaikan, karena jsonb mengurutkan ulang). RLS yang menolak diam-diam (0 baris berubah) terdeteksi. Token login otomatis di-refresh kalau kedaluwarsa.
+- Kolom dideteksi otomatis saat baca (kolom yang berisi objek situs). Skema yang diasumsikan untuk seed: `id text 'main'`, `data jsonb`, `updated_at`. Lihat `supabase-setup.sql`.
+- Diuji: loader di jsdom (DB ok, DB gagal, DB kosong) dan logika DB dengan fetch palsu (baca, tulis, konflik, RLS, seed, kolom `content`, string JSON). BELUM diuji ke Supabase asli (sandbox tidak bisa mengakses). Alur Publish end-to-end di UI belum diuji di browser.
+- Masih dipakai: token GitHub untuk upload foto/musik dan salinan cadangan (dihapus di 8c-8d). Komentar Firebase tidak disentuh.
 
 ## Rencana tahap 8a (versi awal, untuk referensi)
 1. Pemilik membuat project Supabase (region Singapore), membuat 1 user owner (Auto Confirm), dan mematikan pendaftaran publik ("Allow new users to sign up").
@@ -51,5 +58,5 @@ Dashboard owner seperti panel web app profesional: owner edit semua bagian situs
 - Verifikasi tampilan live belum pernah dilakukan dari sisi agent (sandbox tidak bisa membuka tazfasyarif.github.io dan firebasedatabase.app). Minta pemilik tes di browser.
 
 ## Aturan keamanan
-- Token GitHub pernah ditempel di chat. Pemilik harus revoke dan membuat yang baru (fine-grained, hanya Contents read/write ke repo ini). Jangan simpan token, sandi, atau secret key di file apa pun.
+- Token GitHub pernah ditempel di chat (lagi pada 2026-12-08). Pemilik harus revoke dan membuat yang baru (fine-grained, hanya Contents read/write ke repo ini). Jangan simpan token, sandi, atau secret key di file apa pun.
 - Kunci yang boleh di frontend: Supabase URL + anon/publishable key saja.

@@ -21,8 +21,8 @@ const SEC=[
  {id:'edu',t:'Pendidikan',i:'cap',g:'Konten',stage:4,n:d=>(d.edu||[]).length},
  {id:'exp',t:'Pengalaman',i:'brief',g:'Konten',stage:4,n:d=>(d.exp||[]).length},
  {id:'setelan',t:'Pengaturan',i:'shield',g:'Sistem'}];
-const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Supabase (email + sandi) dan penguatan keamanan',8]];
-const DONE=7,PART={};
+const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Supabase, data ke database, dan penguatan keamanan',8]];
+const DONE=7,PART={8:'8a login dan 8b database selesai, sisa 8c-8d'};
 
 /* ---------- util ---------- */
 const rel=iso=>{const s=(Date.now()-new Date(iso))/1000;if(!(s>=0))return '';if(s<60)return 'baru saja';const m=s/60;if(m<60)return Math.floor(m)+' menit lalu';const h=m/60;if(h<24)return Math.floor(h)+' jam lalu';const d=h/24;if(d<30)return Math.floor(d)+' hari lalu';return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
@@ -60,6 +60,10 @@ const ask=(title,msg,okTxt,danger)=>new Promise(res=>{const d=document.createEle
 const loadData=async()=>{let txt=null;
  try{const f=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile+'?ref='+encodeURIComponent(CFG.branch));txt=b64text(f.content);O.sha=f.sha||'';O.src='github'}catch(e){if(e.status===401)throw e}
  if(txt){O.data=parseData(txt);O.size=txt.length;const k=txt.indexOf('window.SITE');O.head=k>0?txt.slice(0,k):''}else if(window.SITE){O.data=JSON.parse(JSON.stringify(window.SITE));O.src='lokal';O.size=0;O.sha='';O.head=''}else throw new Error('File data situs tidak ditemukan');
+ if(dbOn()&&O.sb){try{let D=await dbLoad();
+  if(D.mode==='empty'){D=await dbSeed(O.data);O.seeded=true}
+  O.db=D;O.data=JSON.parse(JSON.stringify(D.data));O.src='supabase';O.size=JSON.stringify(D.data).length;O.dbErr=''}
+  catch(e){if(e.status===401)throw e;O.db={mode:'err'};O.dbErr=e.message||'error'}}
  O.orig=JSON.stringify(O.data);restoreDraft()};
 const loadCommits=async()=>{try{O.commits=await gh.req('/repos/'+CFG.repo+'/commits?sha='+encodeURIComponent(CFG.branch)+'&per_page=6')}catch(e){O.commits=[]}};
 
@@ -69,7 +73,7 @@ const SBK='own-sb';
 const sbOn=()=>!!(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anonKey);
 const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
 const sbH=x=>Object.assign({'apikey':CFG.supabase.anonKey,'Content-Type':'application/json'},x||{});
-const sbSet=(j,remember)=>{O.sb={at:j.access_token,email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};if(remember&&j.refresh_token)SS.set(SBK,j.refresh_token);else SS.del(SBK)};
+const sbSet=(j,remember)=>{O.sb={at:j.access_token,rt:j.refresh_token||'',email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};if(remember&&j.refresh_token)SS.set(SBK,j.refresh_token);else SS.del(SBK)};
 const sbCall=async(path,body)=>{let r,j=null;
  try{r=await fetch(sbU(path),{method:'POST',headers:sbH(),body:JSON.stringify(body)})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
  try{j=await r.json()}catch(e){}
@@ -81,8 +85,35 @@ const sbCall=async(path,body)=>{let r,j=null;
   throw new Error('Login gagal'+(j&&(j.msg||j.message)?': '+(j.msg||j.message):' (kode '+r.status+').'))}
  return j};
 const sbLogin=async(email,pw,remember)=>{email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');sbSet(await sbCall('token?grant_type=password',{email,password:pw}),remember)};
-const sbRefresh=async rt=>{sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:rt}),true)};
+const sbRefresh=async rt=>{sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:rt}),!!SS.get(SBK))};
 const sbOut=()=>{const at=O.sb&&O.sb.at;O.sb=null;SS.del(SBK);if(at)fetch(sbU('logout'),{method:'POST',headers:sbH({'Authorization':'Bearer '+at})}).catch(()=>{})};
+/* ---------- database Supabase (tahap 8b) ---------- */
+/* Situs membaca data dari tabel Supabase (site-loader.js). Dashboard menulis ke tabel yang sama memakai token login owner; RLS di database yang menentukan siapa boleh menulis. */
+const DBT=()=>(CFG.supabase&&CFG.supabase.table)||'site_content';
+const dbOn=()=>sbOn()&&!!window.SITEDB;
+const dbU=q=>String(CFG.supabase.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(DBT())+(q||'');
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>{o[kk]=x[kk];return o},{}):x);
+const dbReq=async(method,q,body,retry)=>{let r,j=null;
+ const h=sbH({'Accept':'application/json'});if(O.sb&&O.sb.at)h.Authorization='Bearer '+O.sb.at;if(method!=='GET')h.Prefer='return=representation';
+ try{r=await fetch(dbU(q),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Tidak bisa menghubungi Supabase. Cek koneksi internet.')}
+ try{j=await r.json()}catch(e){}
+ if(r.status===401&&!retry&&O.sb&&O.sb.rt){await sbRefresh(O.sb.rt);return dbReq(method,q,body,true)}
+ if(!r.ok){const e=new Error((j&&(j.message||j.hint))||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
+ return j};
+const dbFrom=(rows)=>{const p=window.SITEDB.pick(rows);return p?{mode:'row',idCol:p.idCol,idVal:p.idVal,col:p.col,keys:Object.keys(p.row),canon:canon(p.data),data:p.data}:null};
+/* Tabel masih kosong: salin data yang sedang tampil sebagai isi awal. Nama kolom dicoba beberapa kemungkinan supaya cocok dengan tabel yang sudah ada. */
+const dbSeed=async data=>{const cols=['data','content','value'],ids=[{id:'main'},{}];let last=null;
+ for(const c of cols)for(const idv of ids){try{const body=Object.assign({},idv);body[c]=data;const res=await dbReq('POST','',body);const D=Array.isArray(res)&&res[0]?dbFrom(res):null;if(D)return D;last=new Error('Database tidak mengembalikan baris yang baru dibuat.')}
+  catch(e){last=e;if(e.status===401||e.status===403||e.status>=500||!e.status)throw e}}
+ throw last||new Error('Gagal membuat baris awal')};
+const dbLoad=async()=>{const rows=await dbReq('GET','?select=*&limit=20');const D=Array.isArray(rows)?dbFrom(rows):null;return D||{mode:'empty'}};
+const dbSave=async data=>{const D=O.db;if(!D||D.mode!=='row'||!D.idCol)throw Object.assign(new Error('Baris data di database tidak dikenali.'),{status:0});
+ const q='?'+D.idCol+'=eq.'+encodeURIComponent(D.idVal),cur=await dbReq('GET',q+'&select=*'),p=Array.isArray(cur)&&cur[0]?window.SITEDB.pick(cur):null;
+ if(!p||canon(p.data)!==D.canon)throw Object.assign(new Error('conflict'),{status:409});
+ const body={};body[D.col]=data;if(D.keys.includes('updated_at'))body.updated_at=new Date().toISOString();
+ const res=await dbReq('PATCH',q,body);
+ if(!Array.isArray(res)||!res.length)throw Object.assign(new Error('Database menolak penulisan (tidak ada baris yang berubah).'),{status:403,rls:true});
+ D.canon=canon(data)};
 const lockNow=reason=>{O.tok='';gh.tok='';SS.del('own-tok');sbOut();O.locked=true;O.msg=reason||'';O.view=sbOn()?'sblogin':'login';render()};
 const doLogin=async(tok,remember)=>{tok=(tok||'').trim();if(!tok)throw new Error('Tempel token GitHub dulu.');gh.tok=tok;
  let info;try{info=await gh.req('/repos/'+CFG.repo)}catch(e){gh.tok='';
@@ -95,7 +126,9 @@ const doLogin=async(tok,remember)=>{tok=(tok||'').trim();if(!tok)throw new Error
  try{const u=await gh.req('/user');if(u&&u.login)O.user=u.login}catch(e){}
  if(remember)SS.set('own-tok',tok);else SS.del('own-tok');
  O.locked=false;O.msg='';O.last=Date.now();O.warned=false};
-const enter=async()=>{O.view='loading';render();try{await Promise.all([O.data&&dirty()?0:loadData(),loadCommits()]);O.view='shell'}catch(e){if(e.status===401){lockNow('Sesi ditolak GitHub (token kedaluwarsa?). Masuk lagi.');return}O.view='shell';toast('Gagal memuat data: '+e.message,'err')}render();if(O.restored){O.restored=false;toast('Draft perubahan sebelumnya dipulihkan. Cek lalu Publish, atau Buang.','warn')}};
+const enter=async()=>{O.view='loading';render();try{await Promise.all([O.data&&dirty()?0:loadData(),loadCommits()]);O.view='shell'}catch(e){if(e.status===401){lockNow('Sesi ditolak GitHub (token kedaluwarsa?). Masuk lagi.');return}O.view='shell';toast('Gagal memuat data: '+e.message,'err')}render();if(O.restored){O.restored=false;toast('Draft perubahan sebelumnya dipulihkan. Cek lalu Publish, atau Buang.','warn')}
+ if(O.seeded){O.seeded=false;toast('Data situs disalin ke database Supabase sebagai isi awal.','ok')}
+ if(O.dbErr){toast('Database Supabase tidak terbaca: '+O.dbErr+'. Publish dimatikan sampai ini beres.','err')}};
 
 /* ---------- idle lock ---------- */
 const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isOpen)return;const left=CFG.idleMinutes*60-(Date.now()-O.last)/1000;
@@ -363,21 +396,29 @@ const commitWithDeletes=async(text,message,del)=>{const R='/repos/'+CFG.repo+'/g
  await gh.req(R+'refs/heads/'+br,{method:'PATCH',body:JSON.stringify({sha:nc.sha,force:false})});return blob.sha};
 const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  if(O.push===false){toast('Token ini tidak punya izin tulis (Contents: Read and write).','err');return}
+ const useDb=dbOn()&&!!O.sb;if(useDb&&(!O.db||O.db.mode!=='row')){toast('Database Supabase belum terhubung'+(O.dbErr?' ('+O.dbErr+')':'')+'. Keluar lalu masuk lagi, atau cek tabel dan policy-nya.','err');return}
  norm();const er=allChk(O.data),ek=Object.keys(er);if(ek.length){const to=errSec(ek[0]);toast('Ada isian yang belum benar. Cek tanda merah'+(to!==O.sec?' di bagian '+secOf(to).t:'')+'.','err');const mm=/^pj\.(\d+)(?:\.products\.(\d+))?\./.exec(ek[0]);if(mm){O.open['p'+mm[1]]=true;if(mm[2]!=null)O.open['p'+mm[1]+'.'+mm[2]]=true}if(to!==O.sec)location.hash='#/owner/'+to;else if(mm)view(true);else pRefresh();saveChip();return}
  const L=changed();if(!L.length){O.orig=JSON.stringify(O.data);saveChip();return}
  let del=[];O.busy=true;saveChip();
  try{del=(await planCleanup()).del}catch(e){if(e&&e.status===401){O.busy=false;lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');return}toast('Pembersihan file lama dilewati: '+((e&&e.message)||'error'),'warn')}finally{O.busy=false;saveChip()}
- if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).'+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':''),'Publish'))return;
- O.busy=true;saveChip();
- try{let cur=null;try{cur=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile+'?ref='+encodeURIComponent(CFG.branch))}catch(e){if(e.status!==404)throw e}
-  if((cur?cur.sha:'')!==(O.sha||'')){toast('Publish ditolak: '+CFG.dataFile+' di GitHub sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang data dulu supaya perubahan itu tidak tertimpa.','err');return}
+ if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. '+(useDb?'Disimpan ke database Supabase dan langsung tampil di situs, tanpa menunggu build. Salinan cadangan (site-data.js) ikut di-commit ke branch '+CFG.branch+'.':'Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).')+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':''),'Publish'))return;
+ O.busy=true;saveChip();let dbDone=false;
+ try{if(useDb){try{await dbSave(O.data);dbDone=true;O.orig=JSON.stringify(O.data);clearDraft()}catch(e){
+   if(e.status===409)toast('Publish ditolak: data di database sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang halaman lalu masuk lagi supaya perubahan itu tidak tertimpa.','err');
+   else if(e.status===401)lockNow('Sesi login berakhir. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
+   else if(e.rls||e.status===403)toast('Database menolak penyimpanan. Pastikan login dengan email owner dan policy "owner ubah" aktif.','err');
+   else toast('Gagal menyimpan ke database: '+e.message,'err');
+   return}}
+  let cur=null;try{cur=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile+'?ref='+encodeURIComponent(CFG.branch))}catch(e){if(e.status!==404)throw e}
+  if(!useDb&&(cur?cur.sha:'')!==(O.sha||'')){toast('Publish ditolak: '+CFG.dataFile+' di GitHub sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang data dulu supaya perubahan itu tidak tertimpa.','err');return}
   const head=O.head||HEAD0,text=head+'window.SITE='+JSON.stringify(O.data,null,1)+';\n';
   const msg='Owner: update '+L.join(', ').toLowerCase();let nsha;
   if(del.length)nsha=await commitWithDeletes(text,msg+'; hapus '+del.length+' file tidak terpakai',del);
   else{const body={message:msg,content:b64enc(text),branch:CFG.branch};if(cur)body.sha=cur.sha;const r=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile,{method:'PUT',body:JSON.stringify(body)});nsha=(r&&r.content&&r.content.sha)||''}
   O.sha=nsha;O.ups=[];SS.del('own-ups');O.orig=JSON.stringify(O.data);O.size=text.length;O.src='github';O.head=head;clearDraft();
-  await loadCommits();toast('Berhasil dipublish'+(del.length?' ('+del.length+' file lama dihapus dari repo)':'')+'. Situs ter-update dalam 1-2 menit.','ok')}
- catch(e){if(e.status===401)lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
+  await loadCommits();toast('Berhasil dipublish'+(del.length?' ('+del.length+' file lama dihapus dari repo)':'')+(useDb?'. Situs sudah ter-update.':'. Situs ter-update dalam 1-2 menit.'),'ok')}
+ catch(e){if(dbDone){toast('Tersimpan ke database dan sudah tampil di situs. Tapi salinan cadangan di GitHub gagal: '+((e&&e.message)||'error')+'.','warn')}
+  else if(e.status===401)lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
   else if(e.status===409||e.status===422)toast('Publish ditolak GitHub karena file berubah. Muat ulang data lalu coba lagi.','err');
   else if(e.status===403||e.status===404)toast('Tidak punya izin tulis ke repo: '+e.message,'err');
   else toast('Gagal publish: '+e.message,'err')}
@@ -487,7 +528,7 @@ const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check
  return head('Pengaturan','Sesi, keamanan, dan data.')+'<div class="o-cols">'+
  card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+'<dt>Akun GitHub</dt><dd>'+esc(O.user)+'</dd><dt>Repo</dt><dd>'+esc(CFG.repo)+'</dd><dt>Branch</dt><dd>'+esc(CFG.branch)+'</dd><dt>Jenis token</dt><dd>'+(O.kind==='fine'?'Fine-grained':O.kind==='classic'?'Classic':'Tidak dikenali')+'</dd><dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Disimpan di</dt><dd>'+(SS.get('own-tok')?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
  card('Keamanan','<ul class="o-ckl">'+ok(O.kind==='fine','Token fine-grained',O.kind==='fine'?'Hanya untuk repo yang dipilih.':'Classic token punya akses lebih luas. Disarankan ganti ke fine-grained.')+ok(O.push!==false,'Izin tulis ke repo',O.push===null?'Tidak bisa diverifikasi, akan dicek saat Publish.':'Contents: Read and write terdeteksi.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Token tidak ada di kode atau repo','Hanya dikirim ke api.github.com.')+'</ul>')+'</div>'+
- card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
+ card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='supabase'?'Database Supabase: tabel '+esc(DBT())+' (cadangan: '+esc(CFG.dataFile)+' di GitHub)':O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
 const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,galeri:vList('gallery'),musik:vList('music'),certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
