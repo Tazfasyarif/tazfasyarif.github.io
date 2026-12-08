@@ -36,7 +36,7 @@ $('#links').innerHTML=D.links.map(l=>'<a class="fm" href="'+E(l.u)+'" target="_b
 $('#cf').onsubmit=async e=>{e.preventDefault();const m=$('#cmsg'),v=[$('#n1').value,$('#e1').value,$('#m1').value];
 if(D.formEndpoint){try{const r=await fetch(D.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({nama:v[0],email:v[1],pesan:v[2]})});m.textContent=r.ok?'Pesan terkirim, terima kasih!':'Gagal mengirim, coba lagi.';if(r.ok)e.target.reset()}catch(x){m.textContent='Gagal mengirim, coba lagi.'}}
 else if(D.email){location.href='mailto:'+D.email+'?subject='+encodeURIComponent('Pesan dari '+v[0])+'&body='+encodeURIComponent(v[2]+'\n\n'+v[1])}
-else m.textContent='Form belum disambungkan: isi formEndpoint atau email di objek D.'};
+else m.textContent='Form belum disambungkan: isi Email atau Form endpoint di Mode Owner (Profil).'};
 /* komentar (demo di browser, belum pakai database) */
 let C=[{n:'dzaki',t:'keren bang, izin jadi referensi',d:Date.now()-864e5},{n:'daus',t:'keren dan mantap',d:Date.now()-2*864e5}];
 try{const s=JSON.parse(localStorage.getItem('cmt')||'null');if(Array.isArray(s))C=s}catch(x){}
