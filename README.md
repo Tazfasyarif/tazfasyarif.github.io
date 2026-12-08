@@ -24,3 +24,4 @@ Dashboard kelola situs, dibuka lewat `#/owner`. Login memakai token GitHub.
 - Progres: tahap 1-7 selesai (data terpusat, login, mesin Publish, editor teks, foto, musik, projects dan produk). Berikutnya: tahap 8, login Firebase dan penguatan keamanan.
 - Musik: upload MP3/M4A/OGG/WAV (maks 15 MB per lagu) ke folder `music/`, durasi terbaca otomatis, sampul dikompres, urutan bisa digeser.
 - Projects & Produk: tambah, edit, hapus, dan urutkan project beserta produknya. Foto cover dan produk diunggah ke `img/projects/`.
+- Pembersihan file: saat Publish, foto/lagu yang sudah tidak dipakai data (dihapus atau diganti) ikut dihapus dari folder `img/` dan `music/` di repo, dalam satu commit yang sama dengan `site-data.js`. File yang masih dirujuk file HTML/CSS situs tidak dihapus. Daftar file yang akan dihapus tampil di dialog konfirmasi Publish.
