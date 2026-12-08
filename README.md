@@ -1,23 +1,62 @@
-# Portofolio
+<h1 align="center">TAZFA SYARIF</h1>
 
-Situs statis (HTML, CSS, JS), tanpa server. Jalan di GitHub Pages: https://tazfasyarif.github.io
+<p align="center"><b>PORTOFOLIO</b></p>
 
-## Sumber data
-Konten situs disimpan di tabel Supabase `site_content` dan dibaca saat situs dibuka (`site-loader.js`). **`site-data.js`** (objek `window.SITE`) adalah cadangan yang dipakai kalau database tidak terjawab. Isinya: profil, link, skill, galeri, musik, sertifikat, penghargaan, pendidikan, pengalaman, projects.
-- Nilai bawaan di bagian atas `script.js` (objek `D`) dan `projects-data.js` (`APPDATA`) hanya cadangan terakhir kalau data kosong.
-- Foto dan lagu yang diunggah lewat dashboard disimpan di Supabase Storage (bucket publik `media`). File lama di folder `img/` dan `music/` tetap dipakai kalau masih dirujuk data.
-- Form kontak: isi `profile.formEndpoint` (mis. Formspree) atau `profile.email`.
-- Komentar: live lewat Firebase Realtime Database (`comments.js`, REST + streaming, tanpa SDK). Aturan keamanan diatur di Firebase Console. Hapus komentar lewat Console (tab Data).
+<p align="center">
+Situs portofolio pribadi: profil, skill, project, sertifikat, galeri, dan kontak.<br>
+Dibuat dengan HTML, CSS, dan JavaScript. Live di <a href="https://tazfasyarif.github.io">tazfasyarif.github.io</a>
+</p>
 
-## App Projects
-Klik **Projects** di sidebar membuka tampilan aplikasi layar penuh (routing hash: `#/projects`, `#/projects/<id>`, `#/projects/<id>/<produk>`). Petunjuk field ada di komentar atas `projects-data.js`.
+---
 
-## Mode Owner
-Dashboard kelola situs di `#/owner`. Login memakai email + sandi Supabase; hak tulis dijaga oleh RLS di database dan bucket.
-- Konfigurasi di `owner-config.js`. File itu **publik**: hanya URL dan kunci publishable Supabase yang boleh ada di sana, jangan pernah `service_role`, token, atau sandi.
-- Token GitHub tidak lagi diperlukan untuk login. Kalau mode lama diaktifkan (`requireGithub: true`), pakai fine-grained token yang hanya punya akses Contents read/write ke repo ini.
-- Fitur: editor profil dan konten, foto (kompres otomatis), musik, projects dan produk, Publish.
+## Struktur Project
 
-## Keamanan
-- Jangan simpan token, sandi, atau secret key di file mana pun di repo ini.
-- Aktifkan 2FA di GitHub dan MFA di Supabase, dan matikan sign-ups di Supabase Auth.
+```text
+tazfasyarif.github.io/
+│
+├── index.html            Halaman utama
+├── README.md             Dokumentasi ini
+│
+├── style.css             Gaya utama situs
+├── script.js             Logika halaman utama
+├── site-loader.js        Pemuat script situs
+├── site-data.js          Data konten situs
+│
+├── sidebar.css           Gaya sidebar
+├── sidebar.js            Sidebar, menu, tema warna
+│
+├── music.css             Gaya pemutar musik
+├── music.js              Pemutar musik
+│
+├── skills.css            Gaya bagian Hard Skill
+├── skills.js             Bagian Hard Skill
+│
+├── app.css               Gaya tampilan Projects
+├── app.js                Tampilan Projects
+├── projects-data.js      Data project
+│
+├── comments.js           Komentar pengunjung
+├── water.css             Efek air
+├── water.js              Efek air
+│
+├── owner.css             Gaya dashboard admin
+├── owner.js              Dashboard admin
+├── owner-config.js       Konfigurasi dashboard
+│
+├── sidebar/
+│   └── index.html        Halaman sidebar
+│
+├── music/                File lagu (mp3)
+│
+└── img/                  Gambar
+    ├── hero.jpg, foto.png        Foto profil
+    ├── g1.jpg ... g5.jpg         Galeri
+    ├── sert-*.jpg                Sertifikat
+    ├── award-*.jpg               Penghargaan
+    ├── edu-*.png                 Logo pendidikan
+    └── skills/                   Ikon skill (svg)
+```
+
+---
+
+<p align="center"><b>TAZFA SYARIF</b> © 2026</p>
