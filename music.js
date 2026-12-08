@@ -58,12 +58,12 @@ const setVol=()=>{au.volume=muted?0:vol;el.v.value=muted?0:vol*100;pp(el.v,muted
 el.v.oninput=()=>{vol=el.v.value/100;muted=false;setVol();try{localStorage.setItem('mp-vol',vol)}catch(e){}};
 el.mu.onclick=()=>{muted=!muted;setVol()};
 rows.forEach(r=>r.onclick=()=>{const n=+r.dataset.i;if(n===i)playing?pause():play();else load(n,true)});
-au.addEventListener('ended',ended);au.addEventListener('loadedmetadata',()=>{if(isFinite(au.duration)){tr().d=au.duration;rows[i].querySelector('.mp-du').textContent=fm(au.duration);ui()}});
+au.addEventListener('ended',ended);au.addEventListener('loadedmetadata',()=>{if(isFinite(au.duration)){tr().d=au.duration;rows[i].querySelector('.mp-du').textContent=fm(au.duration);ui();emit()}});
 au.addEventListener('error',()=>{if(tr().src){playing=false;state();el.a.textContent=tr().a+' \u2022 File audio tidak ditemukan'}});
 if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};h('play',play);h('pause',pause);h('previoustrack',prev);h('nexttrack',()=>load(pick(1),playing));h('seekto',e=>{if(real())au.currentTime=e.seekTime;else pos=e.seekTime;ui()})}
 /* API untuk widget musik mini di sidebar (sidebar.js): info() + kontrol, dan event 'mp-change' tiap status berubah */
-const info=()=>({title:tr().t,artist:tr().a,cover:tr().cover||'',playing:playing,ready:TR1.length>0&&real(),progress:dur()?Math.min(1,now()/dur()):0});
+const info=()=>({title:tr().t,artist:tr().a,cover:tr().cover||'',playing:playing,ready:TR1.length>0&&real(),progress:dur()?Math.min(1,now()/dur()):0,cur:now(),dur:dur()});
 const emit=()=>{try{document.dispatchEvent(new CustomEvent('mp-change',{detail:info()}))}catch(e){}};
-window.MPX={info:info,toggle:()=>playing?pause():play(),next:()=>load(pick(1),playing),prev:prev,canAirplay:typeof au.webkitShowPlaybackTargetPicker==='function',airplay:()=>{try{au.webkitShowPlaybackTargetPicker()}catch(e){}}};
+window.MPX={info:info,seek:f=>{const d=dur();if(!d)return;const c=d*Math.min(1,Math.max(0,+f||0));if(real())au.currentTime=c;else pos=c;ui()},toggle:()=>playing?pause():play(),next:()=>load(pick(1),playing),prev:prev,canAirplay:typeof au.webkitShowPlaybackTargetPicker==='function',airplay:()=>{try{au.webkitShowPlaybackTargetPicker()}catch(e){}}};
 setVol();load(0,false);
 })();

@@ -11,28 +11,38 @@ const NAV=[{id:'home',t:'Home',i:'home'},{id:'about',t:'About',i:'user'},{id:'ed
 const KOL=[{id:'projects',t:'Projects',b:cnt('projects'),c:'#ffb340'},{id:'certs',t:'Certificates',b:cnt('certs'),c:'#34d399'},{id:'awards',t:'Awards',b:cnt('awards'),c:'#f472b6'}];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* Widget musik mini gaya iPhone (kendali ke pemutar utama di music.js lewat window.MPX) */
+/* Widget musik mini (kendali ke pemutar utama di music.js lewat window.MPX).
+   Selalu menampilkan lagu aktif (judul, artis, sampul); musik baru jalan setelah tombol diklik. */
 function Mini(){
-const [m,setM]=useState(()=>window.MPX?window.MPX.info():null),[st,setSt]=useState(false),[pr,setPr]=useState(0);
-useEffect(()=>{const f=e=>{setM(e.detail);if(e.detail&&e.detail.playing)setSt(true)};document.addEventListener('mp-change',f);
- if(window.MPX){const i=window.MPX.info();setM(i);if(i.playing)setSt(true)}return()=>document.removeEventListener('mp-change',f)},[]);
+const [m,setM]=useState(()=>window.MPX?window.MPX.info():null),[pr,setPr]=useState(0),dr=useRef(false);
+useEffect(()=>{let n=0,t=0;const sync=()=>{if(!window.MPX)return false;const i=window.MPX.info();setM(i);if(!dr.current)setPr(i.progress||0);return true},f=e=>{if(e.detail){setM(e.detail);if(!dr.current)setPr(e.detail.progress||0)}};
+ document.addEventListener('mp-change',f);
+ /* music.js dimuat sesudah sidebar.js, jadi tunggu sampai window.MPX siap (maks ~12 detik) */
+ if(!sync())t=setInterval(()=>{if(sync()||++n>60)clearInterval(t)},200);
+ return()=>{document.removeEventListener('mp-change',f);clearInterval(t)}},[]);
 const pl=!!(m&&m.playing);
-useEffect(()=>{if(!pl)return;const t=setInterval(()=>{if(window.MPX)setPr(window.MPX.info().progress||0)},500);return()=>clearInterval(t)},[pl]);
-const X=window.MPX,ok=!!(m&&m.ready&&X),show=ok&&st;
+useEffect(()=>{if(!pl)return;const t=setInterval(()=>{if(window.MPX&&!dr.current){const i=window.MPX.info();setM(i);setPr(i.progress||0)}},250);return()=>clearInterval(t)},[pl]);
+const X=window.MPX,ok=!!(m&&m.ready&&X),has=!!(m&&m.title);
+const fm=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const cu=m&&m.cur||0,du=m&&m.dur||0;
 const sv=(ch,x)=>h('svg',Object.assign({viewBox:'0 0 24 24',fill:'currentColor',stroke:'currentColor',strokeWidth:1.6,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true},x),ch);
 const bt=(k,label,fn,icon)=>h('button',{key:k,type:'button',className:'mi-b mi-'+k,'aria-label':label,disabled:!ok,onClick:fn},icon);
-return h('div',{className:'mini'+(pl?' on':''),role:'group','aria-label':'Pemutar musik'},
+const note=sv([h('path',{key:1,d:'M9 18V5l11-2v13'}),h('circle',{key:2,cx:6,cy:18,r:3}),h('circle',{key:3,cx:17,cy:16,r:3})],{fill:'none',strokeWidth:1.8});
+const ico=pl?sv([h('rect',{key:1,x:5.5,y:4,width:4.5,height:16,rx:1.4}),h('rect',{key:2,x:14,y:4,width:4.5,height:16,rx:1.4})]):sv([h('path',{key:1,d:'M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z'})],{strokeWidth:.6});
+const seek=e=>{const v=(+e.target.value)/1000;setPr(v);X&&X.seek(v)},end=()=>{dr.current=false};
+return h('div',{className:'mini'+(pl?' on':'')+(ok?'':' off'),role:'group','aria-label':'Pemutar musik'},
  h('div',{className:'mi-top'},
-  h('div',{className:'mi-art'},show&&m.cover?h('img',{src:m.cover,alt:'',decoding:'async'}):sv([h('path',{key:1,d:'M9 18V5l11-2v13'}),h('circle',{key:2,cx:6,cy:18,r:3}),h('circle',{key:3,cx:17,cy:16,r:3})],{fill:'none',strokeWidth:1.8})),
+  h('button',{type:'button',className:'mi-art','aria-label':pl?'Jeda':'Putar',disabled:!ok,onClick:()=>X&&X.toggle()},m&&m.cover?h('img',{src:m.cover,alt:'',decoding:'async'}):note),
+  h('div',{className:'mi-mt'},h('div',{className:'mi-ti'},has?m.title:'Tidak Diputar'),h('div',{className:'mi-ar'},has?(m.artist||'')+(ok?'':' • Audio menyusul'):'Pilih lagu di pemutar')),
   X&&X.canAirplay&&ok?h('button',{type:'button',className:'mi-ap','aria-label':'AirPlay',onClick:()=>X.airplay()},sv([h('path',{key:1,d:'M7.5 15.6a6.5 6.5 0 1 1 9 0'}),h('path',{key:2,d:'M4.7 18.2a10.4 10.4 0 1 1 14.6 0'}),h('path',{key:3,d:'M12 14.2l4.6 5.6H7.4z'})],{fill:'none',strokeWidth:1.9})):
    h('div',{className:'mi-eq'+(pl?' on':''),'aria-hidden':true},h('i'),h('i'),h('i'),h('i'))),
- h('div',{className:'mi-ti'+(show?' on':'')},show?m.title:'Tidak Diputar'),
- show?h('div',{className:'mi-ar'},m.artist):null,
- show?h('div',{className:'mi-pr','aria-hidden':true},h('i',{style:{width:Math.round(pr*100)+'%'}})):null,
+ h('div',{className:'mi-sw'},
+  h('input',{className:'mi-sk',type:'range',min:0,max:1000,value:Math.round(pr*1000),disabled:!ok,style:{'--p':(pr*100)+'%'},'aria-label':'Posisi lagu',onChange:seek,onPointerDown:()=>{dr.current=true},onPointerUp:end,onPointerCancel:end,onBlur:end}),
+  h('div',{className:'mi-tm'},h('span',null,fm(cu)),h('span',null,'-'+fm(Math.max(0,du-cu))))),
  h('div',{className:'mi-ctl'},
-  bt('rw','Sebelumnya',()=>X&&X.prev(),sv([h('path',{key:1,d:'M11 6.5v11L3 12zM21 6.5v11L13 12z'})])),
-  bt('pp',pl?'Jeda':'Putar',()=>X&&X.toggle(),pl?sv([h('rect',{key:1,x:6,y:4.5,width:4,height:15,rx:1.3}),h('rect',{key:2,x:14,y:4.5,width:4,height:15,rx:1.3})]):sv([h('path',{key:1,d:'M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8L9.5 4.3A1 1 0 0 0 8 5.2z'})],{strokeWidth:.6})),
-  bt('fw','Berikutnya',()=>X&&X.next(),sv([h('path',{key:1,d:'M13 6.5v11L21 12zM3 6.5v11L11 12z'})]))))}
+  bt('rw','Sebelumnya',()=>X&&X.prev(),sv([h('path',{key:1,d:'M19 5.2v13.6a.8.8 0 0 1-1.2.7L8 13.3a1.5 1.5 0 0 1 0-2.6l9.8-6.2a.8.8 0 0 1 1.2.7z'}),h('rect',{key:2,x:4,y:4.5,width:2.6,height:15,rx:1.2})])),
+  bt('pp',pl?'Jeda':'Putar',()=>X&&X.toggle(),ico),
+  bt('fw','Berikutnya',()=>X&&X.next(),sv([h('path',{key:1,d:'M5 5.2v13.6a.8.8 0 0 0 1.2.7L16 13.3a1.5 1.5 0 0 0 0-2.6L6.2 4.5A.8.8 0 0 0 5 5.2z'}),h('rect',{key:2,x:17.4,y:4.5,width:2.6,height:15,rx:1.2})]))))}
 function App(){
 const [theme,setTheme]=useState(()=>{const t=ls.get('gs-theme','aurora');return T.some(x=>x.id===t)?t:'aurora'});
 const [act,setAct]=useState('home'),[open,setOpen]=useState(false),[tab,setTab]=useState(null),[q,setQ]=useState('');
