@@ -47,7 +47,7 @@ const SKEL={
  product:()=>'<div class="ap-in v-load"><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:26px" class="ask-cols">'+sk('100%','0',';aspect-ratio:4/3;border-radius:20px')+'<div>'+sk('35%','12px')+sk('80%','30px',';margin-top:14px')+sk('100%','14px',';margin-top:18px')+sk('92%','14px',';margin-top:8px')+sk('60%','44px',';margin-top:24px;border-radius:12px')+'</div></div></div>'};
 
 /* ---------- potongan tampilan ---------- */
-const cover=(o,big)=>{const c=o.c;return '<div class="cv" style="--c1:'+c[0]+';--c2:'+c[1]+'">'+(o.img?'<img src="'+esc(o.img)+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((o.t||'?').trim().charAt(0).toUpperCase())+'</b>')+(big?'':'')+'</div>'};
+const cover=(o,big)=>{const c=o.c;return '<div class="cv" style="--c1:'+c[0]+';--c2:'+c[1]+'">'+(o.img?'<img src="'+esc(o.img)+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((o.t||'?').trim().charAt(0).toUpperCase())+'</b>')+'</div>'};
 const stat=s=>s?'<span class="st st-'+(ST[s]||'idea')+'"><i></i>'+esc(s)+'</span>':'';
 const tags=(a,n)=>a&&a.length?'<div class="tg">'+a.slice(0,n||99).map(t=>'<span>'+esc(t)+'</span>').join('')+(n&&a.length>n?'<span class="more">+'+(a.length-n)+'</span>':'')+'</div>':'';
 const btns=l=>{const r=LINKS.filter(k=>safeUrl(l&&l[k[0]])).map((k,i)=>'<a class="abtn'+(i?' g':'')+'" href="'+esc(safeUrl(l[k[0]]))+'" target="_blank" rel="noopener noreferrer">'+ic(k[2],16)+k[1]+'</a>');return r.length?'<div class="abtns">'+r.join('')+'</div>':''};
@@ -68,12 +68,13 @@ const vHome=()=>{const cats=['Semua'].concat([...new Set(DATA.map(p=>p.cat))]),n
  '<div class="ap-grid'+(S.layout==='list'?' list':'')+'" id="apGrid">'+gridHome()+'</div></div>'};
 const gridHome=()=>{const r=DATA.filter(p=>(S.cat==='Semua'||p.cat===S.cat)&&match(p,S.q));return r.length?r.map(pCard).join(''):empty('Project tidak ditemukan')};
 
+const dlr=(k,v,raw)=>v?'<dt>'+k+'</dt><dd>'+(raw?v:esc(v))+'</dd>':'';
 const vProject=p=>{const n=DATA.indexOf(p);
  return '<div class="ap-in v"><section class="hero" style="--c1:'+p.c[0]+';--c2:'+p.c[1]+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="" decoding="async">':'')+'<div class="ahi"><div class="bds"><span class="pill">'+esc(p.cat)+'</span>'+stat(p.status)+'</div><h1>'+esc(p.t)+'</h1><p>'+esc(p.d||'')+'</p>'+btns(p.links)+'</div></section>'+
- '<div class="acols"><div class="mc"><div class="acard"><h2>Tentang project</h2><p class="alg">'+esc(p.long||p.d||'Penjelasan project menyusul.')+'</p></div>'+
+ '<div class="acols"><div class="mc">'+(p.long?'<div class="acard"><h2>Tentang project</h2><p class="alg">'+esc(p.long)+'</p></div>':'')+
  '<div class="sec"><h2>Produk <em>'+p.products.length+'</em></h2>'+(p.products.length>3?'<label class="srch sm">'+ic('search',16)+'<input id="apPq" type="search" placeholder="Cari produk" autocomplete="off" value="'+esc(S.pq)+'" aria-label="Cari produk"></label>':'')+'</div>'+
  '<div class="ap-grid" id="apProds">'+gridProds(p)+'</div></div>'+
- '<aside class="rc"><div class="acard"><h2>Detail</h2><dl class="dl"><dt>Status</dt><dd>'+(stat(p.status)||'-')+'</dd><dt>Kategori</dt><dd>'+esc(p.cat)+'</dd><dt>Tahun</dt><dd>'+esc(p.year||'-')+'</dd><dt>Peran</dt><dd>'+esc(p.role||'-')+'</dd><dt>Produk</dt><dd>'+p.products.length+'</dd></dl></div>'+
+ '<aside class="rc"><div class="acard"><h2>Detail</h2><dl class="dl">'+dlr('Status',stat(p.status),1)+dlr('Kategori',p.cat)+dlr('Tahun',p.year)+dlr('Peran',p.role)+dlr('Produk',p.products.length?String(p.products.length):'')+'</dl></div>'+
  (p.tags.length?'<div class="acard"><h2>Tech stack</h2>'+tags(p.tags)+'</div>':'')+
  (p.features.length?'<div class="acard"><h2>Fitur utama</h2><ul class="ck">'+p.features.map(f=>'<li>'+ic('check',15)+esc(f)+'</li>').join('')+'</ul></div>':'')+'</aside></div></div>'};
 const gridProds=p=>{const q=S.pq.trim().toLowerCase(),r=p.products.filter(x=>!q||(x.t+' '+x.d+' '+(x.badge||'')).toLowerCase().includes(q));return r.length?r.map((x,i)=>prCard(p,x,i)).join(''):empty(p.products.length?'Produk tidak ditemukan':'Belum ada produk')};
@@ -83,8 +84,8 @@ const vProduct=(p,x)=>{const k=p.products.indexOf(x),pv=p.products[k-1],nx=p.pro
  (imgs.length>1?'<div class="thumbs">'+imgs.map((s,i)=>'<button type="button" data-act="thumb" data-src="'+esc(s)+'" class="'+(i?'':'on')+'" aria-label="Foto '+(i+1)+'"><img src="'+esc(s)+'" alt="" loading="lazy" decoding="async"></button>').join('')+'</div>':'')+'</div>'+
  '<div class="info"><a class="back" href="#/projects/'+encodeURIComponent(p.id)+'">'+ic('folder',15)+esc(p.t)+'</a><h1>'+esc(x.t)+'</h1><div class="bds">'+(x.badge?'<span class="pill">'+esc(x.badge)+'</span>':'')+stat(x.status)+(x.price?'<span class="price">'+esc(x.price)+'</span>':'')+'</div>'+
  '<p class="alg">'+esc(x.long||x.d||'Penjelasan produk menyusul.')+'</p>'+btns(x.links)+'</div></div>'+
- '<div class="cols2">'+(x.features.length?'<div class="acard"><h2>Fitur</h2><ul class="ck">'+x.features.map(f=>'<li>'+ic('check',15)+esc(f)+'</li>').join('')+'</ul></div>':'')+
- (x.specs.length?'<div class="acard"><h2>Spesifikasi</h2><dl class="dl">'+x.specs.map(s=>'<dt>'+esc(s[0])+'</dt><dd>'+esc(s[1])+'</dd>').join('')+'</dl></div>':'')+'</div>'+
+ (x.features.length||x.specs.length?'<div class="cols2">'+(x.features.length?'<div class="acard"><h2>Fitur</h2><ul class="ck">'+x.features.map(f=>'<li>'+ic('check',15)+esc(f)+'</li>').join('')+'</ul></div>':'')+
+ (x.specs.length?'<div class="acard"><h2>Spesifikasi</h2><dl class="dl">'+x.specs.map(s=>'<dt>'+esc(s[0])+'</dt><dd>'+esc(s[1])+'</dd>').join('')+'</dl></div>':'')+'</div>':'')+
  '<div class="apn" role="navigation" aria-label="Produk lain">'+(pv?'<a href="'+u(pv)+'" class="pv">'+ic('back',16)+'<span><small>Sebelumnya</small>'+esc(pv.t)+'</span></a>':'<i></i>')+(nx?'<a href="'+u(nx)+'" class="nx"><span><small>Berikutnya</small>'+esc(nx.t)+'</span>'+ic('chev',16)+'</a>':'<i></i>')+'</div></div>'};
 
 /* ---------- explorer & breadcrumb ---------- */
@@ -113,6 +114,10 @@ const bind=()=>{
   else if(a==='layout'){S.layout=b.dataset.l;ls.set('ap-layout',S.layout);app.querySelectorAll('[data-act=layout]').forEach(x=>x.classList.toggle('on',x===b));const g=app.querySelector('#apGrid');g&&g.classList.toggle('list',S.layout==='list')}
   else if(a==='cat'){S.cat=b.dataset.cat;app.querySelectorAll('[data-act=cat]').forEach(x=>x.classList.toggle('on',x===b));const g=app.querySelector('#apGrid');if(g)g.innerHTML=gridHome()}
   else if(a==='thumb'){const m=app.querySelector('#apMedia'),im=m&&m.querySelector('img');if(im){im.src=b.dataset.src}app.querySelectorAll('[data-act=thumb]').forEach(x=>x.classList.toggle('on',x===b))}});
+ app.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const th=im.closest('.thumbs button');if(th){th.remove();return}
+  const box=im.closest('.cv,.main,.hero');if(!box)return;im.remove();if(box.classList.contains('hero')||box.querySelector('b'))return;
+  const t=box.classList.contains('main')?app.querySelector('.info h1'):(box.closest('a')&&box.closest('a').querySelector('h3')),l=esc(((t&&t.textContent)||'?').trim().charAt(0).toUpperCase());
+  box.insertAdjacentHTML('afterbegin','<b>'+l+'</b>'+(box.classList.contains('main')?'<small>Foto tidak dapat dimuat</small>':''))},true);
  app.addEventListener('input',e=>{
   if(e.target.id==='apQ'){S.q=e.target.value;const g=app.querySelector('#apGrid');if(g)g.innerHTML=gridHome()}
   else if(e.target.id==='apPq'){S.pq=e.target.value;const r=parse(),p=r&&DATA.find(z=>z.id===r.pid),g=app.querySelector('#apProds');if(p&&g)g.innerHTML=gridProds(p)}});
