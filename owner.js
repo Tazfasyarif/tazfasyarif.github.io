@@ -70,6 +70,8 @@ const loadCommits=async()=>{if(O.kind==='sb'){O.commits=[];return}try{O.commits=
 /* ---------- login ---------- */
 /* Gerbang login Supabase: email + sandi lewat REST Auth, tanpa SDK. Hanya URL dan kunci publishable yang ada di browser. */
 const SBK='own-sb';
+/* Salinan data terakhir yang dipakai site-loader.js untuk tampil instan; diperbarui setelah Publish sukses supaya refresh pertama langsung memakai data baru */
+const snapSave=d=>{try{localStorage.setItem('sl:last:v1',JSON.stringify(d))}catch(e){}};
 const sbOn=()=>!!(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anonKey);
 const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
 const sbH=x=>Object.assign({'apikey':CFG.supabase.anonKey,'Content-Type':'application/json'},x||{});
@@ -434,7 +436,7 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  try{del=O.kind==='sb'?[]:(await planCleanup()).del}catch(e){if(e&&e.status===401){O.busy=false;lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');return}toast('Pembersihan file lama dilewati: '+((e&&e.message)||'error'),'warn')}finally{O.busy=false;saveChip()}
  if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. '+(useDb?'Disimpan ke database Supabase dan langsung tampil di situs, tanpa menunggu build.'+(O.kind==='sb'?'':' Salinan cadangan (site-data.js) ikut di-commit ke branch '+CFG.branch+'.'):'Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).')+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':'')+(sdel.length?' File lama di penyimpanan Supabase yang tidak dipakai lagi ikut dihapus ('+sdel.length+').':''),'Publish'))return;
  O.busy=true;saveChip();let dbDone=false;
- try{if(useDb){try{await dbSave(O.data);dbDone=true;O.orig=JSON.stringify(O.data);clearDraft()}catch(e){
+ try{if(useDb){try{await dbSave(O.data);dbDone=true;snapSave(O.data);O.orig=JSON.stringify(O.data);clearDraft()}catch(e){
    if(e.status===409)toast('Publish ditolak: data di database sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang halaman lalu masuk lagi supaya perubahan itu tidak tertimpa.','err');
    else if(e.status===401)lockNow('Sesi login berakhir. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
    else if(e.rls||e.status===403)toast('Database menolak penyimpanan. Pastikan login dengan email owner dan policy "owner ubah" aktif.','err');
