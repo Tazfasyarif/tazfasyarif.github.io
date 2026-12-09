@@ -49,7 +49,7 @@ const [act,setAct]=useState('home'),[open,setOpen]=useState(false),[tab,setTab]=
 const [calm,setCalm]=useState(()=>!!ls.get('gs-calm',false)),[fx,setFx]=useState(()=>!!ls.get('gs-fx',false)),[toast,setToast]=useState('');
 const sr=useRef(null),tm=useRef(0),lk=useRef(0);
 const [pho,setPho]=useState(()=>typeof DD.photo==='string'&&!!DD.photo.trim()),cv=/^https?:\/\//i.test(DD.cv||'')?DD.cv:'';
-const face=pho?h('img',{src:DD.photo,alt:'Foto profil',decoding:'async',onError:()=>setPho(false)}):null;
+const face=pho?h('img',{src:DD.photo,alt:'Foto profil',loading:'lazy',decoding:'async',fetchpriority:'low',onError:()=>setPho(false)}):null;
 const nm=DD.name||'Tazfa Syarif',rl=DD.role||'Web Developer & Creative',ini=nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const tip=m=>{setToast(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setToast(''),2200)};
 useEffect(()=>{ls.set('gs-theme',theme);const t=T.find(x=>x.id===theme),st=document.documentElement.style,rgb=hx=>[1,3,5].map(i=>parseInt(hx.slice(i,i+2),16)).join(' ');

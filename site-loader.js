@@ -41,17 +41,26 @@ function pullR(){var t0=Date.now();
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
-var JS=['projects-data.js?v=1','@site','script.js?v=18','comments.js?v=1','sidebar.js?v=12','music.js?v=5','skills.js?v=8','app.js?v=3','owner.js?v=12','water.js?v=2'];
-/* done() jalan setelah semua script penting termuat. owner.js (dashboard, berat) tidak ditunggu kecuali buka langsung #/owner. */
+var JS=['projects-data.js?v=1','@site','script.js?v=20','comments.js?v=1','sidebar.js?v=14','music.js?v=5','skills.js?v=8','app.js?v=3','water.js?v=2'];
+var OWNER=['owner.css?v=8','owner.js?v=12'];
+/* done() jalan setelah semua script penting termuat. Dashboard owner (owner.js + owner.css, berat) TIDAK dimuat pada kunjungan biasa:
+   baru diunduh saat alamat #/owner dibuka (langsung atau lewat tombol Masuk). */
+var ownerState=0;
+function loadOwner(cb){
+ if(ownerState===2){cb&&cb();return}
+ if(ownerState===1)return;ownerState=1;
+ var l=document.createElement('link');l.rel='stylesheet';l.href=OWNER[0];document.head.appendChild(l);
+ var s=document.createElement('script');s.src=OWNER[1];s.async=false;s.onload=s.onerror=function(){ownerState=2;cb&&cb()};document.body.appendChild(s)}
+addEventListener('hashchange',function(){if(/^#\/owner/.test(location.hash))loadOwner()});
 function boot(useFile,done){
- var ownerHash=/^#\/owner/.test(location.hash),need=0,fin=false;
+ var need=0,fin=false;
  function one(){if(!fin&&--need<=0){fin=true;done()}}
  var list=JS.filter(function(s){return s!=='@site'||useFile});
  list.forEach(function(src){
   if(src==='@site')src='site-data.js?v='+Math.floor(Date.now()/60000);
-  var s=document.createElement('script');s.src=src;s.async=false;
-  if(ownerHash||src.indexOf('owner.js')!==0){need++;s.onload=s.onerror=one}
+  var s=document.createElement('script');s.src=src;s.async=false;need++;s.onload=s.onerror=one;
   document.body.appendChild(s)});
+ if(/^#\/owner/.test(location.hash))loadOwner();
  if(!need){fin=true;done()}}
 
 /* Halaman disembunyikan (class sl-boot dari index.html) sampai data dan foto hero siap, supaya tidak ada kilatan placeholder atau foto lama. */
@@ -59,14 +68,20 @@ function reveal(){var h=document.documentElement;h.className=h.className.replace
 function afterBoot(){
  var u=window.SITE&&window.SITE.profile&&window.SITE.profile.heroImg,fin=false;
  function go(){if(!fin){fin=true;reveal()}}
- if(typeof u==='string'&&u&&window.Image&&!/^#\/(owner|projects)/.test(location.hash)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,1500)}
+ /* foto hero ditunggu paling lama 500 ms (biasanya sudah ter-cache); sisanya muncul menyusul tanpa menahan halaman */
+ if(typeof u==='string'&&u&&window.Image&&!/^#\/(owner|projects)/.test(location.hash)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,500)}
  else go()}
 
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
 var snap=loadSnap();
-Promise.all([fromDb(snap?2500:6000),dom]).then(function(a){
- var d=a[0],src='db';
- if(!d){d=snap;src='cache'}
- if(d){window.SITE=d;window.SITE_SRC=src;boot(false,afterBoot)}
- else{window.SITE_SRC='file';boot(true,afterBoot)}});
+/* Ada salinan terakhir: pakai langsung (tanpa menunggu jaringan), sementara data terbaru ditarik di belakang layar
+   dan disimpan untuk kunjungan berikutnya. Belum ada salinan (kunjungan pertama): tunggu database paling lama 1,5 detik, lalu site-data.js. */
+if(snap){
+ pullR();
+ dom.then(function(){window.SITE=snap;window.SITE_SRC='cache';boot(false,afterBoot)})}
+else{
+ Promise.all([fromDb(1500),dom]).then(function(a){
+  var d=a[0];
+  if(d){window.SITE=d;window.SITE_SRC='db';boot(false,afterBoot)}
+  else{window.SITE_SRC='file';boot(true,afterBoot)}})}
 })();
