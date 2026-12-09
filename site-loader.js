@@ -42,7 +42,7 @@ function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
 var JS=['projects-data.js?v=1','@site','script.js?v=20','comments.js?v=1','sidebar.js?v=14','music.js?v=5','skills.js?v=8','app.js?v=3','water.js?v=2'];
-var OWNER=['owner.css?v=8','owner.js?v=12'];
+var OWNER=['owner.css?v=8','owner.js?v=13'];
 /* done() jalan setelah semua script penting termuat. Dashboard owner (owner.js + owner.css, berat) TIDAK dimuat pada kunjungan biasa:
    baru diunduh saat alamat #/owner dibuka (langsung atau lewat tombol Masuk). */
 var ownerState=0;
