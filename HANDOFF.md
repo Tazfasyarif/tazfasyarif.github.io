@@ -21,6 +21,15 @@ Diperbarui: 2026-12-10. Baca semua sebelum mengubah kode.
 - **Editor Market** di dashboard owner (menu Konten, Market; `owner.js` v15): daftar pasar dengan ikon, ubah nama tampil, naik/turun/hapus, kolom "Cek dan tambah" (simbol diperiksa ke `data-api.binance.vision/api/v3/ticker/24hr?symbol=`; 400 berarti tidak ada di Binance), chip tambah cepat, pilihan timeframe awal, tombol kembalikan bawaan. Hanya pasangan USDT, USDC, FDUSD; maksimal 12; nama maksimal 24 karakter; tanpa duplikat. Data disimpan di `market = {symbols:[{s,n}], interval}` dalam `site_content`. Belum diubah = situs memakai daftar bawaan (`MKDEF` di `owner.js` harus tetap sama dengan `DEF` di `market.js`).
 - Diuji di jsdom dengan Supabase dan Binance palsu: ikon watchlist dan header, fallback huruf, tambah (valid, tidak ada, Binance tak terjangkau, dobel), chip, urutan, hapus, validasi nama kosong memblokir Publish, Publish menyimpan ke DB, reset. Belum diuji ke Binance asli dari dashboard (CORS endpoint ticker diasumsikan sama dengan yang dipakai market.js).
 
+## Editor Katalog di dashboard owner (2026-12-10)
+Daftar Katalog dibuat ringkas: tiap item satu baris lipat (`<details class="o-pj o-cr" data-ok="c<index>">`) berisi ikon, nama, kategori, badge, dan harga. Isi form baru terlihat saat baris dibuka. Dengan 14 item, tinggi halaman turun dari sekitar 14.000 px menjadi sekitar 1.400 px.
+- Di `owner.js` (v16): `vCat` menggantikan `vList('catalog')` untuk menu Katalog. Ada kotak cari, chip filter kategori, tombol Buka semua dan Tutup semua, tombol Tambah item di atas daftar, dan kartu "Judul bagian" yang bisa dilipat.
+- Status buka disimpan di `O.open` dengan kunci `c<index>` (dan `cmeta`). Saat item digeser atau dihapus, kunci ikut dipindah lewat `cOpenMap`. Filter dan kata cari ada di `CATUI` (hanya di memori) dan hanya menyembunyikan baris, tidak mengubah data. Tombol geser dimatikan saat filter aktif.
+- Hapus item katalog meminta konfirmasi (`ask`). Bagian lain (galeri, musik, sertifikat, dst) tetap memakai jalur lama `it-add`, `it-del`, `it-up`, `it-dn`.
+- Baris yang punya isian salah diberi tanda "Perlu dicek" walau tertutup, dan Publish otomatis membuka baris itu. Pemilih ikon kini lipat (`.o-icd`) dan menutup sendiri setelah memilih. Urutan field: nama, kategori, badge, harga, teks tombol, ikon, deskripsi, detail, link.
+- Gaya ada di akhir `owner.css` (v11), semuanya di bawah `#own`. Data katalog (`catalog`, `catalogMeta`) tidak berubah bentuk.
+- Diuji di Chromium (Playwright) dengan Supabase palsu: buka/tutup, ubah judul dan kategori, cari, filter, tambah, hapus, geser, validasi, pilih ikon, dan tampilan HP. Belum dicoba pemilik di browser nyata.
+
 ## Yang sudah ada
 File baru: `market.js`, `market.css`, `vendor/lightweight-charts.standalone.production.js` (v5.4.0, Apache-2.0) dan lisensinya.
 File diubah: `index.html` (kartu `#market` tepat di bawah `.sk-card`, link `market.css`), `site-loader.js` (`market.js?v=1` di daftar `JS`, setelah `skills.js`).
