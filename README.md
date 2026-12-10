@@ -60,3 +60,4 @@ tazfasyarif.github.io/
 ---
 
 <p align="center"><b>TAZFA SYARIF</b> © 2026</p>
+- Katalog layanan: bagian kartu di atas pemutar musik (`catalog.js`, `catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data belum ada di situs, dipakai 30 item bawaan di `catalog.js`.
