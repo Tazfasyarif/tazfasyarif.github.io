@@ -37,8 +37,12 @@ const tr=()=>TR[i],real=()=>!!tr().src,dur=()=>real()&&isFinite(au.duration)?au.
 const ui=()=>{const d=dur(),c=now(),p=d?Math.min(1,c/d)*100:0;el.s.value=p*10;pp(el.s,p);el.c.textContent=fm(c);el.r.textContent='-'+fm(d-c)};
 const tick=t=>{raf=0;if(!playing)return;if(!real()){pos+=(t-last)/1000;if(pos>=dur()){ended();return}}last=t;ui();raf=requestAnimationFrame(tick)};
 const run=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)};
-const meta=()=>{emit();const t=tr();if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:'Portfolio',artwork:t.cover?[{src:t.cover}]:[]})}catch(e){}}};
-const state=()=>{emit();root.classList.toggle('mp-play',playing);el.pp.setAttribute('aria-label',playing?'Jeda':'Putar');if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused'};
+/* Media Session: judul, artis, dan cover tampil di layar kunci HP, notifikasi, dan kontrol media browser (seperti Spotify). Tanpa cover dipakai foto profil. */
+const FB='img/icons/icon-512.png',ABS=u=>{try{return new URL(u,location.href).href}catch(e){return u}};
+const ART=u=>{u=ABS(u);const ty=/\.png(\?|#|$)/i.test(u)?'image/png':/\.webp(\?|#|$)/i.test(u)?'image/webp':'image/jpeg';return [96,128,192,256,384,512].map(n=>({src:u,sizes:n+'x'+n,type:ty}))};
+const ps=()=>{const M=navigator.mediaSession;if(!M||!M.setPositionState)return;try{const d=au.duration;if(real()&&isFinite(d)&&d>0)M.setPositionState({duration:d,playbackRate:au.playbackRate||1,position:Math.min(d,Math.max(0,au.currentTime||0))});else M.setPositionState()}catch(e){}};
+const meta=()=>{emit();const t=tr();if('mediaSession' in navigator&&window.MediaMetadata){try{const P=(window.SITE&&window.SITE.profile)||{};navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:(P.name||'Portfolio')+' \u2022 Playlist',artwork:ART(t.cover||FB)})}catch(e){}ps()}};
+const state=()=>{emit();root.classList.toggle('mp-play',playing);el.pp.setAttribute('aria-label',playing?'Jeda':'Putar');if('mediaSession' in navigator){navigator.mediaSession.playbackState=playing?'playing':'paused';ps()}};
 const load=(n,go)=>{i=(n+TR.length)%TR.length;const t=tr();pos=0;
  el.art.innerHTML=(t.cover?cov(t):'<div class="mp-ph">'+NOTE+'</div>');el.t.textContent=t.t;el.a.textContent=t.a+(t.src?'':' \u2022 Audio menyusul');
  rows.forEach((r,k)=>r.classList.toggle('mp-on',k===i));
@@ -58,9 +62,9 @@ const setVol=()=>{au.volume=muted?0:vol;el.v.value=muted?0:vol*100;pp(el.v,muted
 el.v.oninput=()=>{vol=el.v.value/100;muted=false;setVol();try{localStorage.setItem('mp-vol',vol)}catch(e){}};
 el.mu.onclick=()=>{muted=!muted;setVol()};
 rows.forEach(r=>r.onclick=()=>{const n=+r.dataset.i;if(n===i)playing?pause():play();else load(n,true)});
-au.addEventListener('ended',ended);au.addEventListener('loadedmetadata',()=>{if(isFinite(au.duration)){tr().d=au.duration;rows[i].querySelector('.mp-du').textContent=fm(au.duration);ui();emit()}});
+au.addEventListener('ended',ended);au.addEventListener('seeked',ps);au.addEventListener('ratechange',ps);au.addEventListener('loadedmetadata',()=>{ps();if(isFinite(au.duration)){tr().d=au.duration;rows[i].querySelector('.mp-du').textContent=fm(au.duration);ui();emit()}});
 au.addEventListener('error',()=>{if(tr().src){playing=false;state();el.a.textContent=tr().a+' \u2022 File audio tidak ditemukan'}});
-if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};h('play',play);h('pause',pause);h('previoustrack',prev);h('nexttrack',()=>load(pick(1),playing));h('seekto',e=>{if(real())au.currentTime=e.seekTime;else pos=e.seekTime;ui()})}
+if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};h('play',play);h('pause',pause);h('previoustrack',prev);h('nexttrack',()=>load(pick(1),playing));h('seekto',e=>{if(real())au.currentTime=e.seekTime;else pos=e.seekTime;ui();ps()});h('seekbackward',e=>{const o=e.seekOffset||10;if(real())au.currentTime=Math.max(0,au.currentTime-o);else pos=Math.max(0,pos-o);ui();ps()});h('seekforward',e=>{const o=e.seekOffset||10,d=dur();if(real())au.currentTime=Math.min(d||1e9,au.currentTime+o);else pos=Math.min(d||1e9,pos+o);ui();ps()});h('stop',pause)}
 /* API untuk widget musik mini di sidebar (sidebar.js): info() + kontrol, dan event 'mp-change' tiap status berubah */
 const info=()=>({title:tr().t,artist:tr().a,cover:tr().cover||'',playing:playing,ready:TR1.length>0&&real(),progress:dur()?Math.min(1,now()/dur()):0,cur:now(),dur:dur()});
 const emit=()=>{try{document.dispatchEvent(new CustomEvent('mp-change',{detail:info()}))}catch(e){}};
