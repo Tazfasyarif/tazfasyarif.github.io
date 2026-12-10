@@ -21,6 +21,11 @@ const LIB='vendor/lightweight-charts.standalone.production.js?v=5.4.0',
 const $=(s,r)=>(r||root).querySelector(s),$$=(s,r)=>[...(r||root).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const base=s=>s.replace(/(USDT|USDC|FDUSD|BUSD|IDR|BTC|ETH)$/,'')||s;
+/* Ikon koin asli (SVG lokal di vendor/coins, lisensi di sana). Koin tanpa ikon atau gambar gagal dimuat memakai badge huruf. */
+const COINS=new Set('1inch aave act ada agix ai algo apt ar arb ark atom audio avax axs bat bch blast blur bnb btc c98 cake celo cfx chz ckb comp cow crv cyber dai dash doge dot dydx edu egld enj ens eos etc eth fdusd fet fida fil flow ftm gala gas glm gmx grt hbar hnt hook icp icx id imx iota jasmy jup kas kava ksm ldo lever link lpt lqty lrc ltc luna lunc mana mask matic mav metis mina mkr move near neo nexo nkn ocean om omni one ont op ordi osmo paxg pendle people pepe pha pixel pol polyx portal pyth qnt qtum ray rlc rndr rose rpl rune rvn sand sats sei sfp shib skl snx sol srm ssv strk stx sui sushi sys tao the theta tia tlm ton trb tru trx twt uma uni usdc usdt ustc vet waves wbtc xai xaut xem xlm xmr xrp xtz xvs yfi ygg zec zil zrx'.split(' ')),
+ icoHtml=x=>{const k=base(x.s).toLowerCase();return COINS.has(k)?'<img class="mk-ci" src="vendor/coins/'+k+'.svg" alt="" loading="lazy" decoding="async" draggable="false">':esc(x.c.slice(0,4))},
+ icoSet=(el,x)=>{if(!el)return;const h=icoHtml(x);el.classList.toggle('has',h.charAt(0)==='<');if(el.dataset.k!==x.s){el.dataset.k=x.s;el.innerHTML=h}};
+window.MK_COINS=COINS;
 const pair=s=>/(USDT|USDC|FDUSD|BUSD)$/.test(s)?s.replace(/(USDT|USDC|FDUSD|BUSD)$/,'/$1'):s;
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const NF={},nf=d=>NF[d]||(NF[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));
@@ -53,7 +58,7 @@ let vis=false,running=false,started=false,ready=false,req=0,mid=0;
 let ws=null,tries=0,rt=0,wd=0,clk=0,lastMsg=0,lastOk=0;
 
 /* ---------- tampilan ---------- */
-const rowHtml=x=>'<li><button type="button" class="mk-r" data-s="'+x.s+'" aria-pressed="false"><span class="mk-ic" style="--h:'+hue(x.s)+'">'+esc(x.c.slice(0,4))+'</span>'+
+const rowHtml=x=>'<li><button type="button" class="mk-r" data-s="'+x.s+'" aria-pressed="false"><span class="mk-ic'+(COINS.has(base(x.s).toLowerCase())?' has':'')+'" data-k="'+x.s+'" style="--h:'+hue(x.s)+'">'+icoHtml(x)+'</span>'+
  '<span class="mk-nm"><b>'+esc(x.n)+'</b><small>'+esc(pair(x.s))+'</small></span>'+
  '<svg class="mk-sp" viewBox="0 0 64 22" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>'+
  '<span class="mk-rp"><b>-</b><small>-</small></span></button></li>';
@@ -70,6 +75,7 @@ function build(){
  '<div class="mk-foot"><span>Data: Binance Spot, harga real-time lewat WebSocket. Waktu WIB. Bukan saran investasi.</span><a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Chart: TradingView Lightweight Charts™</a></div>';
  overlay('load');markSel();markTf();markType();paintHead();setSt('connecting');tickClock();
 }
+root.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('mk-ci'))return;const p=t.parentElement;if(!p)return;p.classList.remove('has');p.textContent=(meta(p.dataset.k||'').c||'').slice(0,4)},true);
 function setSt(k){const p=$('#mkSt');if(!p)return;
  const m={connecting:['','Menghubungkan'],live:['live','Live'],retry:['retry','Menyambung ulang'],pause:['','Jeda'],off:['off','Offline']}[k]||['',k];
  p.className='mk-pill '+m[0];$('b',p).textContent=m[1]}
@@ -89,7 +95,7 @@ function paintRow(s){const li=$('.mk-r[data-s="'+s+'"]');if(!li)return;const t=T
  if(isFinite(t.p)){const b=$('.mk-rp b',li),g=$('.mk-rp small',li);b.textContent=fp(t.p);g.textContent=fpc(t.pct);g.className=t.pct>=0?'up':'dn';flash(b,t)}
  const a=SP[s];if(a&&a.length>1){const sp=$('.mk-sp',li),o=spark(a,t.p);$('polyline',sp).setAttribute('points',o.pts);sp.setAttribute('class','mk-sp'+(o.dn?' dn':''))}}
 function paintHead(){const m=meta(st.sym),t=T[st.sym]||{},ic=$('#mkIc');if(!ic)return;
- ic.textContent=m.c.slice(0,4);ic.style.setProperty('--h',hue(st.sym));
+ icoSet(ic,m);ic.style.setProperty('--h',hue(st.sym));
  $('#mkNm').textContent=m.n;$('#mkPr').textContent=pair(st.sym)+' · Spot';
  const big=$('#mkBig');
  if(isFinite(t.p)){big.textContent=fp(t.p);flash(big,t);

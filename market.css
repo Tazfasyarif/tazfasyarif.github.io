@@ -47,6 +47,8 @@
 .mk-main{min-width:0;padding:16px 18px 18px}
 .mk-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
 .mk-id{display:flex;align-items:center;gap:12px;min-width:0}
+.mk-ic.has{background:none;box-shadow:none;overflow:visible}
+.mk-ci{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));user-select:none}
 .mk-id .mk-ic{width:42px;height:42px;font-size:.68rem}
 .mk-id h3{margin:0;font-size:1.05rem}
 .mk-quote{text-align:right}

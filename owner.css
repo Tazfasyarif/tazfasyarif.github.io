@@ -358,3 +358,13 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-icb:hover{color:var(--tx);border-color:rgb(var(--g2r)/.5);transform:translateY(-1px)}
 #own .o-icb.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px rgb(var(--g2r)/.35)}
 #own .o-icb:focus-visible{outline:2px solid var(--g1);outline-offset:1px}
+
+/* editor Market */
+#own .o-th.coin{background:none;border-radius:50%}
+#own .o-th.coin img{object-fit:contain}
+#own .mk-new{flex:1;min-width:240px}
+#own .mk-qh{margin:18px 0 8px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mt)}
+#own .mk-chips{display:flex;flex-wrap:wrap;gap:8px}
+#own .mk-chip{padding:5px 13px 5px 6px;gap:8px}
+#own .mk-chip .o-th{width:24px;height:24px}
+#own .mk-chip .o-th b{font-size:10px}
