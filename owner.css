@@ -348,3 +348,13 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-av.o-ph{position:relative;overflow:hidden;background:#0b1224}
 #own .o-av.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #own .o-av.o-ph.ok{color:transparent}
+
+/* Katalog: pemilih ikon */
+#own .o-th.ico{color:var(--g1);background:rgb(var(--g2r)/.14)}
+#own .o-icp>span{display:flex;align-items:center;gap:8px}
+#own .o-icn{font-style:normal;font-size:12px;color:var(--g1);background:rgb(var(--g2r)/.14);padding:1px 9px;border-radius:99px}
+#own .o-icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px;max-height:176px;overflow:auto;padding:8px;border:1px solid var(--ln);border-radius:12px;background:rgb(255 255 255/.025)}
+#own .o-icb{display:grid;place-items:center;height:42px;border-radius:10px;border:1px solid var(--ln);background:rgb(255 255 255/.03);color:var(--mt);cursor:pointer;transition:color .15s,border-color .15s,background .15s,transform .15s}
+#own .o-icb:hover{color:var(--tx);border-color:rgb(var(--g2r)/.5);transform:translateY(-1px)}
+#own .o-icb.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px rgb(var(--g2r)/.35)}
+#own .o-icb:focus-visible{outline:2px solid var(--g1);outline-offset:1px}
