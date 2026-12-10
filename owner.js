@@ -202,7 +202,7 @@ const checks=d=>{const P=d.projects||[],pr=P.flatMap(p=>p.products||[]),pf=d.pro
  add('Link sosial masih placeholder',(d.links||[]).filter(l=>!l.u||l.u==='#').length,'');
  add('Bio masih teks bawaan',/Tulis perkenalan singkat/.test(pf.bio||'')?1:0,'');
  add('Form kontak belum tersambung',(pf.email||pf.formEndpoint)?0:1,'isi Email atau Form endpoint di Profil');
- add('Link CV belum diisi',(!pf.cv||pf.cv==='#')?1:0,'');
+ add('CV belum diisi',((!pf.cv||pf.cv==='#')&&!pf.cvImg)?1:0,'isi Foto CV atau Link CV di Profil');
  add('Pengalaman masih data contoh',(d.exp||[]).filter(x=>/^Nama Perusahaan/.test(x.o||'')).length,'ganti atau hapus di bagian Pengalaman');
  add('Skill di bawah 66%',(d.skills||[]).filter(x=>(+x.p||0)<66).length,'');
  return L};
@@ -226,7 +226,7 @@ const pChk=d=>{const p=d.profile||{},e={},s=v=>String(v==null?'':v).trim();
  if(s(p.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s(p.email)))e.email='Format email belum benar.';
  if(s(p.formEndpoint)&&!/^https:\/\/\S+$/i.test(s(p.formEndpoint)))e.formEndpoint='Harus diawali https://';
  if(s(p.cv)&&!URLOK(p.cv))e.cv='Isi link https://, nama file (mis. cv.pdf), atau # kalau belum ada.';
- ['heroImg','photo','contactImg'].forEach(k=>{if(s(p[k])&&!URLOK(p[k]))e[k]='Path atau link gambar tidak valid.'});
+ ['heroImg','photo','contactImg','cvImg'].forEach(k=>{if(s(p[k])&&!URLOK(p[k]))e[k]='Path atau link gambar tidak valid.'});
  if(s(p.bio).length>600)e.bio='Maksimal 600 karakter.';
  (d.links||[]).forEach((l,i)=>{if(!s(l.n))e['l'+i+'n']='Nama wajib.';else if(s(l.n).length>30)e['l'+i+'n']='Maksimal 30.';
   if(s(l.i).length>3)e['l'+i+'i']='Maks 3 huruf.';else if(!s(l.i))e['l'+i+'i']='Wajib.';
@@ -247,7 +247,9 @@ const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
   fld('email','Email',p.email,{type:'email',hint:'Dipakai form kontak kalau Form endpoint kosong.'})+
   fld('formEndpoint','Form endpoint',p.formEndpoint,{ph:'https://formspree.io/f/...',hint:'Kalau diisi, pesan dikirim ke layanan ini (mis. Formspree).'})+
   '<div class="o-cst" id="oCst"></div>'+
-  fld('cv','Link CV',p.cv,{ph:'cv.pdf atau https://...',hint:'Untuk tombol View CV. Isi # kalau belum ada.'})+
+  '<p class="o-hint2">'+ic('upload',14)+'<span>Tombol View CV: kalau Foto CV diisi, yang tampil di situs adalah foto itu (pop-up). Kalau hanya Link CV yang diisi, tombol langsung membuka link. Kalau dua-duanya diisi, Foto CV yang dipakai.</span></p>'+
+  fld('cvImg','Foto CV',p.cvImg,{ph:'img/cv.jpg',up:1,hint:'Opsional. Klik Upload untuk pasang foto atau scan CV (dikompres otomatis).'})+
+  fld('cv','Link CV',p.cv,{ph:'https://...',hint:'Dipakai kalau Foto CV kosong. Isi # kalau belum ada.'})+
  '</section><div><section class="o-card"><h2>Foto</h2><div class="o-ph3 o-pv">'+pv('heroImg','Hero')+pv('photo','Profil')+pv('contactImg','Kontak')+'</div>'+
   fld('heroImg','Foto Hero',p.heroImg,{ph:'img/hero.jpg',up:1,hint:'Latar halaman Home. Klik Upload untuk ganti (dikompres otomatis).'})+
   fld('photo','Foto Profil',p.photo,{ph:'img/foto.png',up:1,hint:'Bagian About.'})+
@@ -376,7 +378,7 @@ const vList=sk=>()=>{const sc=SCH[sk],A=(O.data||{})[sk]||[];
 const rowSync=(sk,i)=>{const x=((O.data||{})[sk]||[])[i];if(!x)return;const t=root.querySelector('[data-rt="'+sk+'.'+i+'"]'),h=root.querySelector('[data-rth="'+sk+'.'+i+'"]');if(t)t.textContent=rowTitle(sk,x);if(h)h.innerHTML=rowTh(sk,x);if(sk==='catalog'){const m=root.querySelector('[data-rm="catalog.'+i+'"]');if(m)m.innerHTML=catMeta(x);catBar()}};
 
 /* ---------- foto: kompres otomatis + upload ke repo ---------- */
-const UP={hero:{max:1920,q:.8,pre:'hero'},photo:{max:1000,q:.85,pre:'foto'},contact:{max:1200,q:.82,pre:'contact'},gal:{max:1400,q:.82,pre:'g'},cert:{max:1600,q:.82,pre:'sert'},logo:{max:256,png:1,pre:'logo'},icon:{max:128,png:1,svg:1,pre:'skill',dir:'img/skills/'},cover:{max:600,q:.82,pre:'cover'},audio:{audio:1,pre:'lagu',dir:'music/'},pcover:{max:1400,q:.82,pre:'project',dir:'img/projects/'},pimg:{max:1400,q:.82,pre:'produk',dir:'img/projects/'},pgal:{max:1400,q:.82,pre:'galeri',dir:'img/projects/'}};
+const UP={hero:{max:1920,q:.8,pre:'hero'},photo:{max:1000,q:.85,pre:'foto'},contact:{max:1200,q:.82,pre:'contact'},cvimg:{max:2200,q:.88,pre:'cv'},gal:{max:1400,q:.82,pre:'g'},cert:{max:1600,q:.82,pre:'sert'},logo:{max:256,png:1,pre:'logo'},icon:{max:128,png:1,svg:1,pre:'skill',dir:'img/skills/'},cover:{max:600,q:.82,pre:'cover'},audio:{audio:1,pre:'lagu',dir:'music/'},pcover:{max:1400,q:.82,pre:'project',dir:'img/projects/'},pimg:{max:1400,q:.82,pre:'produk',dir:'img/projects/'},pgal:{max:1400,q:.82,pre:'galeri',dir:'img/projects/'}};
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const accept=sp=>sp.audio?'audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav':'image/jpeg,image/png,image/webp,image/gif'+(sp.svg?',image/svg+xml':'');
 const audioPrep=async f=>{const m=/\.(mp3|m4a|ogg|wav)$/i.exec(f.name||'');if(!m||!/^audio\//.test(f.type||'audio/'))throw new Error('Format audio belum didukung. Pakai MP3, M4A, OGG, atau WAV.');
@@ -437,7 +439,7 @@ const processUpload=async(file,key,sk)=>{
 const upFail=e=>{if(e&&e.status===401)lockNow('Sesi atau token ditolak. Masuk lagi. Perubahan kamu tersimpan sebagai draft.');
  else toast('Upload gagal: '+(e&&(e.status===403||e.status===404)?'tidak punya izin tulis ke repo ('+e.message+')':e&&e.status===409?'bentrok dengan commit lain, coba lagi':(e&&e.message)||'error tidak dikenal'),'err')};
 const doUp=async b=>{const inp=b.closest('.o-upw').querySelector('input'),d=inp.dataset;let key,sk='';
- if(d.f)key={heroImg:'hero',photo:'photo',contactImg:'contact'}[d.f];else if(d.pp!=null)key=d.up;else if(d.s){const t=d.s.split('.');sk=t[0];const f=SCH[sk].fields.find(x=>x.k===t[2]);key=f&&f.up}
+ if(d.f)key={heroImg:'hero',photo:'photo',contactImg:'contact',cvImg:'cvimg'}[d.f];else if(d.pp!=null)key=d.up;else if(d.s){const t=d.s.split('.');sk=t[0];const f=SCH[sk].fields.find(x=>x.k===t[2]);key=f&&f.up}
  const sp=UP[key];if(!sp)return;const files=await pick(false,accept(sp));if(!files.length)return;
  const lab=b.querySelector('span'),old=lab.textContent;b.disabled=true;lab.textContent='Mengunggah...';
  try{const r=await processUpload(files[0],key,sk);inp.value=r.path;inp.dispatchEvent(new Event('input',{bubbles:true}));
@@ -465,7 +467,7 @@ const touched=()=>{saveChip();clearTimeout(dT);dT=setTimeout(saveDraft,600)};
 const restoreDraft=()=>{const x=SS.get(DRAFT);if(!x||(!O.sha&&O.kind!=='sb'))return;try{const d=JSON.parse(x);if(d.sha===O.sha&&d.data&&typeof d.data==='object'&&JSON.stringify(d.data)!==O.orig){O.data=d.data;O.restored=true}else SS.del(DRAFT)}catch(e){SS.del(DRAFT)}};
 const SECLBL={catalog:'Katalog',catalogMeta:'Katalog',market:'Market',profile:'Profil',links:'Link sosial',skills:'Skill',gallery:'Galeri',music:'Musik',projects:'Projects',meta:'Projects',certs:'Sertifikat',awards:'Penghargaan',edu:'Pendidikan',exp:'Pengalaman',version:'Versi data'};
 const changed=()=>{const a=JSON.parse(O.orig),b=O.data,L=[];Object.keys(Object.assign({},a,b)).forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k])){const t=SECLBL[k]||k;if(!L.includes(t))L.push(t)}});return L};
-const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>['n','h','u','i'].forEach(k=>{l[k]=t(l[k])}));
+const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','cvImg','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>['n','h','u','i'].forEach(k=>{l[k]=t(l[k])}));
  Object.keys(SCH).forEach(sk=>(O.data[sk]||[]).forEach(x=>SCH[sk].fields.forEach(f=>{if(f.kind==='tags')x.tags=(Array.isArray(x.tags)?x.tags:[]).map(g=>t(g)).filter(Boolean);else if(f.type==='number')x[f.k]=+x[f.k];else x[f.k]=t(x[f.k])})));pjNorm();catNorm();mkNorm()};
 /* ---------- pembersihan file yatim di repo (saat Publish) ---------- */
 const MANAGED=/^(img|music)\/[^\s"']+$/,refsOf=d=>{const set=new Set(),w=v=>{if(typeof v==='string'){const t=v.trim();if(MANAGED.test(t)&&!/\.\./.test(t))set.add(t)}else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(d);return set};

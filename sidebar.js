@@ -48,7 +48,7 @@ const [theme,setTheme]=useState(()=>{const t=ls.get('gs-theme','aurora');return 
 const [act,setAct]=useState('home'),[open,setOpen]=useState(false),[tab,setTab]=useState(null),[q,setQ]=useState('');
 const [calm,setCalm]=useState(()=>!!ls.get('gs-calm',false)),[fx,setFx]=useState(()=>!!ls.get('gs-fx',false)),[toast,setToast]=useState('');
 const sr=useRef(null),tm=useRef(0),lk=useRef(0);
-const [pho,setPho]=useState(()=>typeof DD.photo==='string'&&!!DD.photo.trim()),cv=/^https?:\/\//i.test(DD.cv||'')?DD.cv:'';
+const [pho,setPho]=useState(()=>typeof DD.photo==='string'&&!!DD.photo.trim()),cvImg=typeof DD.cvImg==='string'?DD.cvImg.trim():'',cvLk=/^https?:\/\//i.test(DD.cv||'')?DD.cv:'',cv=cvImg||cvLk;
 const face=pho?h('img',{src:DD.photo,alt:'Foto profil',loading:'lazy',decoding:'async',fetchpriority:'low',onError:()=>setPho(false)}):null;
 const nm=DD.name||'Tazfa Syarif',rl=DD.role||'Web Developer & Creative',ini=nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const tip=m=>{setToast(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setToast(''),2200)};
@@ -82,7 +82,7 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
   h('div',{className:'sc'},nv.map((x,i)=>It(x,i,false)),kl.length?h('div',{className:'lb'},'Koleksi'):null,kl.map((x,i)=>It(x,i+nv.length,true)),!nv.length&&!kl.length?h('div',{className:'emp'},'Menu tidak ditemukan. Coba kata kunci lain.'):null),
   h('div',{className:'qa'},
    Q('warna','Warna',h('span',{className:'tri'},['#ffb340','#34d399','#f472b6'].map(c=>h('i',{key:c,style:{background:c}}))),()=>setTab(tab==='warna'?null:'warna')),
-   cv?Q('cv','Unduh CV',h(Ic,{n:'file'}),()=>{window.open(cv,'_blank','noopener,noreferrer')}):null,
+   cv?Q('cv','Lihat CV',h(Ic,{n:'file'}),()=>{if(window.openCV)window.openCV();else window.open(cv,'_blank','noopener,noreferrer')}):null,
    Q('share','Bagikan',h(Ic,{n:'share'}),share),
    Q('set','Atur',h(Ic,{n:'set'}),()=>setTab(tab==='set'?null:'set'))),
   tab==='warna'?h('div',{className:'pp'},h('div',{className:'sws'},T.map(x=>h('button',{key:x.id,className:'swc'+(theme===x.id?' on':''),'aria-label':x.n,title:x.n,style:{background:'linear-gradient(135deg,'+x.c[0]+','+x.c[1]+')'},onClick:()=>setTheme(x.id)},theme===x.id?h(Ic,{n:'check',s:16,w:3}):null))),h('small',{className:'pn'},T.find(x=>x.id===theme).n)):null,
