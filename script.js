@@ -14,7 +14,20 @@ if(Array.isArray(S.projects))D.projects=S.projects.map(p=>({id:p.id,t:p.t,d:p.d,
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.title=D.name+' | Portofolio';$('#hrole').textContent=D.role;$('#nm').textContent=D.name;$('#bio').textContent=D.bio;$('#cv').href=D.cv;
+document.title=D.name+' | Portofolio';$('#hrole').textContent=D.role;$('#nm').textContent=D.name;$('#bio').textContent=D.bio;
+/* View CV: ada Foto CV -> pop-up foto (prioritas, walau Link CV juga diisi); hanya Link CV -> buka link; dua-duanya kosong -> tombol disembunyikan */
+(function(){const b=$('#cv');if(!b)return;const img=typeof D.cvImg==='string'?D.cvImg.trim():'',lk=typeof D.cv==='string'?D.cv.trim():'';
+const v=document.createElement('div');v.className='cvv';v.hidden=true;v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','CV');
+v.innerHTML='<div class="cvv-bk" data-x></div><div class="cvv-p"><div class="cvv-bar"><b>CV</b><a class="cvv-dl" target="_blank" rel="noopener">Buka ukuran penuh</a><button type="button" class="cvv-x" data-x aria-label="Tutup">✕</button></div><div class="cvv-sc"><img alt="CV '+E(D.name)+'" decoding="async"></div></div>';
+document.body.appendChild(v);let from=null;
+const open=()=>{const im=v.querySelector('img');im.src=img;v.querySelector('.cvv-dl').href=img;v.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>v.classList.add('on'));v.querySelector('.cvv-x').focus({preventScroll:true})};
+const close=()=>{v.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{v.hidden=true},200);from&&from.focus&&from.focus({preventScroll:true})};
+v.addEventListener('click',e=>{if(e.target.closest('[data-x]'))close()});
+document.addEventListener('keydown',e=>{if(!v.hidden&&e.key==='Escape')close()});
+window.openCV=()=>{from=document.activeElement;if(img)open();else if(lk&&lk!=='#')window.open(lk,'_blank','noopener,noreferrer')};
+if(img){b.href=img;b.addEventListener('click',e=>{e.preventDefault();window.openCV()})}
+else if(lk&&lk!=='#'){b.href=lk;b.target='_blank';b.rel='noopener noreferrer'}
+else b.hidden=true})();
 $('#ft').textContent='© '+D.year+' '+D.name+'. All Rights Reserved.';
 if(D.heroImg){$('#home').classList.add('himg');$('#home').style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
 $('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'" width="640" height="800" loading="lazy" decoding="async" fetchpriority="low">':'<div style="text-align:center;color:#6b78b8;font-size:.8rem">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<div>Foto kamu menyusul</div></div>';
