@@ -12,9 +12,14 @@ Diperbarui: 2026-12-10. Baca semua sebelum mengubah kode.
 |---|---|---|
 | 1 | Kerangka app: kartu, watchlist, chart, timeframe, status koneksi | **Selesai (kode), belum diuji di browser nyata** |
 | 2 | Data real-time crypto dari Binance (REST + WebSocket) | **Selesai (kode), belum diuji ke Binance asli** |
-| 3 | Editor daftar simbol di dashboard owner | Belum |
+| 3 | Editor daftar simbol di dashboard owner | **Selesai (kode, 2026-12-10), diuji di jsdom; belum dicoba pemilik di browser nyata** |
 | 4 | Forex, emas spot, saham AS, saham Indonesia | Belum, lihat "Batas data gratis" |
 | 5 | Fitur lanjutan (lihat daftar ide) | Belum |
+
+## Tahap 3 dan ikon koin asli (2026-12-10)
+- **Ikon koin asli:** 161 SVG di `vendor/coins/<ticker>.svg` (paket `@web3icons/core` 4.0.62, MIT, dikecilkan dengan SVGO, total sekitar 250 KB; lisensi dan catatan merek di `vendor/coins/LICENSE.txt`). `market.js` memakai `<img>` lokal per koin (dimuat malas, hanya yang ada di watchlist) dan jatuh kembali ke badge huruf kalau koinnya tidak punya ikon atau gambar gagal dimuat. `window.MK_COINS` (Set ticker huruf kecil) dibagikan ke dashboard. Tidak ada request ke situs lain. Koin baru yang belum ada di paket (mis. INJ, WIF, BONK, HYPE, TRUMP, ENA) memakai badge huruf; tambah SVG-nya ke `vendor/coins/` lalu tambahkan tickernya ke `COINS` di `market.js`.
+- **Editor Market** di dashboard owner (menu Konten, Market; `owner.js` v15): daftar pasar dengan ikon, ubah nama tampil, naik/turun/hapus, kolom "Cek dan tambah" (simbol diperiksa ke `data-api.binance.vision/api/v3/ticker/24hr?symbol=`; 400 berarti tidak ada di Binance), chip tambah cepat, pilihan timeframe awal, tombol kembalikan bawaan. Hanya pasangan USDT, USDC, FDUSD; maksimal 12; nama maksimal 24 karakter; tanpa duplikat. Data disimpan di `market = {symbols:[{s,n}], interval}` dalam `site_content`. Belum diubah = situs memakai daftar bawaan (`MKDEF` di `owner.js` harus tetap sama dengan `DEF` di `market.js`).
+- Diuji di jsdom dengan Supabase dan Binance palsu: ikon watchlist dan header, fallback huruf, tambah (valid, tidak ada, Binance tak terjangkau, dobel), chip, urutan, hapus, validasi nama kosong memblokir Publish, Publish menyimpan ke DB, reset. Belum diuji ke Binance asli dari dashboard (CORS endpoint ticker diasumsikan sama dengan yang dipakai market.js).
 
 ## Yang sudah ada
 File baru: `market.js`, `market.css`, `vendor/lightweight-charts.standalone.production.js` (v5.4.0, Apache-2.0) dan lisensinya.
@@ -47,7 +52,7 @@ Perilaku penting:
 - Font mono, warna, dan jarak belum dilihat langsung di empat tema warna situs.
 
 ## Rencana tahap berikutnya
-**Tahap 3: editor simbol di dashboard owner**
+**Tahap 3: editor simbol di dashboard owner (SELESAI, lihat di atas; teks di bawah ini rencana awal)**
 - Tambah kunci `market: { symbols:[{s,n,c?}], interval }` ke data situs (tabel Supabase `site_content`, baris `id=main`). `market.js` sudah membacanya dari `window.SITE.market`.
 - Tambah editor "Market" di `owner.js` mengikuti pola editor Katalog (`catalog.js` + skema `SCH`). Validasi simbol `^[A-Z0-9]{5,20}$`, maks 12, cek ke `exchangeInfo?symbol=` sebelum menyimpan.
 

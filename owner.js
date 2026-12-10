@@ -15,6 +15,7 @@ const SEC=[
  {id:'skill',t:'Hard Skill',i:'sliders',g:'Konten',stage:4,n:d=>(d.skills||[]).length},
  {id:'projects',t:'Projects & Produk',i:'folder',g:'Konten',stage:7,n:d=>(d.projects||[]).length},
  {id:'katalog',t:'Katalog',i:'grid',g:'Konten',stage:9,n:d=>(d.catalog||[]).length},
+ {id:'market',t:'Market',i:'chart',g:'Konten',stage:10,n:d=>mkEff(d).length},
  {id:'galeri',t:'Galeri',i:'image',g:'Konten',stage:5,n:d=>(d.gallery||[]).length},
  {id:'musik',t:'Musik',i:'music',g:'Konten',stage:6,n:d=>(d.music||[]).length},
  {id:'certs',t:'Sertifikat',i:'cert',g:'Konten',stage:4,n:d=>(d.certs||[]).length},
@@ -303,8 +304,8 @@ const listChk=d=>{const e={};Object.keys(SCH).forEach(sk=>{const sc=SCH[sk],A=d[
   if(f.kind==='color'){if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(sv))e[key]='Warna hex tidak valid.';return}
   if(f.max&&sv.length>f.max)e[key]='Maksimal '+f.max+' karakter.';
   else if(f.kind==='path'&&sv&&!URLOK(sv))e[key]='Path atau link tidak valid.'}))});return e};
-const allChk=d=>Object.assign(pChk(d),listChk(d),pjChk(d),catChk(d));
-const errSec=k=>{if(/^pj\./.test(k))return 'projects';if(/^cm\./.test(k))return 'katalog';const m=/^s\.(\w+)\./.exec(k);return m&&SECMAP[m[1]]||'profil'};
+const allChk=d=>Object.assign(pChk(d),listChk(d),pjChk(d),catChk(d),mkChk(d));
+const errSec=k=>{if(/^mk\./.test(k))return 'market';if(/^pj\./.test(k))return 'projects';if(/^cm\./.test(k))return 'katalog';const m=/^s\.(\w+)\./.exec(k);return m&&SECMAP[m[1]]||'profil'};
 const rowTitle=(sk,x)=>String(x[SCH[sk].tt]||'').trim()||'(tanpa '+SCH[sk].ttl+')';
 const rowTh0=(sk,x)=>{const sc=SCH[sk],src=String(x[sc.th]||'').trim(),t=rowTitle(sk,x),bg=sk==='skills'&&/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(x.bg||'')?x.bg:'',g=sk==='gallery',pos=g&&/^\d{1,3}% \d{1,3}%$/.test(x.p||'')?x.p:'50% 50%';
  return '<span class="o-th'+(g?' big':'')+'"'+(bg?' style="background:'+bg+'"':'')+'>'+(src?'<img src="'+esc(lu(src))+'" alt="" loading="lazy" decoding="async"'+(g?' style="object-position:'+pos+'"':'')+'>':'<b>'+esc(t.charAt(0).toUpperCase())+'</b>')+'</span>'};
@@ -433,10 +434,10 @@ const saveDraft=()=>{if((!O.sha&&O.kind!=='sb')||!O.data)return;if(dirty())SS.se
 const clearDraft=()=>{clearTimeout(dT);SS.del(DRAFT)};
 const touched=()=>{saveChip();clearTimeout(dT);dT=setTimeout(saveDraft,600)};
 const restoreDraft=()=>{const x=SS.get(DRAFT);if(!x||(!O.sha&&O.kind!=='sb'))return;try{const d=JSON.parse(x);if(d.sha===O.sha&&d.data&&typeof d.data==='object'&&JSON.stringify(d.data)!==O.orig){O.data=d.data;O.restored=true}else SS.del(DRAFT)}catch(e){SS.del(DRAFT)}};
-const SECLBL={catalog:'Katalog',catalogMeta:'Katalog',profile:'Profil',links:'Link sosial',skills:'Skill',gallery:'Galeri',music:'Musik',projects:'Projects',meta:'Projects',certs:'Sertifikat',awards:'Penghargaan',edu:'Pendidikan',exp:'Pengalaman',version:'Versi data'};
+const SECLBL={catalog:'Katalog',catalogMeta:'Katalog',market:'Market',profile:'Profil',links:'Link sosial',skills:'Skill',gallery:'Galeri',music:'Musik',projects:'Projects',meta:'Projects',certs:'Sertifikat',awards:'Penghargaan',edu:'Pendidikan',exp:'Pengalaman',version:'Versi data'};
 const changed=()=>{const a=JSON.parse(O.orig),b=O.data,L=[];Object.keys(Object.assign({},a,b)).forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k])){const t=SECLBL[k]||k;if(!L.includes(t))L.push(t)}});return L};
 const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>['n','h','u','i'].forEach(k=>{l[k]=t(l[k])}));
- Object.keys(SCH).forEach(sk=>(O.data[sk]||[]).forEach(x=>SCH[sk].fields.forEach(f=>{if(f.kind==='tags')x.tags=(Array.isArray(x.tags)?x.tags:[]).map(g=>t(g)).filter(Boolean);else if(f.type==='number')x[f.k]=+x[f.k];else x[f.k]=t(x[f.k])})));pjNorm();catNorm()};
+ Object.keys(SCH).forEach(sk=>(O.data[sk]||[]).forEach(x=>SCH[sk].fields.forEach(f=>{if(f.kind==='tags')x.tags=(Array.isArray(x.tags)?x.tags:[]).map(g=>t(g)).filter(Boolean);else if(f.type==='number')x[f.k]=+x[f.k];else x[f.k]=t(x[f.k])})));pjNorm();catNorm();mkNorm()};
 /* ---------- pembersihan file yatim di repo (saat Publish) ---------- */
 const MANAGED=/^(img|music)\/[^\s"']+$/,refsOf=d=>{const set=new Set(),w=v=>{if(typeof v==='string'){const t=v.trim();if(MANAGED.test(t)&&!/\.\./.test(t))set.add(t)}else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(d);return set};
 /* file yang tidak dipakai lagi oleh data (dulu dipakai, atau diupload sesi ini), ada di repo, dan tidak dirujuk HTML/CSS situs. JS lama (script.js dst) hanya cadangan yang selalu ditimpa data, jadi tidak ikut menahan. */
@@ -595,7 +596,59 @@ const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='supabase'?'Database Supabase: tabel '+esc(DBT())+' (cadangan: '+esc(CFG.dataFile)+' di GitHub)':O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
-const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,katalog:vList('catalog'),galeri:vList('gallery'),musik:vList('music'),certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
+
+/* ---------- editor Market Monitor (tahap 10): daftar pasar crypto di situs ---------- */
+/* Data: market = {symbols:[{s:'BTCUSDT',n:'Bitcoin'}], interval:'15m'}. Belum diubah = situs memakai daftar bawaan (sama dengan market.js). */
+const MKDEF=[{s:'BTCUSDT',n:'Bitcoin'},{s:'ETHUSDT',n:'Ethereum'},{s:'BNBUSDT',n:'BNB'},{s:'SOLUSDT',n:'Solana'},{s:'XRPUSDT',n:'XRP'},{s:'DOGEUSDT',n:'Dogecoin'},{s:'PAXGUSDT',n:'Emas (PAXG)'}];
+const MKPOP=[['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['DOT','Polkadot'],['TRX','TRON'],['TON','Toncoin'],['SHIB','Shiba Inu'],['PEPE','Pepe'],['SUI','Sui'],['LTC','Litecoin'],['NEAR','NEAR Protocol'],['APT','Aptos'],['ARB','Arbitrum'],['OP','Optimism'],['ATOM','Cosmos'],['UNI','Uniswap'],['AAVE','Aave'],['FIL','Filecoin'],['PAXG','Emas (PAXG)']];
+const MKIV=[['1m','1m'],['5m','5m'],['15m','15m'],['1h','1 jam'],['4h','4 jam'],['1d','1 hari']],MKQ=/^[A-Z0-9]{2,15}(USDT|USDC|FDUSD)$/,MKMAX=12;
+const mkEff=d=>{const m=d&&d.market;return Array.isArray(m&&m.symbols)&&m.symbols.length?m.symbols:MKDEF};
+const mkEnsure=()=>{const D=O.data;if(!D.market||typeof D.market!=='object'||Array.isArray(D.market))D.market={};const m=D.market;if(!Array.isArray(m.symbols)||!m.symbols.length)m.symbols=MKDEF.map(x=>({s:x.s,n:x.n}));return m};
+const mkCoin=s=>String(s||'').replace(/(USDT|USDC|FDUSD)$/,''),mkPair=s=>String(s||'').replace(/(USDT|USDC|FDUSD)$/,'/$1');
+const mkTh=s=>{const k=mkCoin(s).toLowerCase(),has=window.MK_COINS&&window.MK_COINS.has&&window.MK_COINS.has(k);return '<span class="o-th coin">'+(has?'<img src="vendor/coins/'+esc(k)+'.svg" alt="" loading="lazy" decoding="async">':'<b>'+esc(mkCoin(s).slice(0,3))+'</b>')+'</span>'};
+const mkChk=d=>{const e={},m=d.market;if(!m||typeof m!=='object')return e;
+ if(Array.isArray(m.symbols)){const A=m.symbols,seen=new Set();if(A.length<1)e['mk.count']='Minimal 1 pasar.';if(A.length>MKMAX)e['mk.count']='Maksimal '+MKMAX+' pasar.';
+  A.forEach((x,i)=>{const s=String(x&&x.s||''),n=String(x&&x.n==null?'':x.n).trim();if(!MKQ.test(s))e['mk.'+i+'.s']='Simbol tidak valid.';else if(seen.has(s))e['mk.'+i+'.s']='Simbol dobel.';seen.add(s);if(!n)e['mk.'+i+'.n']='Wajib diisi.';else if(n.length>24)e['mk.'+i+'.n']='Maksimal 24 karakter.'})}
+ if(m.interval!=null&&m.interval!==''&&!MKIV.some(t=>t[0]===m.interval))e['mk.iv']='Pilih salah satu timeframe.';return e};
+const mkNorm=()=>{const m=O.data.market;if(!m||typeof m!=='object')return;if(Array.isArray(m.symbols))m.symbols.forEach(x=>{x.s=String(x.s||'').trim().toUpperCase();x.n=String(x.n==null?'':x.n).trim()})};
+const vMarket=()=>{const D=O.data||{},A=mkEff(D),m=D.market||{},custom=Array.isArray(m.symbols)&&m.symbols.length,iv=MKIV.some(t=>t[0]===m.interval)?m.interval:'15m',have=new Set(A.map(x=>x.s));
+ const rows=A.map((x,i)=>'<li class="o-rw"><div class="o-rh"><span class="o-rth">'+mkTh(x.s)+'</span><b>'+esc(mkCoin(x.s))+'</b><em>'+esc(mkPair(x.s))+'</em><div class="o-lka">'+
+  '<button type="button" class="o-ib" data-act="mk-up" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button>'+
+  '<button type="button" class="o-ib" data-act="mk-dn" data-i="'+i+'" aria-label="Turun"'+(i===A.length-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button>'+
+  '<button type="button" class="o-ib dng" data-act="mk-del" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></div>'+
+  '<div class="o-rg"><label class="o-fl w"><span>Nama tampil <i>*</i></span><input class="o-in2" data-mk="'+i+'" type="text" value="'+esc(x.n)+'" maxlength="24" spellcheck="false" autocomplete="off"><small class="o-er" data-e="mk.'+i+'.n"></small><small class="o-er" data-e="mk.'+i+'.s"></small></label></div></li>').join('');
+ const chips=MKPOP.filter(p=>!have.has(p[0]+'USDT')).slice(0,14).map(p=>'<button type="button" class="o-btn g sm mk-chip" data-act="mk-q" data-c="'+esc(p[0])+'" data-n="'+esc(p[1])+'">'+mkTh(p[0]+'USDT')+'<span>'+esc(p[0])+'</span></button>').join('');
+ return head('Market','Daftar pasar crypto di Market Monitor (bawah grafik Hard Skill). Harga real-time dari Binance, gratis.')+
+  '<div class="o-note">'+ic('eye',16)+'<span>'+(custom?'Daftar ini dipakai di situs setelah Publish.':'Belum diubah: situs memakai daftar bawaan di bawah. Ubah apa saja untuk mulai mengatur sendiri.')+' Setiap simbol dicek ke Binance sebelum ditambahkan.</span></div>'+
+  '<section class="o-card"><h2>Pasar di watchlist <em class="o-cnt">'+A.length+' dari '+MKMAX+'</em></h2><small class="o-er o-ec" data-e="mk.count"></small><ul class="o-rws">'+rows+'</ul>'+
+  '<div class="o-acts"><div class="o-upw mk-new"><input id="mkNew" class="o-in2" type="text" placeholder="Ketik koin, mis. SOL atau SOLUSDT" maxlength="20" spellcheck="false" autocapitalize="characters" autocomplete="off"><button type="button" class="o-btn g sm" data-act="mk-add"'+(A.length>=MKMAX?' disabled':'')+'>+ Cek dan tambah</button></div></div>'+
+  (chips&&A.length<MKMAX?'<div class="mk-qh">Tambah cepat</div><div class="mk-chips">'+chips+'</div>':'')+
+  (custom?'<div class="o-acts"><button type="button" class="o-btn g sm" data-act="mk-reset">Kembalikan daftar bawaan</button></div>':'')+'</section>'+
+  '<section class="o-card"><h2>Timeframe awal</h2><label class="o-fl"><span>Chart pertama kali dibuka</span><select class="o-in2" data-mkiv="1">'+MKIV.map(t=>'<option value="'+t[0]+'"'+(t[0]===iv?' selected':'')+'>'+t[1]+'</option>').join('')+'</select><small class="o-h">Pengunjung tetap bisa menggantinya sendiri.</small><small class="o-er" data-e="mk.iv"></small></label></section>'};
+const mkSet=t=>{const m=mkEnsure();if(t.dataset.mkiv!=null)m.interval=t.value;else{const x=m.symbols[+t.dataset.mk];if(x)x.n=t.value}pRefresh();touched()};
+const mkAct=async(a,b)=>{
+ if(a==='mk-add'||a==='mk-q'){
+  const inp=root.querySelector('#mkNew');let s=a==='mk-q'?String(b.dataset.c||'')+'USDT':String((inp&&inp.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!s){toast('Ketik simbolnya dulu, mis. SOL atau SOLUSDT.','warn');return}
+  if(!/(USDT|USDC|FDUSD)$/.test(s))s+='USDT';
+  if(!MKQ.test(s)){toast('Simbol tidak valid. Pakai huruf dan angka saja, pasangan USDT, USDC, atau FDUSD.','err');return}
+  const cur=mkEff(O.data||{});if(cur.length>=MKMAX){toast('Maksimal '+MKMAX+' pasar.','warn');return}
+  if(cur.some(x=>x.s===s)){toast(mkPair(s)+' sudah ada di daftar.','warn');return}
+  if(b)b.disabled=true;
+  try{const r=await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+encodeURIComponent(s),{cache:'no-store'});
+   if(r.status===400){toast('Binance tidak punya pasar '+mkPair(s)+'. Cek ejaannya, atau coba pasangan lain (USDC).','err');return}
+   if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!j||j.symbol!==s)throw new Error('respons tidak sesuai')}
+  catch(e){toast('Tidak bisa memeriksa ke Binance ('+((e&&e.message)||'koneksi')+'). Coba lagi sebentar.','err');return}
+  finally{if(b)b.disabled=false}
+  const coin=mkCoin(s),pop=MKPOP.find(p=>p[0]===coin),m=mkEnsure();if(m.symbols.some(x=>x.s===s))return;
+  m.symbols.push({s,n:(a==='mk-q'&&b.dataset.n)||(pop&&pop[1])||coin});view(true);touched();toast(mkPair(s)+' ditambahkan. Tayang setelah Publish.','ok');
+  const ni=root.querySelector('#mkNew');if(ni&&a==='mk-add')ni.focus();return}
+ if(a==='mk-reset'){if(!await ask('Kembalikan daftar bawaan?','Daftar pasar buatan kamu dihapus dan situs memakai 7 pasar bawaan lagi.','Kembalikan',true))return;const m=O.data.market;if(m){delete m.symbols;if(!Object.keys(m).length)delete O.data.market}view(true);touched();return}
+ const m=mkEnsure(),L=m.symbols,i=+b.dataset.i;
+ if(a==='mk-del'){if(L.length<=1){toast('Minimal 1 pasar.','warn');return}L.splice(i,1)}
+ else if(a==='mk-up'||a==='mk-dn'){const j=a==='mk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t}
+ view(true);touched()};
+const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,katalog:vList('catalog'),market:vMarket,galeri:vList('gallery'),musik:vList('music'),certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
 
 /* ---------- render ---------- */
 const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=dirty();c.className='o-chip'+(O.busy?'':(d?' warn':' ok'));c.innerHTML='<i></i>'+(O.busy?'Menyimpan...':d?'Ada perubahan':'Tersimpan');
@@ -632,7 +685,8 @@ const bind=()=>{
  root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='exit')exit();else if(a==='lock')lockNow('Terkunci. Masuk lagi untuk melanjutkan.');else if(a==='logout')logout();else if(a==='reload')reload();else if(a==='cmd')palette();else if(a==='publish')publish();else if(a==='discard')discard();
   else if(a==='up')doUp(b);else if(a==='gal-multi')galMulti(b);else if(a==='mus-multi')musMulti(b);
-  else if(a==='it-add'){const sk=b.dataset.sec,sc=SCH[sk],A=O.data[sk]||(O.data[sk]=[]);if(A.length>=sc.max){toast('Maksimal '+sc.max+' item.','warn');return}A.push(sc.blank());view(true);touched();const r=root.querySelectorAll('.o-rw');const f=r.length&&r[r.length-1];if(f){f.scrollIntoView({block:'center',behavior:'smooth'});const i=f.querySelector('input');if(i&&i.type!=='color'){i.focus();i.select()}}}
+  else if(a.indexOf('mk-')===0)mkAct(a,b);
+   else if(a==='it-add'){const sk=b.dataset.sec,sc=SCH[sk],A=O.data[sk]||(O.data[sk]=[]);if(A.length>=sc.max){toast('Maksimal '+sc.max+' item.','warn');return}A.push(sc.blank());view(true);touched();const r=root.querySelectorAll('.o-rw');const f=r.length&&r[r.length-1];if(f){f.scrollIntoView({block:'center',behavior:'smooth'});const i=f.querySelector('input');if(i&&i.type!=='color'){i.focus();i.select()}}}
   else if(a==='it-del'){O.data[b.dataset.sec].splice(+b.dataset.i,1);view(true);touched()}
   else if(a==='it-up'||a==='it-dn'){const L=O.data[b.dataset.sec],i=+b.dataset.i,j=a==='it-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
   else if(a==='lk-add'){const D=O.data,L=D.links||(D.links=[]);if(L.length>=8){toast('Maksimal 8 link.','warn');return}L.push({n:'Link baru',h:'@username',u:'#',i:'LK'});view(true);touched();const r=root.querySelectorAll('.o-lk');const f=r.length&&r[r.length-1].querySelector('[data-l$=".n"]');if(f){f.focus();f.select()}}
@@ -648,9 +702,10 @@ const bind=()=>{
   try{await sbLogin(root.querySelector('#sbEm').value,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);O.msg='';O.locked=false;O.view='login';route()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
  root.addEventListener('submit',async e=>{if(e.target.id!=='oForm')return;e.preventDefault();const btn=root.querySelector('#oGo'),err=root.querySelector('#oErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
   try{await doLogin(root.querySelector('#oTok').value,root.querySelector('#oRem').checked);await enter()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
- root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t)}});
+ root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
  root.addEventListener('error',e=>{const t=e.target,f=t&&t.tagName==='IMG'&&t.closest('figure[data-pv]');if(f)f.classList.add('miss');const r=t&&t.tagName==='IMG'&&t.closest('.o-rth');if(r){const h=t.parentElement;h.classList.add('miss');h.innerHTML='<b>!</b>';h.title='File gambar tidak ditemukan'}},true);
- addEventListener('hashchange',route);
+ root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mkNew'){e.preventDefault();const b=root.querySelector('[data-act="mk-add"]');if(b&&!b.disabled)mkAct('mk-add',b)}});
+  addEventListener('hashchange',route);
  root.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ok)O.open[d.dataset.ok]=d.open},true);
  document.addEventListener('keydown',e=>{if(!isOpen)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();palette()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();publish()}else if(e.key==='Escape'&&navOpen&&!root.querySelector('.o-modal')){navOpen=false;const w=root.querySelector('.o-shell');w&&w.classList.remove('nav-open')}},true);
  addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})};
