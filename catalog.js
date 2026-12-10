@@ -106,27 +106,41 @@ if(!items.length){root.hidden=true;return}
 function meta(k){return str(M[k])||DMETA[k]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
-/* Urutan otomatis: kategori/badge Populer paling atas, lalu Free/Gratis, sisanya sesuai urutan input. Berlaku untuk tombol kategori dan daftar Semua. */
+/* Kategori bernama Populer atau Free/Gratis otomatis diurutkan paling atas pada tombol kategori. */
 function rk(s){s=str(s).toLowerCase();return /^(populer|popular|terpopuler|terlaris|best ?seller)$/.test(s)?0:/^(free|gratis)$/.test(s)?1:2}
-var cats=[];items.forEach(function(x,i){x.o=i;x.rk=Math.min(rk(x.cat),rk(x.badge));if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
+function bt(b){var s=str(b).toLowerCase();return /^(populer|popular|terpopuler|terlaris|best ?seller)$/.test(s)?'hot':/^(free|gratis)$/.test(s)?'free':/^(baru|new)$/.test(s)?'new':'tag'}
+/* Prioritas label: Populer, Free/Gratis, Baru, label lain, lalu item tanpa label. Item berlabel (badge) otomatis tampil paling atas di bagian Unggulan. */
+function lp(x){if(!x.badge)return 9;var k=bt(x.badge);return k==='hot'?0:k==='free'?1:k==='new'?2:3}
+var cats=[];items.forEach(function(x,i){x.o=i;var c=rk(x.cat);x.rk=Math.min(c<2?c:9,lp(x));if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
 var cats0=cats.slice();cats.sort(function(a,b){return rk(a)-rk(b)||cats0.indexOf(a)-cats0.indexOf(b)});
 items.sort(function(a,b){return a.rk-b.rk||a.o-b.o});
 root.innerHTML='<div class="cat-h"><span class="cat-ey">'+esc(meta('eyebrow'))+'</span><h3>'+esc(meta('title'))+'</h3><p>'+esc(meta('sub'))+'</p></div>'+
  '<div class="cat-bar"><label class="cat-s">'+svg('search',20)+'<input id="catQ" type="search" placeholder="Cari panel, bot, atau paket..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cari di katalog"><kbd aria-hidden="true">/</kbd><button type="button" class="cat-x" aria-label="Hapus pencarian" hidden>&times;</button></label><div class="cat-chips" role="group" aria-label="Filter kategori"></div></div>'+
- '<div class="cat-n" aria-live="polite"></div><div class="cat-g"></div>';
+ '<div class="cat-n" aria-live="polite"></div><div class="cat-w"></div>';
 root.hidden=false;
-var q=root.querySelector('#catQ'),clr=root.querySelector('.cat-x'),chips=root.querySelector('.cat-chips'),cnt=root.querySelector('.cat-n'),grid=root.querySelector('.cat-g');
+var q=root.querySelector('#catQ'),clr=root.querySelector('.cat-x'),chips=root.querySelector('.cat-chips'),cnt=root.querySelector('.cat-n'),grid=root.querySelector('.cat-w');
 var act='',terms=[],view=[];
 function hl(s){if(!terms.length)return esc(s);var re=new RegExp('('+terms.map(rx).join('|')+')','ig');return s.split(re).map(function(p,i){return i%2?'<mark>'+esc(p)+'</mark>':esc(p)}).join('')}
 function drawChips(){var n={};items.forEach(function(x){n[x.cat]=(n[x.cat]||0)+1});
  chips.innerHTML=cats.length<2?'':[''].concat(cats).map(function(c){var on=c===act;return '<button type="button" class="cat-chip'+(on?' on':'')+'" data-c="'+esc(c)+'" aria-pressed="'+on+'">'+(c?esc(c):'Semua')+' <em>'+(c?n[c]:items.length)+'</em></button>'}).join('')}
+function cardH(x,i,o){o=o||{};
+ return '<button type="button" class="cat-c'+(o.f?' ft':'')+'" data-i="'+i+'" style="--i:'+Math.min(i,14)+'"><span class="cat-top"><span class="cat-ic">'+svg(x.icon,20)+'</span>'+(x.badge?'<em class="cat-bd '+bt(x.badge)+'">'+esc(x.badge)+'</em>':'')+'</span>'+
+  '<span class="cat-tx">'+(o.c?'<small class="cat-k">'+esc(x.cat)+'</small>':'')+'<b>'+hl(x.t)+'</b>'+(x.d?'<small class="cat-d">'+hl(x.d)+'</small>':'')+'</span>'+
+  '<span class="cat-ft">'+(x.price?'<span class="cat-pc">'+esc(x.price)+'</span>':'<span class="cat-ct">Lihat detail</span>')+'<span class="cat-go" aria-hidden="true">'+svg('chev',16)+'</span></span></button>'}
 function draw(){
  var qs=q.value.trim().toLowerCase();terms=qs?qs.split(/\s+/).sort(function(a,b){return b.length-a.length}):[];
  clr.hidden=!q.value;
- view=items.filter(function(x){return (!act||x.cat===act)&&terms.every(function(t){return x.hay.indexOf(t)>-1})});
- cnt.textContent=(terms.length||act)?(view.length?view.length+' dari '+items.length+' item':''):items.length+' item';
- if(!view.length){grid.innerHTML='<div class="cat-e">'+svg('search',34)+'<b>Tidak ada hasil'+(qs?' untuk &ldquo;'+esc(q.value.trim())+'&rdquo;':'')+'</b><span>Coba kata kunci lain atau pilih kategori berbeda.</span><button type="button" class="cat-rs">Reset pencarian</button></div>';return}
- grid.innerHTML=view.map(function(x,i){return '<button type="button" class="cat-c" data-i="'+i+'" style="--i:'+Math.min(i,14)+'"><span class="cat-ic">'+svg(x.icon,22)+'</span><span class="cat-tx"><b>'+hl(x.t)+'</b><small>'+esc(x.cat)+'</small></span>'+(x.badge?'<em class="cat-bd">'+esc(x.badge)+'</em>':'')+'<span class="cat-go" aria-hidden="true">'+svg('chev',16)+'</span></button>'}).join('')}
+ var res=items.filter(function(x){return (!act||x.cat===act)&&terms.every(function(t){return x.hay.indexOf(t)>-1})}),html='',n=0;view=[];
+ cnt.textContent=(terms.length||act)?(res.length?res.length+' dari '+items.length+' item':''):items.length+' item';
+ if(!res.length){grid.innerHTML='<div class="cat-e">'+svg('search',34)+'<b>Tidak ada hasil'+(qs?' untuk &ldquo;'+esc(q.value.trim())+'&rdquo;':'')+'</b><span>Coba kata kunci lain atau pilih kategori berbeda.</span><button type="button" class="cat-rs">Reset pencarian</button></div>';return}
+ if(!act&&!terms.length){
+  /* Semua: Unggulan (item berbadge, otomatis paling atas) lalu grup per kategori */
+  var F=res.filter(function(x){return x.badge}).slice(0,6),useF=F.length>=2;
+  if(useF)html+='<div class="cat-sec"><div class="cat-sh"><span class="cat-st">'+svg('star',16)+'</span><h4>Unggulan</h4></div><div class="cat-g cat-gf">'+F.map(function(x){view.push(x);return cardH(x,n++,{f:1,c:1})}).join('')+'</div></div>';
+  cats.forEach(function(c){var L=res.filter(function(x){return x.cat===c&&!(useF&&F.indexOf(x)>-1)});if(!L.length)return;
+   html+='<div class="cat-sec">'+(cats.length>1?'<div class="cat-sh"><h4>'+esc(c)+'</h4></div>':'')+'<div class="cat-g">'+L.map(function(x){view.push(x);return cardH(x,n++)}).join('')+'</div></div>'})
+ }else html='<div class="cat-g">'+res.map(function(x){view.push(x);return cardH(x,n++,{c:1})}).join('')+'</div>';
+ grid.innerHTML=html}
 function reset(){q.value='';act='';drawChips();draw()}
 q.addEventListener('input',draw);
 q.addEventListener('keydown',function(e){if(e.key==='Escape'){if(q.value){q.value='';draw()}else q.blur()}});
@@ -145,8 +159,8 @@ document.body.appendChild(m);
 var P_=m.querySelector('.cat-p'),mOpen=false,cur=0,from=null,tm=0;
 function safe(u){return /^(https?:\/\/|mailto:|tel:|#)/i.test(u)?u:''}
 function fill(i){var x=view[i];if(!x)return;cur=i;
- m.querySelector('.cat-ic.big').innerHTML=svg(x.icon,30);
- m.querySelector('.cat-pill').innerHTML=esc(x.cat)+(x.badge?' <em>'+esc(x.badge)+'</em>':'');
+ m.querySelector('.cat-ic.big').innerHTML=svg(x.icon,26);
+ m.querySelector('.cat-pill').innerHTML=esc(x.cat)+(x.badge?' <em class="cat-bd '+bt(x.badge)+'">'+esc(x.badge)+'</em>':'');
  m.querySelector('#catMT').textContent=x.t;
  m.querySelector('.cat-pd').textContent=x.d;m.querySelector('.cat-pd').hidden=!x.d;
  m.querySelector('.cat-pl').innerHTML=x.long?x.long.split(/\n{2,}|\r\n\r\n/).map(function(p){return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'}).join(''):'';
