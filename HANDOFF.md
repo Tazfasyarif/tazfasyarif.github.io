@@ -30,12 +30,21 @@ Daftar Katalog dibuat ringkas: tiap item satu baris lipat (`<details class="o-pj
 - Gaya ada di akhir `owner.css` (v11), semuanya di bawah `#own`. Data katalog (`catalog`, `catalogMeta`) tidak berubah bentuk.
 - Diuji di Chromium (Playwright) dengan Supabase palsu: buka/tutup, ubah judul dan kategori, cari, filter, tambah, hapus, geser, validasi, pilih ikon, dan tampilan HP. Belum dicoba pemilik di browser nyata.
 
+## Redesain tampilan Market (2026-12-11)
+Tampilan Market Monitor dibuat ulang bergaya platform trading (acuan TradingView), bukan lagi terminal. Logika data (Binance REST dan WebSocket, reconnect, jeda saat keluar layar, editor simbol di dashboard) tidak diubah.
+- `market.css` ditulis ulang: permukaan netral gelap, font mengikuti situs (bukan mono), aksen tetap ikut tema warna lewat `--g1` dan `--g1r`. Candle memakai warna klasik TradingView (`#26a69a` naik, `#ef5350` turun).
+- `market.js` (`build`, `paintHead`, `buildChart` diubah): titik terminal dan teks `root@portfolio` dihapus. Header berisi ikon, nama, pasangan, status Live, jam WIB, harga besar, perubahan, dan statistik 24 jam sebaris. Timeframe datar, jenis chart berupa ikon (candle atau area). Watchlist pindah ke kanan di desktop (di HP jadi kartu yang bisa digeser di atas chart).
+- **Legenda OHLC** di dalam chart mengikuti crosshair (`legend()`, `cmap`, `lastBar`, `hov`). Margin atas skala harga menyesuaikan tinggi legenda (`fitTop`) supaya candle tidak tertimpa. Crosshair putus-putus, grid hanya garis horizontal.
+- Jangan memakai elemen `<section>`, `<header>`, atau `<footer>` untuk bagian baru: `style.css` memberi `section` padding besar dan `footer` latar sendiri, sehingga tata letak rusak. Pakai `<div>`.
+- Atribusi TradingView Lightweight Charts tetap tampil. Id dan class yang dipakai dashboard dan skrip lain (`#mkList`, `.mk-r`, `#mkChart`, dst) dipertahankan.
+- Diuji di Chromium (Playwright) dengan Binance dan WebSocket tiruan: harga live, crosshair, ganti simbol dan timeframe, area, jeda dan lanjut, HTTP 451 dan coba lagi, empat warna tema, tampilan HP. Belum dicoba pemilik dengan data Binance asli.
+
 ## Yang sudah ada
 File baru: `market.js`, `market.css`, `vendor/lightweight-charts.standalone.production.js` (v5.4.0, Apache-2.0) dan lisensinya.
 File diubah: `index.html` (kartu `#market` tepat di bawah `.sk-card`, link `market.css`), `site-loader.js` (`market.js?v=1` di daftar `JS`, setelah `skills.js`).
 
 Isi app:
-- Header gaya terminal, jam WIB, indikator status: Live, Menyambung ulang, Jeda, Offline.
+- Header (ikon, nama, harga, perubahan 24 jam), jam WIB, indikator status: Live, Menyambung ulang, Jeda, Offline. Gaya terminal sudah diganti (lihat Redesain tampilan Market).
 - Watchlist 7 pasar (BTC, ETH, BNB, SOL, XRP, DOGE, PAXG sebagai proxy emas): harga, persen 24 jam, sparkline 24 jam, kedip hijau atau merah saat harga bergerak.
 - Panel utama: harga besar, perubahan 24 jam, tertinggi, terendah, volume. Chart candle atau area dengan volume, timeframe 1m, 5m, 15m, 1H, 4H, 1D. Sumbu waktu WIB. Pilihan terakhir tersimpan di localStorage (`mk:v1`).
 - Di HP: watchlist menjadi barisan chip yang bisa digeser.
