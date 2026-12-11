@@ -12,7 +12,7 @@ const root=document.getElementById('market');
 if(!root)return;
 const LIB='vendor/lightweight-charts.standalone.production.js?v=5.4.0',
  REST='https://data-api.binance.vision/api/v3',WSU='wss://data-stream.binance.vision/stream',LSK='mk:v1',
- UP='#2ebd85',DN='#f6465d',
+ UP='#26a69a',DN='#ef5350',
  TFS=[['1m','1m'],['5m','5m'],['15m','15m'],['1h','1H'],['4h','4H'],['1d','1D']],
  DEF=[{s:'BTCUSDT',n:'Bitcoin'},{s:'ETHUSDT',n:'Ethereum'},{s:'BNBUSDT',n:'BNB'},{s:'SOLUSDT',n:'Solana'},{s:'XRPUSDT',n:'XRP'},{s:'DOGEUSDT',n:'Dogecoin'},{s:'PAXGUSDT',n:'Emas (PAXG)',c:'XAU'}],
  NOTES={PAXGUSDT:'PAXG adalah token yang dijamin 1 troy ounce emas fisik per token. Harganya mengikuti emas, tapi bukan angka spot XAU/USD yang persis sama.'};
@@ -62,18 +62,20 @@ const rowHtml=x=>'<li><button type="button" class="mk-r" data-s="'+x.s+'" aria-p
  '<span class="mk-nm"><b>'+esc(x.n)+'</b><small>'+esc(pair(x.s))+'</small></span>'+
  '<svg class="mk-sp" viewBox="0 0 64 22" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>'+
  '<span class="mk-rp"><b>-</b><small>-</small></span></button></li>';
+const IC_CANDLE='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 2.5v3M6 14.5v3M14 4.5v2M14 13.5v2"/><rect x="4" y="5.5" width="4" height="9" rx=".8"/><rect x="12" y="6.5" width="4" height="7" rx=".8"/></svg>',
+ IC_AREA='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 16.5v-2l4-5 3.5 2.5 4-6 3.5 3.5v7z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M2.5 14.5l4-5 3.5 2.5 4-6 3.5 3.5"/></svg>';
 function build(){
  root.innerHTML=
- '<div class="mk-top"><span class="mk-dots"><i></i><i></i><i></i></span><span class="mk-cmd">root@portfolio:~$ <b>./market-monitor</b> --live</span><span class="mk-clk" id="mkClk" aria-hidden="true"></span><span class="mk-pill" id="mkSt" role="status" aria-live="polite"><i></i><b>Menghubungkan</b></span></div>'+
- '<div class="mk-body"><aside class="mk-wl" aria-label="Daftar pasar"><div class="mk-wh"><span>Watchlist</span><small>24 jam</small></div><ul class="mk-list" id="mkList">'+C.list.map(rowHtml).join('')+'</ul></aside>'+
- '<section class="mk-main"><div class="mk-hd"><div class="mk-id"><span class="mk-ic" id="mkIc"></span><div><h3 id="mkNm"></h3><small id="mkPr"></small></div></div>'+
- '<div class="mk-quote"><div class="mk-big" id="mkBig">-</div><div class="mk-chg" id="mkChg">-</div></div></div>'+
- '<div class="mk-stats"><div><small>Tertinggi 24j</small><b id="mkHi">-</b></div><div><small>Terendah 24j</small><b id="mkLo">-</b></div><div><small>Volume 24j</small><b id="mkVo">-</b></div></div>'+
+ '<div class="mk-body"><div class="mk-main"><div class="mk-hd"><div class="mk-id"><span class="mk-ic" id="mkIc"></span><div class="mk-tt"><h3 id="mkNm"></h3><small id="mkPr"></small></div></div>'+
+ '<div class="mk-meta"><span class="mk-clk" id="mkClk" aria-hidden="true"></span><span class="mk-pill" id="mkSt" role="status" aria-live="polite"><i></i><b>Menghubungkan</b></span></div></div>'+
+ '<div class="mk-q"><div class="mk-quote"><div class="mk-big"><span id="mkBig">-</span><small id="mkCur"></small></div><div class="mk-chg" id="mkChg">-</div></div>'+
+ '<dl class="mk-stats"><div><dt>Tertinggi 24j</dt><dd id="mkHi">-</dd></div><div><dt>Terendah 24j</dt><dd id="mkLo">-</dd></div><div><dt>Volume 24j</dt><dd id="mkVo">-</dd></div></dl></div>'+
  '<div class="mk-bar"><div class="mk-tabs" role="tablist" aria-label="Timeframe">'+TFS.map(t=>'<button type="button" role="tab" data-iv="'+t[0]+'" aria-selected="false">'+t[1]+'</button>').join('')+'</div>'+
- '<div class="mk-type" role="group" aria-label="Jenis chart"><button type="button" data-type="candle" aria-pressed="false">Candle</button><button type="button" data-type="area" aria-pressed="false">Area</button></div></div>'+
- '<div class="mk-chart" id="mkChart"><div class="mk-ov" id="mkOv"></div></div><p class="mk-note" id="mkNote" hidden></p></section></div>'+
+ '<div class="mk-type" role="group" aria-label="Jenis chart"><button type="button" data-type="candle" aria-pressed="false" title="Candle" aria-label="Candle">'+IC_CANDLE+'</button><button type="button" data-type="area" aria-pressed="false" title="Area" aria-label="Area">'+IC_AREA+'</button></div></div>'+
+ '<div class="mk-chart" id="mkChart"><div class="mk-lg" id="mkLg" aria-hidden="true"></div><div class="mk-ov" id="mkOv"></div></div><p class="mk-note" id="mkNote" hidden></p></div>'+
+ '<div class="mk-wl" role="region" aria-label="Daftar pasar"><div class="mk-wh"><b>Watchlist</b><small>Binance Spot</small></div><div class="mk-wc"><span>Simbol</span><span>Terakhir / 24j</span></div><ul class="mk-list" id="mkList">'+C.list.map(rowHtml).join('')+'</ul></div></div>'+
  '<div class="mk-foot"><span>Data: Binance Spot, harga real-time lewat WebSocket. Waktu WIB. Bukan saran investasi.</span><a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Chart: TradingView Lightweight Charts™</a></div>';
- overlay('load');markSel();markTf();markType();paintHead();setSt('connecting');tickClock();
+ overlay('load');markSel();markTf();markType();paintHead();legend(null);setSt('connecting');tickClock();
 }
 root.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('mk-ci'))return;const p=t.parentElement;if(!p)return;p.classList.remove('has');p.textContent=(meta(p.dataset.k||'').c||'').slice(0,4)},true);
 function setSt(k){const p=$('#mkSt');if(!p)return;
@@ -96,12 +98,23 @@ function paintRow(s){const li=$('.mk-r[data-s="'+s+'"]');if(!li)return;const t=T
  const a=SP[s];if(a&&a.length>1){const sp=$('.mk-sp',li),o=spark(a,t.p);$('polyline',sp).setAttribute('points',o.pts);sp.setAttribute('class','mk-sp'+(o.dn?' dn':''))}}
 function paintHead(){const m=meta(st.sym),t=T[st.sym]||{},ic=$('#mkIc');if(!ic)return;
  icoSet(ic,m);ic.style.setProperty('--h',hue(st.sym));
- $('#mkNm').textContent=m.n;$('#mkPr').textContent=pair(st.sym)+' · Spot';
- const big=$('#mkBig');
+ $('#mkNm').textContent=m.n;$('#mkPr').textContent=pair(st.sym)+' · Binance Spot';
+ const big=$('#mkBig'),qa=(/(USDT|USDC|FDUSD|BUSD)$/.exec(st.sym)||[])[1]||'';$('#mkCur').textContent=qa;
  if(isFinite(t.p)){big.textContent=fp(t.p);flash(big,t);
-  const c=$('#mkChg');c.className='mk-chg '+(t.pct>=0?'up':'dn');c.textContent=fpc(t.pct)+'  ('+(t.chg>0?'+':'')+fp(t.chg,dp(t.p))+')';
+  const c=$('#mkChg');c.className='mk-chg '+(t.pct>=0?'up':'dn');c.textContent=(t.chg>0?'+':'')+fp(t.chg,dp(t.p))+'  ('+fpc(t.pct)+')';
   $('#mkHi').textContent=fp(t.hi);$('#mkLo').textContent=fp(t.lo);$('#mkVo').textContent=fv(t.vol)}
  const n=$('#mkNote'),x=NOTES[st.sym];n.hidden=!x;n.textContent=x||''}
+/* legenda OHLC di dalam chart (mengikuti crosshair, ala TradingView) */
+let cmap=new Map(),lastBar=null,hov=false;
+function legend(b){const e=$('#mkLg');if(!e)return;const m=meta(st.sym),tf=(TFS.find(x=>x[0]===st.iv)||[])[1]||st.iv;
+ let h='<div class="lg-h"><b>'+esc(m.n)+'</b><span>'+esc(pair(st.sym))+' · '+esc(tf)+' · Binance</span></div>';
+ if(b){const up=b.close>=b.open,d=dp(b.close),ch=b.close-b.open,pc=b.open?ch/b.open*100:0;
+  h+='<div class="lg-v '+(up?'up':'dn')+'"><span>O<b>'+fp(b.open,d)+'</b></span><span>H<b>'+fp(b.high,d)+'</b></span><span>L<b>'+fp(b.low,d)+'</b></span><span>C<b>'+fp(b.close,d)+'</b></span><span><b>'+(ch>0?'+':'')+fp(ch,d)+' ('+fpc(pc)+')</b></span><span class="lg-vol">Vol<b>'+CF.format(b.vol)+'</b></span></div>'}
+ e.innerHTML=h;fitTop(e)}
+/* kosongkan ruang di atas chart seukuran legenda supaya candle tidak tertimpa */
+let topM=0;
+function fitTop(e){if(!chart)return;const H=($('#mkChart')||{}).clientHeight;if(!H)return;const m=Math.max(.1,Math.min(.38,(e.offsetHeight+18)/H));
+ if(Math.abs(m-topM)>.012){topM=m;chart.priceScale('right').applyOptions({scaleMargins:{top:m,bottom:.2}})}}
 let dirty=new Set(),sched=false;
 function mark(s){dirty.add(s);if(!sched){sched=true;requestAnimationFrame(flush)}}
 function flush(){sched=false;const d=dirty;dirty=new Set();
@@ -122,11 +135,12 @@ async function loadSpark(){
  await Promise.all(C.list.map(async x=>{try{const r=await getJSON(REST+'/klines?symbol='+x.s+'&interval=1h&limit=24');SP[x.s]=r.map(k=>+k[4]);paintRow(x.s)}catch(e){}}))}
 function setPrec(p){if(!candleS)return;const d=dp(p),o={priceFormat:{type:'price',precision:d,minMove:1/Math.pow(10,d)}};candleS.applyOptions(o);areaS.applyOptions(o)}
 async function loadKlines(quiet){const my=++req,sym=st.sym,iv=st.iv;
-  if(!quiet){overlay('load');ready=false}
+  if(!quiet){overlay('load');ready=false;cmap=new Map();lastBar=null;legend(null)}
  try{const r=await getJSON(REST+'/klines?symbol='+sym+'&interval='+iv+'&limit=500');
   if(my!==req)return;
   const cs=r.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4]})),
-   vs=r.map(k=>({time:Math.floor(k[0]/1000),value:+k[5],color:(+k[4]>=+k[1]?UP:DN)+'55'}));
+   vs=r.map(k=>({time:Math.floor(k[0]/1000),value:+k[5],color:(+k[4]>=+k[1]?UP:DN)+'44'}));
+  cmap=new Map(r.map(k=>[Math.floor(k[0]/1000),{time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],vol:+k[5]}]));lastBar=cs.length?cmap.get(cs[cs.length-1].time):null;if(!hov)legend(lastBar);
   setPrec(cs.length?cs[cs.length-1].close:(T[sym]||{}).p);
   candleS.setData(cs);areaS.setData(cs.map(c=>({time:c.time,value:c.close})));volS.setData(vs);
   if(!quiet&&cs.length)chart.timeScale().setVisibleLogicalRange({from:Math.max(0,cs.length-110),to:cs.length+6});
@@ -136,21 +150,23 @@ async function loadKlines(quiet){const my=++req,sym=st.sym,iv=st.iv;
 /* ---------- chart ---------- */
 function buildChart(){const L=window.LightweightCharts,box=$('#mkChart');
  chart=L.createChart(box,{autoSize:true,
-  layout:{background:{type:L.ColorType.Solid,color:'transparent'},textColor:'#8f9bbd',fontFamily:getComputedStyle(root).fontFamily,fontSize:11},
-  grid:{vertLines:{color:'rgba(255,255,255,.035)'},horzLines:{color:'rgba(255,255,255,.05)'}},
-  rightPriceScale:{borderVisible:false,scaleMargins:{top:.08,bottom:.24}},
+  layout:{background:{type:L.ColorType.Solid,color:'transparent'},textColor:'#8b95a7',fontFamily:getComputedStyle(root).fontFamily,fontSize:11},
+  grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.045)'}},
+  rightPriceScale:{borderVisible:false,scaleMargins:{top:.18,bottom:.2}},
   timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,barSpacing:9,
    tickMarkFormatter:(t,type)=>{const d=new Date(t*1000);return type===0?fYr.format(d):type===1?fMon.format(d):type===2?fDay.format(d):fHM.format(d)}},
   localization:{timeFormatter:fFull},
-  crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:'rgba(160,185,255,.35)',labelBackgroundColor:'#26304f'},horzLine:{color:'rgba(160,185,255,.35)',labelBackgroundColor:'#26304f'}}});
+  crosshair:{mode:L.CrosshairMode.Normal,vertLine:{color:'rgba(255,255,255,.28)',width:1,style:L.LineStyle.Dashed,labelBackgroundColor:'#2a3042'},horzLine:{color:'rgba(255,255,255,.28)',width:1,style:L.LineStyle.Dashed,labelBackgroundColor:'#2a3042'}}});
  candleS=chart.addSeries(L.CandlestickSeries,{upColor:UP,downColor:DN,borderVisible:false,wickUpColor:UP,wickDownColor:DN,visible:st.type==='candle'});
- const ac=getComputedStyle(root).getPropertyValue('--g1').trim()||'#6aa6ff';
- areaS=chart.addSeries(L.AreaSeries,{lineColor:ac,lineWidth:2,topColor:ac+'55',bottomColor:ac+'00',visible:st.type==='area'});
+ const ac=getComputedStyle(root).getPropertyValue('--g1').trim()||'#4f8cff';
+ areaS=chart.addSeries(L.AreaSeries,{lineColor:ac,lineWidth:2,topColor:ac+'44',bottomColor:ac+'00',visible:st.type==='area'});
  volS=chart.addSeries(L.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
- chart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}})}
+ chart.priceScale('vol').applyOptions({scaleMargins:{top:.84,bottom:0}});
+ topM=.18;legend(lastBar);
+ chart.subscribeCrosshairMove(p=>{hov=!!(p&&p.time&&p.point);legend(hov?(cmap.get(p.time)||lastBar):lastBar)})}
 function liveCandle(k){const time=Math.floor(+k.t/1000),o=+k.o,h=+k.h,l=+k.l,c=+k.c,v=+k.v;
  if(!candleS||!ready)return;
- try{candleS.update({time,open:o,high:h,low:l,close:c});areaS.update({time,value:c});volS.update({time,value:v,color:(c>=o?UP:DN)+'55'})}catch(e){}}
+ try{candleS.update({time,open:o,high:h,low:l,close:c});areaS.update({time,value:c});volS.update({time,value:v,color:(c>=o?UP:DN)+'44'});{const b={time,open:o,high:h,low:l,close:c,vol:v};cmap.set(time,b);if(!lastBar||time>=lastBar.time)lastBar=b;if(!hov)legend(lastBar)}}catch(e){}}
 
 /* ---------- koneksi realtime (WebSocket) ---------- */
 const klStream=()=>st.sym.toLowerCase()+'@kline_'+st.iv;
