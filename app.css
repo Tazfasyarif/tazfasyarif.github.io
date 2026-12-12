@@ -11,7 +11,7 @@ html.app-open #nav{display:none}
 #app button{font:inherit;color:inherit;cursor:pointer}
 #app a:focus-visible,#app button:focus-visible,#app input:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
 #app .ic{flex:none}
-#app .ap-bar{position:relative;flex:none;height:62px;display:flex;align-items:center;gap:14px;padding:0 176px 0 16px;border-bottom:1px solid var(--aln);background:rgba(7,10,20,.85)}
+#app .ap-bar{position:relative;flex:none;height:62px;display:flex;align-items:center;gap:14px;padding:0 16px 0 176px;border-bottom:1px solid var(--aln);background:rgba(7,10,20,.85)}
 #app .ap-x{display:flex;align-items:center;gap:8px;flex:none;height:38px;padding:0 14px 0 11px;border-radius:12px;border:1px solid var(--aln);background:rgba(255,255,255,.04);font-weight:600;font-size:.84rem;transition:background .25s,border-color .25s,transform .3s var(--sp)}
 #app .ap-x:hover{background:rgb(var(--a1r)/.12);border-color:rgb(var(--a1r)/.45);transform:translateX(-2px)}
 #app .ap-bc{display:flex;align-items:center;gap:9px;min-width:0;flex:1;font-size:.86rem;color:var(--adm);white-space:nowrap;overflow:hidden}
@@ -153,7 +153,7 @@ html.app-open #nav{display:none}
 @media(max-width:1020px){#app .acols{grid-template-columns:1fr}#app .rc{position:static}}
 @media(max-width:899px){#app .ap-body{grid-template-columns:1fr}#app .ap-side{display:none}}
 @media(max-width:700px){#app .pgrid,#app .ask-cols{grid-template-columns:1fr!important}#app .ap-grid.list .cv{width:110px}#app .ap-grid.list .ft{display:none}}
-@media(max-width:560px){#app .ap-bar{padding-right:84px;gap:10px}#app .ap-x span{display:none}#app .ap-x{padding:0 11px}#app .stats{width:100%}#app .stats span{flex:1}#app .ap-grid{grid-template-columns:1fr}#app .apn a{max-width:none;flex:1}#app .apn{flex-direction:column}}
+@media(max-width:560px){#app .ap-bar{padding:0 12px 0 156px;gap:10px}#app .ap-x span{display:none}#app .ap-x{padding:0 11px}#app .stats{width:100%}#app .stats span{flex:1}#app .ap-grid{grid-template-columns:1fr}#app .apn a{max-width:none;flex:1}#app .apn{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){#app,#app .v,#app .pcard,#app .pcard *,#app .abtn,#app .achip,#app .ask::after{animation:none!important;transition:none!important}#app .pcard:hover{transform:none}}
 
 #app .mc>.sec:first-child{margin-top:0}
@@ -187,3 +187,5 @@ html.app-open #nav{display:none}
 #app .skl.s{width:58%}
 html.sl-idle #app .media .main small.ld,html.sl-idle #app .skl{display:none}
 @media(prefers-reduced-motion:reduce){#app .skl,#app .media .main small.ld::before{animation:none}}
+
+@media(max-width:480px){#app .ap-bar{padding-left:84px}}
