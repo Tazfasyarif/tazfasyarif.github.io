@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const CACHE_KEY='kurs:v1',PREF_KEY='kurs:prefs',ROUTE=/^#\/kurs(?:\/([A-Za-z]{3}))?\/?$/,TTL=30*60*1000,TIMEOUT=9000;
+const CACHE_KEY='kurs:v1',PREF_KEY='kurs:prefs',ROUTE=/^\/kurs(?:\/([A-Za-z]{3}))?\/?$/,TTL=30*60*1000,TIMEOUT=9000;
 const DEFAULT_FAV=['USD','EUR','SGD','MYR','JPY','SAR','AUD','GBP'];
 const QUICK=[1,10000,100000,1000000,10000000];
 const MAX_AMOUNT=1e15;
@@ -334,12 +334,12 @@ const close=()=>{
  closeTimer=setTimeout(()=>{if(!isOpen)root.hidden=true},380);
 };
 const exit=()=>{
- if(ROUTE.test(location.hash))history.pushState(null,'',location.pathname+location.search);
+ if(ROUTE.test(location.pathname))RT.go('/',true);
  close();
 };
 
 const route=()=>{
- const m=location.hash.match(ROUTE);
+ const m=location.pathname.match(ROUTE);
  if(!m){close();return}
  S.hl=(m[1]||'').toUpperCase();
  open();
@@ -387,10 +387,10 @@ const init=()=>{
   if(!isOpen||e.key!=='Escape'||document.querySelector('.gs-sb.gs-open'))return;
   e.preventDefault();exit();
  });
- addEventListener('hashchange',route);
+ addEventListener('routechange',route);
  document.addEventListener('lang-change',()=>{if(root)renderStatus()});
- window.KURSX={open:()=>{location.hash='#/kurs'},exit,isOpen:()=>isOpen,url:c=>'#/kurs'+(c?'/'+encodeURIComponent(c):'')};
- if(ROUTE.test(location.hash))route();
+ window.KURSX={open:()=>{RT.go('/kurs')},exit,isOpen:()=>isOpen,url:c=>'/kurs'+(c?'/'+encodeURIComponent(c):'')};
+ if(ROUTE.test(location.pathname))route();
 };
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

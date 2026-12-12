@@ -35,7 +35,7 @@ const tr=()=>TR[i],real=()=>!!tr().src,dur=()=>real()&&isFinite(au.duration)?au.
 const ui=()=>{const d=dur(),c=now(),p=d?Math.min(1,c/d)*100:0;el.s.value=p*10;pp(el.s,p);el.c.textContent=fm(c);el.r.textContent='-'+fm(d-c)};
 const tick=t=>{raf=0;if(!playing)return;if(!real()){pos+=(t-last)/1000;if(pos>=dur()){ended();return}}last=t;ui();raf=requestAnimationFrame(tick)};
 const run=()=>{cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(tick)};
-const FB='img/icons/icon-512.png',ABS=u=>{try{return new URL(u,location.href).href}catch(e){return u}};
+const FB='/img/icons/icon-512.png',ABS=u=>{try{return new URL(u,location.href).href}catch(e){return u}};
 const ART=u=>{u=ABS(u);const ty=/\.png(\?|#|$)/i.test(u)?'image/png':/\.webp(\?|#|$)/i.test(u)?'image/webp':'image/jpeg';return [96,128,192,256,384,512].map(n=>({src:u,sizes:n+'x'+n,type:ty}))};
 const ps=()=>{const M=navigator.mediaSession;if(!M||!M.setPositionState)return;try{const d=au.duration;if(real()&&isFinite(d)&&d>0)M.setPositionState({duration:d,playbackRate:au.playbackRate||1,position:Math.min(d,Math.max(0,au.currentTime||0))});else M.setPositionState()}catch(e){}};
 const meta=()=>{emit();const t=tr();if('mediaSession' in navigator&&window.MediaMetadata){try{const P=(window.SITE&&window.SITE.profile)||{};navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:(P.name||'Portfolio')+' \u2022 Playlist',artwork:ART(t.cover||FB)})}catch(e){}ps()}};

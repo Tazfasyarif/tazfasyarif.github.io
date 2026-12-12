@@ -33,39 +33,39 @@ function pullR(){var t0=Date.now();
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
-var JS=['js/script.js?v=25','js/i18n.js?v=4','js/catalog.js?v=4','js/comments.js?v=1','js/sidebar.js?v=19','js/music.js?v=7','js/skills.js?v=9','js/market.js?v=3','js/app.js?v=5','js/kurs.js?v=2','js/water.js?v=2'];
-var OWNER=['css/owner.css?v=12','js/owner.js?v=28'];
+var JS=['/js/script.js?v=26','/js/i18n.js?v=4','/js/catalog.js?v=4','/js/comments.js?v=1','/js/sidebar.js?v=20','/js/music.js?v=8','/js/skills.js?v=9','/js/market.js?v=4','/js/app.js?v=6','/js/kurs.js?v=3','/js/water.js?v=2'];
+var OWNER=['/css/owner.css?v=12','/js/owner.js?v=29'];
 var ownerState=0;
 function loadOwner(cb){
  if(ownerState===2){cb&&cb();return}
  if(ownerState===1)return;ownerState=1;
  var l=document.createElement('link');l.rel='stylesheet';l.href=OWNER[0];document.head.appendChild(l);
  var s=document.createElement('script');s.src=OWNER[1];s.async=false;s.onload=s.onerror=function(){ownerState=2;cb&&cb()};document.body.appendChild(s)}
-addEventListener('hashchange',function(){if(/^#\/owner/.test(location.hash))loadOwner()});
+addEventListener('routechange',function(){if(/^\/owner(\/|$)/.test(location.pathname))loadOwner()});
 function boot(done){
  var need=0,fin=false;
  function one(){if(!fin&&--need<=0){fin=true;done()}}
  JS.forEach(function(src){
   var s=document.createElement('script');s.src=src;s.async=false;need++;s.onload=s.onerror=one;
   document.body.appendChild(s)});
- if(/^#\/owner/.test(location.hash))loadOwner();
+ if(/^\/owner(\/|$)/.test(location.pathname))loadOwner();
  if(!need){fin=true;done()}}
 
 function reveal(){var h=document.documentElement;h.className=h.className.replace(/\s*sl-boot\b/g,'')}
 function afterBoot(){
  var u=window.SITE&&window.SITE.profile&&window.SITE.profile.heroImg,fin=false;
  function go(){if(!fin){fin=true;reveal()}}
- if(typeof u==='string'&&u&&window.Image&&!/^#\/(owner|projects)/.test(location.hash)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,500)}
+ if(typeof u==='string'&&u&&window.Image&&!/^\/(owner|projects)(\/|$)/.test(location.pathname)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,500)}
  else go()}
 
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
 var snap=loadSnap();
 if(snap){
  pullR();
- dom.then(function(){window.SITE=snap;window.SITE_SRC='cache';boot(afterBoot)})}
+ dom.then(function(){window.SITE=RT.fix(snap);window.SITE_SRC='cache';boot(afterBoot)})}
 else{
  Promise.all([fromDb(1500),dom]).then(function(a){
   var d=a[0];
-  if(d){window.SITE=d;window.SITE_SRC='db';boot(afterBoot)}
+  if(d){window.SITE=RT.fix(d);window.SITE_SRC='db';boot(afterBoot)}
   else{window.SITE_SRC='none';boot(afterBoot)}})}
 })();

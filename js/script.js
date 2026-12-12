@@ -85,7 +85,7 @@ if(isOpen&&e.target.closest('.mo')){const b=$('#seg [data-t="'+f.dataset.k+'"]')
 closeAll();if(!isOpen){setOpen(f,true);setTimeout(()=>{const r=f.getBoundingClientRect(),up=r.width*.34;if(r.top-up<90||r.bottom>innerHeight-24)scrollTo({top:scrollY+r.top-up-(innerHeight-(r.height+up))/2,behavior:'smooth'})},80)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.fd')&&!e.target.closest('.lb'))closeAll()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('fd')||e.target.classList.contains('pc'))){e.preventDefault();e.target.click()}});
-$('#panels').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;const pj=c.dataset.k==='projects'&&D.projects[+c.dataset.i];if(pj&&pj.id&&window.APPX){location.hash=window.APPX.url(pj.id);return}openLB(c.dataset.k,+c.dataset.i,c)});
+$('#panels').addEventListener('click',e=>{const c=e.target.closest('.pc');if(!c)return;const pj=c.dataset.k==='projects'&&D.projects[+c.dataset.i];if(pj&&pj.id&&window.APPX){RT.go(window.APPX.url(pj.id));return}openLB(c.dataset.k,+c.dataset.i,c)});
 const lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');
 lb.innerHTML='<button class="lx" aria-label="Tutup">✕</button><button class="lprev" aria-label="Sebelumnya">‹</button><button class="lnext" aria-label="Berikutnya">›</button><figure><div class="im"></div><figcaption><span class="lc"></span><b></b><p></p><div class="lt"></div></figcaption></figure>';
 document.body.appendChild(lb);

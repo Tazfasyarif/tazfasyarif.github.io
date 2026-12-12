@@ -64,8 +64,8 @@ useEffect(()=>{const vis=new Set(),io=new IntersectionObserver(es=>{es.forEach(x
  if(cur)setAct(a=>a==='kurs'||(cur==='about'&&(a==='education'||a==='experience'))||(cur==='portfolio'&&CK.includes(a))?a:cur)},{rootMargin:'-40% 0px -59% 0px'});
  SPY.forEach(s=>{const e=document.getElementById(s[0]);e&&io.observe(e)});return()=>io.disconnect()},[]);
 const go=id=>{setAct(id);lk.current=Date.now()+1200;setOpen(false);let el;
- if(id==='kurs'&&window.KURSX){location.hash='#/kurs';return}
- if(id==='projects'&&window.APPX){location.hash='#/projects';return}
+ if(id==='kurs'&&window.KURSX){RT.go('/kurs');return}
+ if(id==='projects'&&window.APPX){RT.go('/projects');return}
  if(window.KURSX&&window.KURSX.isOpen())window.KURSX.exit();if(window.APPX&&window.APPX.isOpen())window.APPX.exit();if(window.OWNX&&window.OWNX.isOpen())window.OWNX.exit();
  if(CK.includes(id)){const b=document.querySelector('#seg [data-t="'+id+'"]');b&&b.click();el=document.querySelector('#portfolio')}
  else{el=document.querySelector(TG[id]);if(el&&(id==='education'||id==='experience'))el=el.closest('.cols>div')||el}
@@ -94,7 +94,7 @@ return h('div',{className:'root'+(calm?' calm':'')+(fx?' blur':''),'data-gs':the
   tab==='warna'?h('div',{className:'pp'},h('div',{className:'sws'},T.map(x=>h('button',{key:x.id,className:'swc'+(theme===x.id?' on':''),'aria-label':x.n,title:x.n,style:{background:'linear-gradient(135deg,'+x.c[0]+','+x.c[1]+')'},onClick:()=>setTheme(x.id)},theme===x.id?h(Ic,{n:'check',s:16,w:3}):null))),h('small',{className:'pn'},T.find(x=>x.id===theme).n)):null,
   tab==='set'?h('div',{className:'pp'},Sw(!calm,'Animasi halus',()=>setCalm(!calm)),Sw(fx,'Efek blur kaca',()=>setFx(!fx)),LG):null,
   h(Mini),
-  h('div',{className:'ow'},pho?h('span',{className:'av ph sm'},face):h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,tt('Login Admin')),h('small',null,tt('Login Untuk Manage'))),h('button',{className:'go',onClick:()=>{location.hash='#/owner'}},tt('Masuk')))),
+  h('div',{className:'ow'},pho?h('span',{className:'av ph sm'},face):h(Ic,{n:'lock',s:20}),h('div',null,h('b',null,tt('Login Admin')),h('small',null,tt('Login Untuk Manage'))),h('button',{className:'go',onClick:()=>{RT.go('/owner')}},tt('Masuk')))),
  toast?h('div',{className:'toast',role:'status'},toast):null)}
 const mt=document.createElement('div');document.body.appendChild(mt);ReactDOM.createRoot(mt).render(h(App));
 })();

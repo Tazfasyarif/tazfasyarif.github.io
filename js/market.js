@@ -2,7 +2,7 @@
 'use strict';
 const root=document.getElementById('market');
 if(!root)return;
-const LIB='vendor/lightweight-charts.standalone.production.js?v=5.4.0',
+const LIB='/vendor/lightweight-charts.standalone.production.js?v=5.4.0',
  REST='https://data-api.binance.vision/api/v3',WSU='wss://data-stream.binance.vision/stream',LSK='mk:v1',
  UP='#26a69a',DN='#ef5350',
  TFS=[['1m','1m'],['5m','5m'],['15m','15m'],['1h','1H'],['4h','4H'],['1d','1D']],
@@ -13,7 +13,7 @@ const $=(s,r)=>(r||root).querySelector(s),$$=(s,r)=>[...(r||root).querySelectorA
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const base=s=>s.replace(/(USDT|USDC|FDUSD|BUSD|IDR|BTC|ETH)$/,'')||s;
 const COINS=new Set('1inch aave act ada agix ai algo apt ar arb ark atom audio avax axs bat bch blast blur bnb btc c98 cake celo cfx chz ckb comp cow crv cyber dai dash doge dot dydx edu egld enj ens eos etc eth fdusd fet fida fil flow ftm gala gas glm gmx grt hbar hnt hook icp icx id imx iota jasmy jup kas kava ksm ldo lever link lpt lqty lrc ltc luna lunc mana mask matic mav metis mina mkr move near neo nexo nkn ocean om omni one ont op ordi osmo paxg pendle people pepe pha pixel pol polyx portal pyth qnt qtum ray rlc rndr rose rpl rune rvn sand sats sei sfp shib skl snx sol srm ssv strk stx sui sushi sys tao the theta tia tlm ton trb tru trx twt uma uni usdc usdt ustc vet waves wbtc xai xaut xem xlm xmr xrp xtz xvs yfi ygg zec zil zrx'.split(' ')),
- icoHtml=x=>{const k=base(x.s).toLowerCase();return COINS.has(k)?'<img class="mk-ci" src="vendor/coins/'+k+'.svg" alt="" loading="lazy" decoding="async" draggable="false">':esc(x.c.slice(0,4))},
+ icoHtml=x=>{const k=base(x.s).toLowerCase();return COINS.has(k)?'<img class="mk-ci" src="/vendor/coins/'+k+'.svg" alt="" loading="lazy" decoding="async" draggable="false">':esc(x.c.slice(0,4))},
  icoSet=(el,x)=>{if(!el)return;const h=icoHtml(x);el.classList.toggle('has',h.charAt(0)==='<');if(el.dataset.k!==x.s){el.dataset.k=x.s;el.innerHTML=h}};
 window.MK_COINS=COINS;
 const pair=s=>/(USDT|USDC|FDUSD|BUSD)$/.test(s)?s.replace(/(USDT|USDC|FDUSD|BUSD)$/,'/$1'):s;

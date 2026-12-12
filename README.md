@@ -44,7 +44,7 @@ tazfasyarif.github.io/
 │   ├── catalog.js                Katalog layanan
 │   ├── skills.js                 Bagian Hard Skill
 │   ├── market.js                 Harga live
-│   ├── kurs.js                   Aplikasi Kurs IDR (route #/kurs)
+│   ├── kurs.js                   Aplikasi Kurs IDR (route /kurs)
 │   ├── app.js                    Tampilan Projects
 │   ├── comments.js               Komentar pengunjung
 │   ├── water.js                  Efek air
@@ -61,7 +61,7 @@ tazfasyarif.github.io/
 
 **Data dan media tidak disimpan di repo.** Konten situs dibaca dari Supabase (tabel `site_content`), sedangkan gambar dan lagu dari bucket `media`. Repo hanya berisi code.
 
-**Dashboard Owner** (`#/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
+**Dashboard Owner** (`/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
 
 ---
 
