@@ -28,7 +28,7 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 #home small{display:block;margin-top:14px;font-size:clamp(.8rem,2vw,1rem);font-weight:500;letter-spacing:.2em;opacity:.8}
 .cue{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;font-size:.75rem;letter-spacing:.2em;opacity:.7;animation:bob 1.8s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-.hnote{position:absolute;top:84px;right:14px;font-size:.68rem;opacity:.5;border:1px dashed #fff8;padding:3px 8px;border-radius:8px}
+.hnote{position:absolute;top:84px;right:14px;display:inline-flex;align-items:center;gap:7px;font-size:.68rem;opacity:.8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:4px 11px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* about */
 .ag{display:grid;gap:36px;align-items:center;margin-top:24px}
 @media(min-width:860px){.ag{grid-template-columns:5fr 6fr;gap:64px}}
@@ -238,3 +238,14 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 .cvv-sc{overflow:auto;background:#f6f7fc;-webkit-overflow-scrolling:touch}
 .cvv-sc img{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){.cvv,.cvv-p{transition:none}}
+
+/* Status memuat (pengganti teks "menyusul"): skeleton berkilau + spinner kecil. Berhenti otomatis setelah 8 detik (class sl-idle). */
+@keyframes skm{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ph{background:linear-gradient(100deg,#e8ecfa 30%,#f6f8ff 50%,#e8ecfa 70%) 0 0/200% 100%;animation:skm 1.5s linear infinite}
+.fd .pk .ph{background:linear-gradient(100deg,#171c3d 30%,#242c5c 50%,#171c3d 70%) 0 0/200% 100%;color:#6f7bb8}
+.spn,.ph span::before,.lb .lph span::before{content:"";display:inline-block;width:10px;height:10px;flex:none;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.ph span,.lb .lph span{display:inline-flex;align-items:center;gap:6px}
+html.sl-idle .ph{animation:none}
+html.sl-idle .ph span,html.sl-idle .lb .lph span,html.sl-idle #hnote{display:none}
+@media(prefers-reduced-motion:reduce){.ph,.spn,.ph span::before,.lb .lph span::before{animation:none}}

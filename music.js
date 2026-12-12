@@ -44,7 +44,7 @@ const ps=()=>{const M=navigator.mediaSession;if(!M||!M.setPositionState)return;t
 const meta=()=>{emit();const t=tr();if('mediaSession' in navigator&&window.MediaMetadata){try{const P=(window.SITE&&window.SITE.profile)||{};navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:(P.name||'Portfolio')+' \u2022 Playlist',artwork:ART(t.cover||FB)})}catch(e){}ps()}};
 const state=()=>{emit();root.classList.toggle('mp-play',playing);el.pp.setAttribute('aria-label',playing?'Jeda':'Putar');if('mediaSession' in navigator){navigator.mediaSession.playbackState=playing?'playing':'paused';ps()}};
 const load=(n,go)=>{i=(n+TR.length)%TR.length;const t=tr();pos=0;
- el.art.innerHTML=(t.cover?cov(t):'<div class="mp-ph">'+NOTE+'</div>');el.t.textContent=t.t;el.a.textContent=t.a+(t.src?'':' \u2022 Audio menyusul');
+ el.art.innerHTML=(t.cover?cov(t):'<div class="mp-ph">'+NOTE+'</div>');el.t.textContent=t.t;el.a.textContent=t.a+(t.src?'':' \u2022 Audio belum tersedia');
  rows.forEach((r,k)=>r.classList.toggle('mp-on',k===i));
  if(t.src){au.src=t.src;au.load()}else{au.removeAttribute('src');au.load()}
  meta();ui();if(go)play();else{playing=false;state()}};

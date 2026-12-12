@@ -30,12 +30,12 @@ else if(lk&&lk!=='#'){b.href=lk;b.target='_blank';b.rel='noopener noreferrer'}
 else b.hidden=true})();
 $('#ft').textContent='© '+D.year+' '+D.name+'. All Rights Reserved.';
 if(D.heroImg){$('#home').classList.add('himg');$('#home').style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
-$('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'" width="640" height="800" loading="lazy" decoding="async" fetchpriority="low">':'<div style="text-align:center;color:#6b78b8;font-size:.8rem">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<div>Foto kamu menyusul</div></div>';
+$('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'" width="640" height="800" loading="lazy" decoding="async" fetchpriority="low">':'<div class="ph" style="width:100%;height:100%;aspect-ratio:auto">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<span>Memuat foto…</span></div>';
 const tl=a=>a.map((x,i)=>'<li><span class="n"></span><div><div class="hd">'+(x.l?'<img class="lg" src="'+E(x.l)+'" alt="" loading="lazy" decoding="async">':'<span class="lg lp">'+E(x.o.slice(-1))+'</span>')+'<b>'+E(x.o)+'</b><span class="chip">'+E(x.y)+'</span></div><div class="ti">'+E(x.t)+'</div><div class="x"><span class="s">'+E(x.s)+'</span><br><span class="chip">'+E(x.g)+'</span></div></div></li>').join('');
 $('#edu').innerHTML=tl(D.edu);$('#exp').innerHTML=tl(D.exp);
 const sc=id=>{const ul=$(id),w=ul.parentElement,li=[...ul.children];const up=()=>{const mx=w.scrollHeight-w.clientHeight,p=mx>0?w.scrollTop/mx:0,ref=w.scrollTop+p*w.clientHeight;let b=0,bd=1e9;li.forEach((e,k)=>{const d=Math.abs(e.offsetTop+e.offsetHeight/2-ref);if(d<bd){bd=d;b=k}});li.forEach((e,k)=>e.classList.toggle('a',k===b))};w.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);up()};
 sc('#edu');sc('#exp');
-const card=(x,i,k)=>'<div class="pc" tabindex="0" role="button" data-k="'+k+'" data-i="'+i+'">'+(x.img?'<img class="pi" src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'<span>Gambar menyusul</span></div>')+'<div class="bd"><b>'+E(x.t)+'</b><p>'+E(x.d)+'</p>'+x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')+'</div></div>';
+const card=(x,i,k)=>'<div class="pc" tabindex="0" role="button" data-k="'+k+'" data-i="'+i+'">'+(x.img?'<img class="pi" src="'+E(x.img)+'" alt="'+E(x.t)+'" loading="lazy" decoding="async">':'<div class="ph">'+PH+'<span>Memuat gambar…</span></div>')+'<div class="bd"><b>'+E(x.t)+'</b><p>'+E(x.d)+'</p>'+x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')+'</div></div>';
 $('#panels').innerHTML=['projects','certs','awards'].map((k,i)=>'<div class="pn'+(i?'':' on')+'" id="p-'+k+'"><button class="ar l" aria-label="Sebelumnya">‹</button><div class="rail">'+D[k].map((x,i)=>card(x,i,k)).join('')+'</div><button class="ar r" aria-label="Berikutnya">›</button></div>').join('');
 $$('.pn').forEach(p=>{const r=p.querySelector('.rail');p.querySelector('.l').onclick=()=>r.scrollBy({left:-340,behavior:'smooth'});p.querySelector('.r').onclick=()=>r.scrollBy({left:340,behavior:'smooth'})});
 $$('#seg button').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t))});
@@ -112,7 +112,7 @@ lb.innerHTML='<button class="lx" aria-label="Tutup">✕</button><button class="l
 document.body.appendChild(lb);
 const q=s=>lb.querySelector(s);let LK='',LI=0,LF=null;
 const showLB=()=>{const Ls=D[LK],x=Ls[LI],im=q('.im');
-im.innerHTML=x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'">':'<div class="lph">'+PH+'<span>Gambar menyusul</span></div>';
+im.innerHTML=x.img?'<img src="'+E(x.img)+'" alt="'+E(x.t)+'">':'<div class="lph">'+PH+'<span>Memuat gambar…</span></div>';
 im.style.animation='none';im.offsetWidth;im.style.animation='';
 q('b').textContent=x.t;q('p').textContent=x.d;q('.lc').textContent=(LI+1)+' / '+Ls.length;q('.lt').innerHTML=x.tags.map(t=>'<span class="chip">'+E(t)+'</span>').join('')};
 const openLB=(k,i,from)=>{LK=k;LI=i;LF=from;showLB();lb.classList.add('on');document.body.style.overflow='hidden';q('.lx').focus({preventScroll:true})};
