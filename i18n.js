@@ -191,7 +191,8 @@ const ckey=c=>'gs-tr:'+c;
 const loadCache=c=>{try{const v=JSON.parse(localStorage.getItem(ckey(c)));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}};
 const saveCache=(c,o)=>{try{localStorage.setItem(ckey(c),JSON.stringify(o))}catch(e){}};
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-let CACHE=loadCache(lang);
+const seed=c=>{const o=loadCache(c),w=window.SITE&&window.SITE.i18n&&window.SITE.i18n[c];if(w&&typeof w==='object')Object.keys(w).forEach(k=>{if(typeof w[k]==='string'&&w[k])o[k]=w[k]});return o};
+let CACHE=seed(lang);
 function t(s){
 if(lang==='id')return s;
 const e=DICT[s];
@@ -371,7 +372,7 @@ function set(c){
 if(!valid(c))return;
 lang=c;
 save(c);
-CACHE=loadCache(c);
+CACHE=seed(c);
 QUE.length=0;
 QSET.clear();
 apply();
@@ -381,7 +382,7 @@ function on(fn){
 HOOKS.push(fn);
 return()=>{const i=HOOKS.indexOf(fn);if(i>-1)HOOKS.splice(i,1)}}
 function name(c){const l=LANGS.filter(x=>x.c===c)[0];return l?l.n:c}
-window.I18N={langs:LANGS,t,set,on,name,get lang(){return lang}};
+window.I18N={langs:LANGS,t,set,on,name,worth,translate:remote,codes:ORDER.slice(),known:x=>!!DICT[x],get lang(){return lang}};
 mo=new MutationObserver(onMut);
 mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 if(lang!=='id')apply();
