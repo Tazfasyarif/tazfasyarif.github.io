@@ -1,0 +1,69 @@
+<h1 align="center">TAZFA SYARIF</h1>
+
+<p align="center"><b>PORTOFOLIO</b></p>
+
+<p align="center">
+Situs portofolio pribadi: profil, skill, project, sertifikat, galeri, dan kontak.<br>
+Dibuat dengan HTML, CSS, dan JavaScript. Live di <a href="https://tazfasyarif.github.io">tazfasyarif.github.io</a>
+</p>
+
+---
+
+## Struktur Project
+
+```text
+tazfasyarif.github.io/
+│
+├── index.html                Halaman utama
+├── README.md                 Dokumentasi ini
+├── AGENTS.md                 Aturan wajib baca sebelum commit dan push
+├── CNAME                     Domain kustom
+├── favicon.ico               Ikon tab
+├── site.webmanifest          Manifest PWA
+├── robots.txt                Aturan crawler
+├── sitemap.xml               Peta situs
+│
+├── css/                      Gaya tampilan
+│   ├── style.css                 Gaya utama situs
+│   ├── sidebar.css               Sidebar
+│   ├── music.css                 Pemutar musik
+│   ├── catalog.css               Katalog layanan
+│   ├── skills.css                Bagian Hard Skill
+│   ├── market.css                Harga live
+│   ├── kurs.css                  Aplikasi Kurs IDR
+│   ├── app.css                   Tampilan Projects
+│   ├── water.css                 Efek air
+│   └── owner.css                 Dashboard admin
+│
+├── js/                       Logika situs
+│   ├── site-loader.js            Pemuat data Supabase dan pemuat script situs
+│   ├── script.js                 Logika halaman utama
+│   ├── i18n.js                   Terjemahan
+│   ├── sidebar.js                Sidebar, menu, tema warna
+│   ├── music.js                  Pemutar musik
+│   ├── catalog.js                Katalog layanan
+│   ├── skills.js                 Bagian Hard Skill
+│   ├── market.js                 Harga live
+│   ├── kurs.js                   Aplikasi Kurs IDR (route #/kurs)
+│   ├── app.js                    Tampilan Projects
+│   ├── comments.js               Komentar pengunjung
+│   ├── water.js                  Efek air
+│   ├── owner.js                  Dashboard admin
+│   └── owner-config.js           Konfigurasi dashboard dan Supabase (anon key publik)
+│
+├── vendor/                   Library pihak ketiga (React, lightweight-charts, ikon koin)
+│
+└── img/                      Hanya aset kode
+    ├── icons/                    Favicon dan ikon PWA
+    ├── skills/                   Ikon skill (svg)
+    └── og-image.jpg              Gambar pratinjau link
+```
+
+**Data dan media tidak disimpan di repo.** Konten situs dibaca dari Supabase (tabel `site_content`), sedangkan gambar dan lagu dari bucket `media`. Repo hanya berisi code.
+
+**Dashboard Owner** (`#/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
+
+---
+
+<p align="center"><b>TAZFA SYARIF</b> © 2026</p>
+- Katalog layanan: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
