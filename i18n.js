@@ -137,25 +137,107 @@ Project|Project|项目|Proyecto|प्रोजेक्ट|プロジェクト|P
 Breadcrumb|Breadcrumb|面包屑导航|Ruta de navegación|ब्रेडक्रंब|パンくずリスト|Fil d’Ariane
 Buka folder {0}|Open {0} folder|打开{0}文件夹|Abrir carpeta {0}|{0} फ़ोल्डर खोलें|{0}フォルダを開く|Ouvrir le dossier {0}
 Lihat semua {0}|View all {0}|查看全部{0}|Ver todo en {0}|सभी {0} देखें|{0}をすべて見る|Voir tout : {0}
+Skills|Skills|技能|Habilidades|कौशल|スキル|Compétences
+Lulusan|Graduate|毕业生|Egresado|स्नातक|卒業|Diplômé
+Mahasiswa|Student|大学生|Estudiante universitario|छात्र|大学生|Étudiant
+Selesai|Completed|已完成|Completado|पूर्ण|完了|Terminé
+Baru|New|新|Nuevo|नया|新着|Nouveau
+Daring|Online|线上|En línea|ऑनलाइन|オンライン|En ligne
+Komunitas|Community|社区|Comunidad|कम्युनिटी|コミュニティ|Communauté
+Pemateri|Speaker|主讲人|Ponente|वक्ता|登壇者|Intervenant
+Finalis|Finalist|决赛选手|Finalista|फ़ाइनलिस्ट|ファイナリスト|Finaliste
+Gratis|Free|免费|Gratis|मुफ़्त|無料|Gratuit
+Lisensi|License|许可证|Licencia|लाइसेंस|ライセンス|Licence
+Pribadi|Personal|个人|Personal|निजी|個人|Personnel
+Sangat Baik|Very Good|非常好|Muy bueno|बहुत अच्छा|とても良い|Très bien
+Nilai A|Grade A|A 等|Nota A|ग्रेड A|評価A|Note A
+Layanan|Services|服务|Servicios|सेवाएँ|サービス|Services
+Paket|Packages|套餐|Paquetes|पैकेज|パッケージ|Forfaits
+Semua|All|全部|Todos|सभी|すべて|Tous
+{0} item|{0} items|{0} 项|{0} elementos|{0} आइटम|{0}件|{0} éléments
+{0} lagu|{0} songs|{0} 首歌曲|{0} canciones|{0} गाने|{0}曲|{0} titres
+Tertinggi 24j|24h High|24小时最高|Máx. 24 h|24 घंटे का उच्च|24時間高値|Plus haut 24 h
+Terendah 24j|24h Low|24小时最低|Mín. 24 h|24 घंटे का निम्न|24時間安値|Plus bas 24 h
+Volume 24j|24h Volume|24小时成交量|Volumen 24 h|24 घंटे का वॉल्यूम|24時間出来高|Volume 24 h
+Terakhir / 24j|Last / 24h|最新 / 24小时|Último / 24 h|ताज़ा / 24 घंटे|直近 / 24時間|Dernier / 24 h
+Data: Binance Spot, harga real-time lewat WebSocket. Waktu WIB. Bukan saran investasi.|Data: Binance Spot, real-time prices via WebSocket. Times in WIB. Not investment advice.|数据：Binance 现货，通过 WebSocket 提供实时价格。时间为 WIB。不构成投资建议。|Datos: Binance Spot, precios en tiempo real por WebSocket. Hora WIB. No es asesoría de inversión.|डेटा: Binance Spot, WebSocket से रियल-टाइम कीमतें। समय WIB में। यह निवेश सलाह नहीं है।|データ：Binance Spot、WebSocketによるリアルタイム価格。時刻はWIB。投資助言ではありません。|Données : Binance Spot, prix en temps réel via WebSocket. Heure WIB. Ce n’est pas un conseil en investissement.
+PAXG adalah token yang dijamin 1 troy ounce emas fisik per token. Harganya mengikuti emas, tapi bukan angka spot XAU/USD yang persis sama.|PAXG is a token backed by 1 troy ounce of physical gold per token. Its price follows gold, but it isn’t exactly the XAU/USD spot figure.|PAXG 是每枚代币对应 1 金衡盎司实物黄金的代币。其价格跟随黄金，但与 XAU/USD 现货价格并不完全相同。|PAXG es un token respaldado por 1 onza troy de oro físico por token. Su precio sigue al oro, pero no es exactamente el precio spot XAU/USD.|PAXG एक टोकन है जिसके हर टोकन के पीछे 1 ट्रॉय औंस भौतिक सोना है। इसकी कीमत सोने के साथ चलती है, पर यह ठीक XAU/USD स्पॉट जैसी नहीं है।|PAXGは1トークンにつき物理的な金1トロイオンスの裏付けがあるトークンです。価格は金に連動しますが、XAU/USDのスポット価格と完全に同じではありません。|PAXG est un jeton adossé à 1 once troy d’or physique par jeton. Son prix suit celui de l’or, mais ce n’est pas exactement le cours spot XAU/USD.
+Periksa koneksi internet, atau Binance diblokir di jaringan ini.|Check your internet connection, or Binance may be blocked on this network.|请检查网络连接，或者此网络可能屏蔽了 Binance。|Revisa tu conexión a internet, o puede que Binance esté bloqueado en esta red.|इंटरनेट कनेक्शन जाँचें, या इस नेटवर्क पर Binance ब्लॉक हो सकता है।|インターネット接続を確認してください。このネットワークではBinanceがブロックされている可能性があります。|Vérifiez votre connexion internet, ou Binance est peut-être bloqué sur ce réseau.
+Pustaka chart gagal dimuat. Periksa koneksi internet.|The chart library failed to load. Check your internet connection.|图表库加载失败，请检查网络连接。|No se pudo cargar la biblioteca de gráficos. Revisa tu conexión a internet.|चार्ट लाइब्रेरी लोड नहीं हो सकी। इंटरनेट कनेक्शन जाँचें।|チャートライブラリを読み込めませんでした。インターネット接続を確認してください。|Impossible de charger la bibliothèque de graphiques. Vérifiez votre connexion internet.
+Nama Perusahaan {0}|Company Name {0}|公司名称 {0}|Nombre de la empresa {0}|कंपनी का नाम {0}|会社名 {0}|Nom de l’entreprise {0}
+Kota · Bidang Kerja|City · Field of Work|城市 · 工作领域|Ciudad · Área de trabajo|शहर · कार्य क्षेत्र|都市 · 職種分野|Ville · Domaine d’activité
 {0}. All Rights Reserved.|{0}. All Rights Reserved.|{0}。版权所有。|{0}. Todos los derechos reservados.|{0}। सर्वाधिकार सुरक्षित।|{0}。無断転載を禁じます。|{0}. Tous droits réservés.`;
 const DICT=Object.create(null);
 RAW.split('\n').forEach(line=>{const p=line.split('|');const e=Object.create(null);ORDER.forEach((c,i)=>{if(p[i+1])e[c]=p[i+1]});DICT[p[0]]=e});
 const PAT=[
 [/^Buka folder (.+)$/,'Buka folder {0}',true],
 [/^Lihat semua (.+)$/,'Lihat semua {0}',true],
-[/^(©\s*\d{4}\s.+?)\.?\s*All Rights Reserved\.?$/,'{0}. All Rights Reserved.',false]];
-const SKIP='.gs-root,script,style,textarea,#own,#skills-chart,#catalog,.pc,.tl,.chip,.fm,.pk,.lb figcaption';
+[/^(©\s*\d{4}\s.+?)\.?\s*All Rights Reserved\.?$/,'{0}. All Rights Reserved.',false],
+[/^(\d+) item$/,'{0} item',false],
+[/^(\d+) lagu$/,'{0} lagu',false],
+[/^Nama Perusahaan (\d+)$/,'Nama Perusahaan {0}',false]];
+const SKIP='.gs-root,script,style,textarea,#own,#bio';
+const AUTO_SKIP='.gs-root,#own,#market,#music,#nm,#hrole,#skills-chart,.fm,.tl .hd b,.cl,[data-i18n-skip]';
+const GT={en:'en',zh:'zh-CN',es:'es',hi:'hi',ja:'ja',fr:'fr'};
+const QUE=[],QSET=new Set(),FAILED=new Set();
+let inflight=0,refresh=0,fails=0;
 const ATTRS=['placeholder','aria-label','title'];
 const TXT=new WeakMap(),ATT=new WeakMap(),SPL=new WeakMap(),HOOKS=[];
 const valid=c=>LANGS.some(l=>l.c===c);
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(STORE));return valid(v)?v:'id'}catch(e){return'id'}};
 const save=c=>{try{localStorage.setItem(STORE,JSON.stringify(c))}catch(e){}};
 let lang=load(),mo=null;
+const ckey=c=>'gs-tr:'+c;
+const loadCache=c=>{try{const v=JSON.parse(localStorage.getItem(ckey(c)));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}};
+const saveCache=(c,o)=>{try{localStorage.setItem(ckey(c),JSON.stringify(o))}catch(e){}};
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+let CACHE=loadCache(lang);
 function t(s){
 if(lang==='id')return s;
 const e=DICT[s];
 return e&&e[lang]?e[lang]:s}
-function lookup(core){
+function worth(s){
+if(s.length<8||s.length>800||!/\s/.test(s))return false;
+if(!/[A-Za-zÀ-ÿ]{3}/.test(s))return false;
+return !/^(https?:|www\.|[#\/])|\S+@\S+\.\S+/.test(s)}
+async function remote(s,l){
+const code=GT[l];
+const one=async url=>{
+const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+try{const r=await fetch(url,{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});return r.ok?await r.json():null}
+catch(e){return null}
+finally{clearTimeout(tm)}};
+const g=await one('https://translate.googleapis.com/translate_a/single?client=gtx&sl=id&dt=t&tl='+code+'&q='+encodeURIComponent(s));
+if(g&&Array.isArray(g[0])){const o=g[0].map(x=>x&&x[0]||'').join('').trim();if(o)return o}
+const m=await one('https://api.mymemory.translated.net/get?langpair='+encodeURIComponent('id|'+code)+'&q='+encodeURIComponent(s));
+const o=m&&m.responseData&&m.responseData.translatedText;
+return o&&+m.responseStatus===200&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(o)?o:null}
+function schedule(){
+if(refresh)return;
+refresh=setTimeout(()=>{refresh=0;apply()},400)}
+function pump(){
+while(inflight<3&&QUE.length){
+const s=QUE.shift(),l=lang;
+inflight++;
+remote(s,l).then(r=>{
+inflight--;
+QSET.delete(s);
+if(!r){FAILED.add(l+'\u0001'+s);if(++fails>=6){QUE.length=0;QSET.clear()}}
+else if(l===lang){fails=0;CACHE[s]=r;saveCache(l,CACHE);schedule()}
+else{const o=loadCache(l);o[s]=r;saveCache(l,o)}
+pump()})}}
+function enqueue(s){
+if(fails>=6||QSET.has(s)||FAILED.has(lang+'\u0001'+s))return;
+QSET.add(s);
+QUE.push(s);
+pump()}
+function auto(core,el){
+if(!GT[lang]||!worth(core))return null;
+if(el&&el.closest&&el.closest(AUTO_SKIP))return null;
+if(has(CACHE,core))return CACHE[core]===core?null:CACHE[core];
+enqueue(core);
+return null}
+function lookup(core,el){
 if(lang==='id')return null;
 const e=DICT[core];
 if(e&&e[lang]&&e[lang]!==core)return e[lang];
@@ -165,11 +247,11 @@ if(!m)continue;
 const tp=DICT[PAT[i][1]];
 if(!tp||!tp[lang])continue;
 return tp[lang].replace('{0}',PAT[i][2]?t(m[1]):m[1])}
-return null}
-function conv(s){
+return auto(core,el)}
+function conv(s,el){
 const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);
 if(!m[2])return null;
-const r=lookup(m[2]);
+const r=lookup(m[2],el);
 return r===null?null:m[1]+r+m[3]}
 function skip(n){
 const e=n.nodeType===1?n:n.parentElement;
@@ -179,12 +261,12 @@ return !!e.closest('.cl')&&!e.closest('.cm0')}
 function text(n){
 let r=TXT.get(n);
 if(!r||n.data!==r.t){
-const v=conv(n.data);
+const v=conv(n.data,n.parentElement);
 if(v===null||skip(n))return;
 TXT.set(n,{o:n.data,t:v});
 n.data=v;
 return}
-const v=conv(r.o),nt=v===null?r.o:v;
+const v=conv(r.o,n.parentElement),nt=v===null?r.o:v;
 if(n.data!==nt)n.data=nt;
 r.t=nt}
 function attrs(el){
@@ -195,13 +277,13 @@ if(!el.hasAttribute(a))continue;
 const cur=el.getAttribute(a);
 let r=m&&m[a];
 if(!r||cur!==r.t){
-const v=conv(cur);
+const v=conv(cur,el);
 if(v===null||skip(el))continue;
 if(!m){m={};ATT.set(el,m)}
 m[a]={o:cur,t:v};
 el.setAttribute(a,v);
 continue}
-const v=conv(r.o),nt=v===null?r.o:v;
+const v=conv(r.o,el),nt=v===null?r.o:v;
 if(cur!==nt)el.setAttribute(a,nt);
 r.t=nt}}
 function walk(root){
@@ -237,9 +319,27 @@ if(!r||cur!==r.t){
 if(!cur)continue;
 r={o:cur,t:cur};
 SPL.set(el,r)}
-const v=lookup(r.o),nt=v===null?r.o:v;
+const v=lookup(r.o,el),nt=v===null?r.o:v;
 if(cur!==nt)build(el,nt);
-r.t=nt}}
+r.t=nt}
+bio()}
+function bio(){
+const el=document.getElementById('bio');
+if(!el)return;
+let r=SPL.get(el);
+const cur=el.textContent;
+if(!r||cur!==r.t){r={o:cur.replace(/\s+/g,' ').trim(),t:cur};SPL.set(el,r)}
+const v=lookup(r.o,el),nt=v===null?r.o:v;
+if(cur.replace(/\s+/g,' ').trim()!==nt){
+el.textContent='';
+nt.split(' ').forEach((w,i,a)=>{
+const sp=document.createElement('span');
+sp.className='wd';
+sp.style.setProperty('--k',i);
+sp.textContent=w;
+el.appendChild(sp);
+if(i<a.length-1)el.appendChild(document.createTextNode(' '))})}
+r.t=el.textContent}
 const TITLE_RX=(()=>{
 const all=['Portofolio'];
 ORDER.forEach(c=>{const v=DICT.Portofolio[c];if(v&&all.indexOf(v)<0)all.push(v)});
@@ -271,6 +371,9 @@ function set(c){
 if(!valid(c))return;
 lang=c;
 save(c);
+CACHE=loadCache(c);
+QUE.length=0;
+QSET.clear();
 apply();
 HOOKS.slice().forEach(fn=>{try{fn(c)}catch(e){}});
 document.dispatchEvent(new CustomEvent('lang-change',{detail:c}))}

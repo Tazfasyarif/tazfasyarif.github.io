@@ -33,7 +33,7 @@ function pullR(){var t0=Date.now();
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
-var JS=['projects-data.js?v=1','@site','script.js?v=23','i18n.js?v=1','catalog.js?v=3','comments.js?v=1','sidebar.js?v=18','music.js?v=7','skills.js?v=8','market.js?v=3','app.js?v=5','water.js?v=2'];
+var JS=['projects-data.js?v=1','@site','script.js?v=23','i18n.js?v=2','catalog.js?v=3','comments.js?v=1','sidebar.js?v=18','music.js?v=7','skills.js?v=8','market.js?v=3','app.js?v=5','water.js?v=2'];
 var OWNER=['owner.css?v=12','owner.js?v=23'];
 var ownerState=0;
 function loadOwner(cb){
