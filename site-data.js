@@ -1,4 +1,3 @@
-/* Data situs. Dikelola lewat Mode Owner (#/owner). Boleh diedit manual, tapi hati-hati dengan format JSON-nya. */
 window.SITE={
  "edu": [
   {

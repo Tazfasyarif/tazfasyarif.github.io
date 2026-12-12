@@ -1,43 +1,7 @@
-/* =====================================================================
-   DATA PROJECT & PRODUK  (edit file ini saja untuk update isi app Projects)
-   ---------------------------------------------------------------------
-   Struktur: APPDATA.projects = [ project, project, ... ]
-   Setiap project punya  products: [ produk, produk, ... ]  (produk ada DI DALAM project)
-
-   PROJECT
-     id        slug unik, huruf kecil tanpa spasi (dipakai di URL: #/projects/<id>)
-     t         judul
-     cat       kategori (jadi tombol filter otomatis)
-     status    'Selesai' | 'Berjalan' | 'Konsep'
-     year      tahun, mis. '2026'
-     role      peran kamu di project ini
-     d         deskripsi singkat (tampil di kartu)
-     long      penjelasan panjang (tampil di halaman detail). Kosong = pakai d
-     img       foto cover, mis. 'img/projects/toko.jpg'. Kosong = cover gradient otomatis
-     c         ['#warna1','#warna2'] untuk cover gradient kalau belum ada foto
-     tags      ['HTML','CSS',...]  teknologi / stack
-     features  ['Fitur utama 1', ...]
-     links     { demo:'', repo:'', docs:'', contact:'' }  (isi URL https://..., kosong = tombol tidak muncul)
-     products  [ ...produk ]
-
-   PRODUK (di dalam project)
-     id        slug unik DI DALAM project itu
-     t         nama produk
-     badge     label kecil, mis. 'v1.0' / 'Baru' / 'Beta'
-     price     harga / 'Gratis' / '' (kosong = tidak tampil)
-     status    opsional, sama seperti project
-     d         deskripsi singkat (kartu)
-     long      penjelasan panjang (halaman detail)
-     img       foto utama;  gallery: ['img/a.jpg','img/b.jpg'] untuk foto tambahan
-     features  ['Fitur 1', ...]
-     specs     [['Label','Isi'], ['Platform','Telegram'], ...]
-     links     { demo:'', repo:'', docs:'', contact:'', buy:'', download:'' }
-   ===================================================================== */
 window.APPDATA={
 meta:{title:'Projects',subtitle:'Kumpulan project dan produk yang saya bangun. Pilih project untuk melihat produk di dalamnya.'},
 projects:[
 
-/* ---------- CONTOH LENGKAP: semua field terisi, jadikan patokan ---------- */
 {id:'contoh-lengkap',t:'Contoh Project Lengkap',cat:'Website',status:'Selesai',year:'2026',role:'Full-stack Developer',
  d:'Contoh project dengan semua field terisi: cover, fitur, tech stack, link, dan beberapa produk di dalamnya.',
  long:'Ini penjelasan panjang project. Ceritakan latar belakang, masalah yang diselesaikan, cara kerjanya, dan hasil akhirnya. Teks ini tampil di halaman detail project. Ganti dengan ceritamu sendiri.',
@@ -60,7 +24,6 @@ projects:[
    d:'Deskripsi singkat produk tiga yang masih berupa konsep.',long:'',img:'',gallery:[],features:[],specs:[],links:{}}
  ]},
 
-/* ---------- TEMPLATE KOSONG: tinggal ganti judul, deskripsi, dan produknya ---------- */
 {id:'project-2',t:'Nama Project 2',cat:'Bot',status:'Berjalan',year:'2026',role:'Developer',
  d:'Deskripsi singkat project 2: apa masalahnya dan apa hasilnya.',long:'',img:'',c:['#2dd4a3','#0f9e76'],
  tags:['Python','Telegram','MongoDB'],features:[],links:{},

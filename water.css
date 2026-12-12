@@ -1,4 +1,3 @@
-/* Water: kanvas riak di atas background section, di bawah konten */
 #water{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
 section>.wrap,#home>div,.inter span{position:relative;z-index:1}
 #home .cue{z-index:1}
