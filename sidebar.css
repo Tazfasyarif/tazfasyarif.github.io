@@ -109,3 +109,5 @@
 .gs-mi-b.gs-mi-pp:hover:not(:disabled){background:#fff;transform:scale(1.06)}
 .gs-mi-b.gs-mi-pp:disabled{background:rgba(255,255,255,.35);color:rgba(10,13,34,.5)}
 @media (max-height:760px){.gs-mini{padding:9px 11px 6px}.gs-mi-art{width:52px;height:52px;border-radius:13px}.gs-mi-art svg{width:22px;height:22px}.gs-mi-sw{margin-top:5px}}
+
+html.app-open .gs-fab{opacity:0;pointer-events:none;visibility:hidden}
