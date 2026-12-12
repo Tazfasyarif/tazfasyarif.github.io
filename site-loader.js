@@ -41,7 +41,7 @@ function pullR(){var t0=Date.now();
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
-var JS=['projects-data.js?v=1','@site','script.js?v=21','catalog.js?v=3','comments.js?v=1','sidebar.js?v=16','music.js?v=6','skills.js?v=8','market.js?v=3','app.js?v=4','water.js?v=2'];
+var JS=['projects-data.js?v=1','@site','script.js?v=22','catalog.js?v=3','comments.js?v=1','sidebar.js?v=16','music.js?v=6','skills.js?v=8','market.js?v=3','app.js?v=4','water.js?v=2'];
 var OWNER=['owner.css?v=11','owner.js?v=18'];
 /* done() jalan setelah semua script penting termuat. Dashboard owner (owner.js + owner.css, berat) TIDAK dimuat pada kunjungan biasa:
    baru diunduh saat alamat #/owner dibuka (langsung atau lewat tombol Masuk). */

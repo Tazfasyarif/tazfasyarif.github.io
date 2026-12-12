@@ -43,9 +43,6 @@ tazfasyarif.github.io/
 ├── owner.js              Dashboard admin
 ├── owner-config.js       Konfigurasi dashboard
 │
-├── sidebar/
-│   └── index.html        Halaman sidebar
-│
 ├── music/                File lagu (mp3)
 │
 └── img/                  Gambar
