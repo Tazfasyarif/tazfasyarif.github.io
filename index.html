@@ -42,21 +42,21 @@
 <link rel="preload" as="image" href="img/hero.jpg" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<script>document.documentElement.className+=" sl-boot";setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\s*sl-boot\b/g,"")},3500)</script>
+<script>document.documentElement.className+=" sl-boot";setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\s*sl-boot\b/g,"")},3500);setTimeout(function(){document.documentElement.className+=" sl-idle"},8000)</script>
 <style>html.sl-boot body{visibility:hidden}</style>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <link rel="stylesheet" href="sidebar.css?v=7">
 <link rel="stylesheet" href="music.css?v=1">
 <link rel="stylesheet" href="catalog.css?v=2">
 <link rel="stylesheet" href="water.css?v=2">
 <link rel="stylesheet" href="skills.css?v=4">
 <link rel="stylesheet" href="market.css?v=3">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <nav id="nav"><i id="ghost"></i><a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a></nav>
 
-<section id="home" data-nav><div class="sun"></div><div class="m"></div><div class="m m2"></div><span class="hnote" id="hnote">foto hero menyusul</span>
+<section id="home" data-nav><div class="sun"></div><div class="m"></div><div class="m m2"></div><span class="hnote" id="hnote" role="status" aria-live="polite"><i class="spn"></i>Memuat foto…</span>
 <div><h1 id="hh">WELCOME TO MY PORTFOLIO<small id="hrole"></small></h1></div><div class="cue">SCROLL ↓</div></section>
 
 <section id="about" class="topo" data-nav><div class="wrap">
@@ -95,7 +95,7 @@
 <label class="fl" for="e1">Email</label><input class="in2" id="e1" type="email" required maxlength="120" placeholder="Email Anda">
 <label class="fl" for="m1">Pesan</label><textarea class="in2" id="m1" required maxlength="1500" placeholder="Ada yang mau didiskusikan? Langsung kirim pesan aja ya..."></textarea>
 <button class="btn" type="submit">➤ Kirim Pesan</button><div class="msg" id="cmsg"></div></form></div>
-<div class="card" style="margin-top:22px"><h3>Find Me</h3><div id="links"></div><div class="ph" id="cph" style="margin-top:16px;border-radius:14px;aspect-ratio:16/10"><span>Foto kamu (menyusul)</span></div></div></div>
+<div class="card" style="margin-top:22px"><h3>Find Me</h3><div id="links"></div><div class="ph" id="cph" style="margin-top:16px;border-radius:14px;aspect-ratio:16/10"><span>Memuat foto…</span></div></div></div>
 <div class="rv"><div class="card"><h3>💬 Tulis Komentar</h3><form id="kf">
 <label class="fl" for="n2">Nama</label><input class="in2" id="n2" required maxlength="40" placeholder="Masukkan nama kamu">
 <label class="fl" for="k2">Komentar</label><textarea class="in2" id="k2" required maxlength="400" placeholder="Tulis komentar kamu di sini..."></textarea>

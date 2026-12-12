@@ -35,7 +35,7 @@ const seek=e=>{const v=(+e.target.value)/1000;setPr(v);X&&X.seek(v)},end=()=>{dr
 return h('div',{className:'mini'+(pl?' on':'')+(ok?'':' off'),role:'group','aria-label':'Pemutar musik'},
  h('div',{className:'mi-top'},
   h('button',{type:'button',className:'mi-art','aria-label':pl?'Jeda':'Putar',disabled:!ok,onClick:()=>X&&X.toggle()},m&&m.cover?h('img',{src:m.cover,alt:'',decoding:'async'}):note),
-  h('div',{className:'mi-mt'},h('div',{className:'mi-ti'},has?m.title:'Tidak Diputar'),h('div',{className:'mi-ar'},has?(m.artist||'')+(ok?'':' • Audio menyusul'):'Pilih lagu di pemutar')),
+  h('div',{className:'mi-mt'},h('div',{className:'mi-ti'},has?m.title:'Tidak Diputar'),h('div',{className:'mi-ar'},has?(m.artist||'')+(ok?'':' • Audio belum tersedia'):'Pilih lagu di pemutar')),
   X&&X.canAirplay&&ok?h('button',{type:'button',className:'mi-ap','aria-label':'AirPlay',onClick:()=>X.airplay()},sv([h('path',{key:1,d:'M7.5 15.6a6.5 6.5 0 1 1 9 0'}),h('path',{key:2,d:'M4.7 18.2a10.4 10.4 0 1 1 14.6 0'}),h('path',{key:3,d:'M12 14.2l4.6 5.6H7.4z'})],{fill:'none',strokeWidth:1.9})):
    h('div',{className:'mi-eq'+(pl?' on':''),'aria-hidden':true},h('i'),h('i'),h('i'),h('i'))),
  h('div',{className:'mi-sw'},

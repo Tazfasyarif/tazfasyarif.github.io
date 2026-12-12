@@ -191,3 +191,11 @@ html.app-open #nav{display:none}
  #app .pcard:hover .cv b,#app .pcard:hover .cv img{transform:none}
  #app .pcard:hover .go{background:rgba(255,255,255,.06);color:inherit;transform:none}
 }
+
+/* Status memuat untuk foto dan deskripsi produk */
+#app .media .main small.ld{display:inline-flex;align-items:center;gap:6px}
+#app .media .main small.ld::before{content:"";width:10px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+#app .skl{display:block;height:.95em;margin:.55em 0;border-radius:6px;background:linear-gradient(100deg,rgba(255,255,255,.06) 30%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.06) 70%) 0 0/200% 100%;animation:skm 1.5s linear infinite}
+#app .skl.s{width:58%}
+html.sl-idle #app .media .main small.ld,html.sl-idle #app .skl{display:none}
+@media(prefers-reduced-motion:reduce){#app .skl,#app .media .main small.ld::before{animation:none}}
