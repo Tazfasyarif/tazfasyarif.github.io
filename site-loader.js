@@ -4,6 +4,7 @@
    dipakai salinan terakhir yang sukses (localStorage), dan kalau belum ada, site-data.js sebagai cadangan awal. */
 (function(){
 'use strict';
+Array.prototype.forEach.call(document.querySelectorAll('link[data-sl-async]'),function(l){l.media='all'});
 var C=window.OWNER_CFG||{},S=C.supabase||{},T=S.table||'site_content',BASE=String(S.url||'').replace(/\/+$/,'');
 var IDC=['id','key','slug','name','pk'];
 function isSite(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&!!(o.profile||o.projects||o.skills)}
@@ -42,7 +43,7 @@ function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
 var JS=['projects-data.js?v=1','@site','script.js?v=23','catalog.js?v=3','comments.js?v=1','sidebar.js?v=17','music.js?v=7','skills.js?v=8','market.js?v=3','app.js?v=5','water.js?v=2'];
-var OWNER=['owner.css?v=11','owner.js?v=19'];
+var OWNER=['owner.css?v=11','owner.js?v=20'];
 /* done() jalan setelah semua script penting termuat. Dashboard owner (owner.js + owner.css, berat) TIDAK dimuat pada kunjungan biasa:
    baru diunduh saat alamat #/owner dibuka (langsung atau lewat tombol Masuk). */
 var ownerState=0;
