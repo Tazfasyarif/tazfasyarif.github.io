@@ -5,6 +5,7 @@ document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='I
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const IC={grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',music:'M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8.2 13.9L7 22l5-3 5 3-1.2-8.1',cert:'M7 3h10a2 2 0 0 1 2 2v14l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h4',cap:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',brief:'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',menu:'M4 6h16M4 12h16M4 18h16',x:'M6 6l12 12M18 6L6 18',check:'M5 13l4 4L19 7',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',git:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',key:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 11l-8 8v2h3v-2h2v-2h2l1-1',back:'M19 12H5M12 19l-7-7 7-7',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',dot:'M12 12h.01'};
+Object.assign(IC,{phone:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',tablet:'M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',laptop:'M4 5h16v11H4zM2 20h20',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',copy:'M9 9h11v11H9zM5 15V4h11',down:'M12 4v12M6 12l6 6 6-6M4 21h16'});
 const ic=(n,s=18)=>'<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';
 const SEC=[
  {id:'ringkas',t:'Ringkasan',i:'home',g:'Umum'},
@@ -106,7 +107,7 @@ const dbSave=async data=>{const D=O.db;if(!D||D.mode!=='row'||!D.idCol)throw Obj
  D.canon=canon(data)};
 const ghOff=()=>dbOn()&&!(CFG.supabase&&CFG.supabase.requireGithub);
 const startSb=()=>{gh.tok='';O.tok='sb';O.kind='sb';O.push=null;O.user=(O.sb&&O.sb.email)||'owner';O.locked=false;O.msg='';O.last=Date.now();O.warned=false;return enter()};
-const lockNow=reason=>{O.tok='';gh.tok='';SS.del('own-tok');sbOut();O.locked=true;O.msg=reason||'';O.view=sbOn()?'sblogin':'login';render()};
+const lockNow=reason=>{llEnd(llWhy(reason));O.tok='';gh.tok='';SS.del('own-tok');sbOut();O.locked=true;O.msg=reason||'';O.view=sbOn()?'sblogin':'login';render()};
 const doLogin=async(tok,remember)=>{tok=(tok||'').trim();if(!tok)throw new Error('Tempel token GitHub dulu.');gh.tok=tok;
  let info;try{info=await gh.req('/repos/'+CFG.repo)}catch(e){gh.tok='';
   if(e.status===401)throw new Error('Token tidak valid atau sudah kedaluwarsa.');
@@ -590,9 +591,9 @@ const ppAct=async(a,b,ev)=>{if(ev)ev.preventDefault();const P=O.data.projects||(
   finally{if(ok)toast(ok+' foto terupload. Klik Publish supaya tampil di situs.','ok');if(b.isConnected){b.disabled=false;lab.textContent=old}}}};
 
 const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check':'alert',15)+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></li>';
- return head('Pengaturan','Sesi, keamanan, dan data.')+'<div class="o-cols">'+
+ return head('Pengaturan','Sesi, riwayat login, keamanan, dan data.')+'<div class="o-cols">'+
  card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+(O.kind==='sb'?'<dt>Data</dt><dd>Database Supabase (tabel '+esc(DBT())+')</dd><dt>File</dt><dd>Supabase Storage (bucket '+esc(STB())+')</dd>':'<dt>Akun GitHub</dt><dd>'+esc(O.user)+'</dd><dt>Repo</dt><dd>'+esc(CFG.repo)+'</dd><dt>Branch</dt><dd>'+esc(CFG.branch)+'</dd><dt>Jenis token</dt><dd>'+(O.kind==='fine'?'Fine-grained':O.kind==='classic'?'Classic':'Tidak dikenali')+'</dd>')+'<dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Sesi login</dt><dd>'+(SS.get(SBK)?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
- card('Keamanan','<ul class="o-ckl">'+(O.kind==='sb'?ok(true,'Tidak memakai token GitHub','Penulisan lewat login Supabase; RLS database hanya mengizinkan email owner.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)'):ok(O.kind==='fine','Token fine-grained',O.kind==='fine'?'Hanya untuk repo yang dipilih.':'Classic token punya akses lebih luas. Disarankan ganti ke fine-grained.')+ok(O.push!==false,'Izin tulis ke repo',O.push===null?'Tidak bisa diverifikasi, akan dicek saat Publish.':'Contents: Read and write terdeteksi.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Token tidak ada di kode atau repo','Hanya dikirim ke api.github.com.'))+'</ul>')+'</div>'+
+ card('Keamanan','<ul class="o-ckl">'+(O.kind==='sb'?ok(true,'Tidak memakai token GitHub','Penulisan lewat login Supabase; RLS database hanya mengizinkan email owner.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)'):ok(O.kind==='fine','Token fine-grained',O.kind==='fine'?'Hanya untuk repo yang dipilih.':'Classic token punya akses lebih luas. Disarankan ganti ke fine-grained.')+ok(O.push!==false,'Izin tulis ke repo',O.push===null?'Tidak bisa diverifikasi, akan dicek saat Publish.':'Contents: Read and write terdeteksi.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Token tidak ada di kode atau repo','Hanya dikirim ke api.github.com.'))+'</ul>')+'</div>'+llBox()+
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='supabase'?'Database Supabase: tabel '+esc(DBT())+' (cadangan: '+esc(CFG.dataFile)+' di GitHub)':O.src==='github'?'GitHub: '+esc(CFG.dataFile):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari GitHub</button><a class="o-btn g" href="https://github.com/'+esc(CFG.repo)+'" target="_blank" rel="noopener noreferrer">'+ic('ext',16)+'Buka repo</a></div>')+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
@@ -645,13 +646,151 @@ const mkAct=async(a,b)=>{
  const m=mkEnsure(),L=m.symbols,i=+b.dataset.i;
  if(a==='mk-del'){if(L.length<=1){toast('Minimal 1 pasar.','warn');return}L.splice(i,1)}
  else if(a==='mk-up'||a==='mk-dn'){const j=a==='mk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t}
- view(true);touched()};
+ view(true);touched()};const LL={rows:[],busy:false,err:'',miss:false,flt:'all',lim:100,more:false,t:0,sid:'',on:false,dev:null,geo:null,devP:null,geoP:null};
+const LLT=()=>(CFG.supabase&&CFG.supabase.logTable)||'login_log';
+const rid=()=>(self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+const llSid=()=>{if(LL.sid)return LL.sid;let s=SS.get('own-sid');if(!s){s=rid();SS.set('own-sid',s)}return LL.sid=s};
+const llMiss=e=>{if(e&&(e.status===404||e.code==='42P01'||e.code==='PGRST205'||/login_log|schema cache|does not exist/i.test(e.message||''))){LL.miss=true;LL.err=''}else LL.err=(e&&e.message)||'Gagal memuat riwayat'};
+const llReq=async(method,q,body,o,retry)=>{o=o||{};const sb=CFG.supabase,h={'apikey':sb.anonKey,'Content-Type':'application/json'};
+ if(!o.anon){if(!O.sb||!O.sb.at)throw Object.assign(new Error('Belum masuk'),{status:401});h.Authorization='Bearer '+O.sb.at}
+ if(o.prefer)h.Prefer=o.prefer;
+ let r,j=null;
+ try{r=await fetch(String(sb.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(LLT())+(q||''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!o.keep})}catch(e){throw new Error('Tidak bisa menghubungi server.')}
+ try{j=await r.json()}catch(e){}
+ if(r.status===401&&!o.anon&&!retry&&O.sb&&O.sb.rt){await sbRefresh(O.sb.rt);return llReq(method,q,body,o,true)}
+ if(!r.ok){const e=new Error((j&&(j.message||j.hint))||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
+ return j};
+
+const llUA=(ua,h)=>{const m=re=>{const x=ua.match(re);return x?x[1]:''};let b='Browser',v='',os='Tidak diketahui',ov='',type='Desktop/Laptop',model='';
+ if(/Edg(?:e|A|iOS)?\//.test(ua)){b='Edge';v=m(/Edg(?:e|A|iOS)?\/([\d.]+)/)}
+ else if(/OPR\/|Opera/.test(ua)){b='Opera';v=m(/(?:OPR|Opera)\/([\d.]+)/)}
+ else if(/SamsungBrowser\//.test(ua)){b='Samsung Internet';v=m(/SamsungBrowser\/([\d.]+)/)}
+ else if(/Firefox\/|FxiOS\//.test(ua)){b='Firefox';v=m(/(?:Firefox|FxiOS)\/([\d.]+)/)}
+ else if(/CriOS\//.test(ua)){b='Chrome (iOS)';v=m(/CriOS\/([\d.]+)/)}
+ else if(/Chrome\//.test(ua)){b=navigator.brave?'Brave':'Chrome';v=m(/Chrome\/([\d.]+)/)}
+ else if(/Safari\//.test(ua)){b='Safari';v=m(/Version\/([\d.]+)/)}
+ if(/; wv\)/.test(ua))b+=' (WebView)';
+ if(/Windows NT/.test(ua)){os='Windows';const n=m(/Windows NT ([\d.]+)/);ov=({'10.0':'10/11','6.3':'8.1','6.2':'8','6.1':'7'})[n]||n;const pv=parseInt(h&&h.platformVersion,10);if(pv>=13)ov='11';else if(pv>0)ov='10'}
+ else if(/Android/.test(ua)){os='Android';ov=m(/Android ([\d.]+)/);type=/Mobile/.test(ua)?'Ponsel':'Tablet';model=m(/Android [\d.]+; ([^;)]+?)(?: Build|\)|;)/);if(model==='K')model=''}
+ else if(/iPhone|iPod/.test(ua)){os='iOS';ov=m(/OS ([\d_]+)/).replace(/_/g,'.');type='Ponsel';model='iPhone'}
+ else if(/iPad/.test(ua)){os='iPadOS';ov=m(/OS ([\d_]+)/).replace(/_/g,'.');type='Tablet';model='iPad'}
+ else if(/Mac OS X/.test(ua)){os='macOS';ov=m(/Mac OS X ([\d_.]+)/).replace(/_/g,'.');if((navigator.maxTouchPoints||0)>1){os='iPadOS';type='Tablet';model='iPad'}else if(h&&h.platformVersion)ov=h.platformVersion}
+ else if(/CrOS/.test(ua))os='ChromeOS';
+ else if(/Linux/.test(ua))os='Linux';
+ if(h&&h.model)model=h.model;
+ return {b,v,os,ov,type,model}};
+const llDev=()=>LL.devP||(LL.devP=(async()=>{const n=navigator,ua=n.userAgent||'';let h={};
+ try{if(n.userAgentData&&n.userAgentData.getHighEntropyValues)h=await n.userAgentData.getHighEntropyValues(['platformVersion','model','architecture','bitness'])||{}}catch(e){}
+ const p=llUA(ua,h),c=n.connection||{},sc=screen||{};let did='';
+ try{did=localStorage.getItem('own-did')||'';if(!did){did=rid();localStorage.setItem('own-did',did)}}catch(e){}
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ const off=-new Date().getTimezoneOffset(),sg=off<0?'-':'+';
+ return LL.dev={did,ua,browser:p.b,bv:p.v,os:p.os,ov:p.ov,type:p.type,model:p.model,
+  arch:[h.architecture,h.bitness&&h.bitness+'-bit'].filter(Boolean).join(' '),plat:(n.userAgentData&&n.userAgentData.platform)||n.platform||'',
+  lang:n.language||'',langs:(n.languages||[]).slice(0,6).join(', '),tz,tzo:'UTC'+sg+String(Math.floor(Math.abs(off)/60)).padStart(2,'0')+':'+String(Math.abs(off)%60).padStart(2,'0'),
+  screen:(sc.width||0)+'x'+(sc.height||0),view:innerWidth+'x'+innerHeight,dpr:window.devicePixelRatio||1,depth:sc.colorDepth||0,
+  cores:n.hardwareConcurrency||0,mem:n.deviceMemory||0,touch:n.maxTouchPoints||0,
+  net:c.effectiveType?(c.effectiveType+(c.downlink?' / '+c.downlink+' Mbps':'')+(c.rtt?' / '+c.rtt+' ms':'')+(c.saveData?' / hemat data':'')):'',
+  cookies:n.cookieEnabled?'aktif':'mati',dnt:n.doNotTrack||'',pdf:n.pdfViewerEnabled===false?'tidak':'',ref:document.referrer?new URL(document.referrer).origin:'',page:location.origin+location.pathname,
+  dark:matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'gelap':'terang'}})());
+const llGeo=()=>LL.geoP||(LL.geoP=(async()=>{if(CFG.loginGeo===false)return LL.geo={};
+ try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4500),r=await fetch('https://ipwho.is/',{signal:ac.signal,cache:'no-store'});clearTimeout(t);const j=await r.json();if(!j||j.success===false)return LL.geo={};
+  const cn=j.connection||{};return LL.geo={ip:j.ip,country:j.country,cc:j.country_code,region:j.region,city:j.city,isp:cn.isp||cn.org,asn:cn.asn,tz:j.timezone&&j.timezone.id,lat:j.latitude,lon:j.longitude,type:j.type}}catch(e){return LL.geo={}}})());
+const llBody=async(status,method,reason)=>{const [d,g]=await Promise.all([llDev(),llGeo()]),info=Object.assign({},d);delete info.ua;delete info.did;
+ Object.assign(info,{geo_ip:g.ip,geo_cc:g.cc,geo_asn:g.asn,geo_tz:g.tz,geo_lat:g.lat,geo_lon:g.lon,geo_type:g.type});if(reason)info.reason=reason;
+ Object.keys(info).forEach(k=>{if(info[k]===undefined||info[k]===''||info[k]===0&&k!=='touch')delete info[k]});
+ return {session_id:llSid(),status,event:status==='ok'?'login':'failed',method,browser:d.browser+(d.bv?' '+d.bv.split('.')[0]:''),os:d.os+(d.ov?' '+d.ov:''),device_type:d.type,device_model:d.model||null,device_id:d.did,ua:d.ua,
+  country:g.country||null,region:g.region||null,city:g.city||null,isp:g.isp||null,info}};
+const llStart=async method=>{if(!O.sb)return;LL.geoP=null;LL.sid='';SS.del('own-sid');
+ try{const b=await llBody('ok',method);b.email=O.sb.email;await llReq('POST','',b,{prefer:'return=minimal'});LL.on=true;LL.t=0;LL.miss=false}catch(e){llMiss(e)}};
+const llFail=async(email,why)=>{if(!sbOn())return;try{LL.geoP=null;const sid=rid(),b=await llBody('failed','Email + sandi',why);b.session_id=sid;b.email=String(email||'').trim().slice(0,120);await llReq('POST','',b,{anon:true,prefer:'return=minimal'})}catch(e){llMiss(e)}};
+const llMethod=async m=>{try{await LL.p}catch(e){}if(!LL.on||!O.sb)return;try{await llReq('PATCH','?session_id=eq.'+encodeURIComponent(LL.sid)+'&status=eq.ok',{method:m},{prefer:'return=minimal'})}catch(e){}};
+const llResume=async()=>{if(!O.sb)return;const sid=llSid();
+ try{const r=await llReq('PATCH','?session_id=eq.'+encodeURIComponent(sid)+'&status=eq.ok&ended_at=is.null&select=id,revoked_at',{last_seen:new Date().toISOString()},{prefer:'return=representation'});
+  if(Array.isArray(r)&&r.length){LL.on=true;LL.miss=false;if(r[0].revoked_at)lockNow('Sesi ini diakhiri dari perangkat lain.');return}
+  await llStart('Sesi tersimpan (muat ulang)')}catch(e){llMiss(e)}};
+const llWhy=t=>/diakhiri/i.test(t||'')?'revoked':/otomatis/i.test(t||'')?'idle':/ditolak|berakhir|kedaluwarsa/i.test(t||'')?'expired':'lock';
+const llEnd=reason=>{if(!LL.on||!O.sb)return;LL.on=false;const sid=LL.sid;LL.sid='';SS.del('own-sid');
+ llReq('PATCH','?session_id=eq.'+encodeURIComponent(sid)+'&ended_at=is.null',{ended_at:new Date().toISOString(),end_reason:reason},{prefer:'return=minimal',keep:true}).catch(()=>{})};
+const llBeat=async()=>{if(!LL.on||!O.sb||O.view!=='shell')return;
+ try{const r=await llReq('PATCH','?session_id=eq.'+encodeURIComponent(LL.sid)+'&status=eq.ok&select=revoked_at',{last_seen:new Date().toISOString()},{prefer:'return=representation'});
+  if(Array.isArray(r)&&r[0]&&r[0].revoked_at){lockNow('Sesi ini diakhiri dari perangkat lain.');return}
+  if(O.sec==='setelan'&&!root.querySelector('.o-modal'))llLoad(true)}catch(e){}};
+const llLoad=async force=>{if(LL.busy||!O.sb)return;if(!force&&LL.t&&Date.now()-LL.t<15000)return;LL.busy=true;llPaint();
+ try{const r=await llReq('GET','?select=*&order=created_at.desc&limit='+(LL.lim+1));LL.more=r.length>LL.lim;LL.rows=r.slice(0,LL.lim);LL.err='';LL.miss=false;LL.t=Date.now()}catch(e){llMiss(e)}
+ if(!LL.err&&!LL.miss&&!LL.on&&O.sb&&!LL.boot){LL.boot=true;await llStart('Sesi berjalan (riwayat baru aktif)');if(LL.on){try{const r=await llReq('GET','?select=*&order=created_at.desc&limit='+(LL.lim+1));LL.more=r.length>LL.lim;LL.rows=r.slice(0,LL.lim)}catch(e){}}}
+ LL.busy=false;llPaint()};
+const llPaint=()=>{const b=root.querySelector('#llBox');if(b)b.innerHTML=llInner()};
+
+const fdt=i=>i?new Date(i).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}):'';
+const fdur=ms=>{let s=Math.max(0,ms/1000);if(s<60)return Math.round(s)+' dtk';const m=s/60;if(m<60)return Math.round(m)+' mnt';const h=m/60;if(h<24)return Math.floor(h)+' j '+Math.round(m%60)+' mnt';return Math.floor(h/24)+' hr '+Math.round(h%24)+' j'};
+const LLWHY={logout:'Keluar manual',lock:'Dikunci manual',idle:'Terkunci otomatis (tanpa aktivitas)',revoked:'Diakhiri dari perangkat lain',expired:'Sesi kedaluwarsa atau ditolak',global:'Keluar dari semua perangkat'};
+const llAct_=r=>r.status==='ok'&&!r.ended_at&&!r.revoked_at&&Date.now()-new Date(r.last_seen||r.created_at)<240000;
+const llIco=r=>r.status==='failed'?'alert':r.device_type==='Ponsel'?'phone':r.device_type==='Tablet'?'tablet':'laptop';
+const llPlace=r=>[r.city,r.region,r.country].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');
+const llTitle=r=>(r.browser||'Browser tidak dikenal')+' · '+(r.os||'OS tidak dikenal');
+const llKv=(rows)=>{const o=rows.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='').map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>');return o.length?'<dl class="o-kv ll-kv">'+o.join('')+'</dl>':''};
+const llSec=(t,body)=>body?'<div class="ll-sec"><h4>'+esc(t)+'</h4>'+body+'</div>':'';
+const llDetail=(r,i)=>{const f=r.info||{},ls=r.last_seen||r.created_at,end=r.ended_at?new Date(r.ended_at):null,dMs=(end||new Date(ls))-new Date(r.created_at);
+ const ipDiff=f.geo_ip&&r.ip&&f.geo_ip!==r.ip;
+ return llSec('Waktu',llKv([['Login',fdt(r.created_at)],['Aktif terakhir',r.status==='ok'?fdt(ls):''],['Berakhir',end?fdt(r.ended_at):(r.status==='ok'?(llAct_(r)?'Masih aktif':'Tidak ada sinyal sejak aktif terakhir'):'')],['Alasan berakhir',end||r.revoked_at?(LLWHY[r.end_reason]||r.end_reason||LLWHY.revoked):''],['Diakhiri paksa',r.revoked_at?fdt(r.revoked_at):''],['Lama sesi',r.status==='ok'?fdur(dMs):'']]))+
+ llSec('Jaringan dan lokasi',llKv([['Alamat IP (server)',r.ip],['Alamat IP (lookup)',ipDiff?f.geo_ip:''],['Rantai proxy',r.ip_chain&&r.ip_chain!==r.ip?r.ip_chain:''],['Lokasi',llPlace(r)],['Penyedia (ISP)',r.isp],['ASN',f.geo_asn?'AS'+f.geo_asn:''],['Jenis IP',f.geo_type],['Koordinat perkiraan',f.geo_lat!=null&&f.geo_lon!=null?(+f.geo_lat).toFixed(2)+', '+(+f.geo_lon).toFixed(2):''],['Zona waktu IP',f.geo_tz],['Zona waktu perangkat',f.tz?f.tz+(f.tzo?' ('+f.tzo+')':''):''],['Koneksi',f.net]]))+
+ llSec('Perangkat',llKv([['Jenis',r.device_type],['Model',r.device_model],['Sistem operasi',r.os],['Platform',f.plat],['Arsitektur',f.arch],['CPU (thread)',f.cores],['RAM perkiraan',f.mem?f.mem+' GB':''],['Layar',f.screen?f.screen+(f.dpr?' @'+f.dpr+'x':'')+(f.depth?' · '+f.depth+' bit':''):''],['Sentuh',f.touch!=null?(f.touch>0?'Ya ('+f.touch+' titik)':'Tidak'):''],['ID perangkat',r.device_id?r.device_id.slice(0,8)+'…':'']]))+
+ llSec('Browser',llKv([['Browser',r.browser],['Bahasa',f.lang],['Daftar bahasa',f.langs],['Tema',f.dark],['Jendela',f.view],['Cookie',f.cookies],['Do Not Track',f.dnt],['Halaman',f.page],['Asal tautan',f.ref]]))+
+ llSec('Sesi dan keamanan',llKv([['Metode',r.method],['Email',r.email],['Hasil',r.status==='ok'?'Berhasil':'Gagal'],['Alasan gagal',f.reason],['ID sesi',r.session_id?r.session_id.slice(0,8)+'…':''],['User-Agent browser',r.ua],['User-Agent server',f.server_ua&&f.server_ua!==r.ua?f.server_ua:'']]))};
+const llBadges=(r,i,all)=>{const L=[];const cur=r.session_id===LL.sid&&r.status==='ok'&&!r.ended_at;
+ if(cur)L.push('<em class="ll-b in">Perangkat ini</em>');else if(llAct_(r))L.push('<em class="ll-b ok">Aktif</em>');
+ if(r.status==='failed')L.push('<em class="ll-b er">Gagal</em>');
+ else{const e=all.slice(i+1).filter(x=>x.status==='ok');if(e.length){if(r.device_id&&!e.some(x=>x.device_id===r.device_id))L.push('<em class="ll-b wr">Perangkat baru</em>');if(r.ip&&!e.some(x=>x.ip===r.ip))L.push('<em class="ll-b wr">IP baru</em>')}}
+ if(r.revoked_at)L.push('<em class="ll-b er">Diakhiri paksa</em>');
+ return L.join('')};
+const llItem=(r,i,all)=>{const id=String(r.id),when=r.status==='failed'?'Percobaan gagal':(llAct_(r)?'Aktif sekarang':r.ended_at?'Selesai '+rel(r.ended_at):'Terakhir aktif '+rel(r.last_seen||r.created_at));
+ return '<details class="ll-i'+(r.status==='failed'?' f':'')+'" data-ok="l'+esc(id)+'"'+(O.open['l'+id]?' open':'')+'><summary><span class="ll-ic">'+ic(llIco(r),18)+'</span><span class="ll-m"><b>'+esc(r.status==='failed'?(r.email||'Email tidak diisi'):llTitle(r))+'</b><small>'+esc([r.ip||'IP tidak terbaca',llPlace(r)].filter(Boolean).join(' · '))+'</small></span><span class="ll-r"><span class="ll-bs">'+llBadges(r,i,all)+'</span><small>'+esc(rel(r.created_at)||fdt(r.created_at))+' · '+esc(when)+'</small></span></summary><div class="ll-d">'+llDetail(r,i)+'</div></details>'};
+const llCurrent=()=>{const d=LL.dev,g=LL.geo||{};if(!d)return '<p class="o-mut ll-load">Membaca info perangkat…</p>';
+ return '<div class="ll-cur"><span class="ll-ic big">'+ic(d.type==='Ponsel'?'phone':d.type==='Tablet'?'tablet':'laptop',22)+'</span><div><b>'+esc(d.browser+(d.bv?' '+d.bv.split('.')[0]:'')+' · '+d.os+(d.ov?' '+d.ov:''))+'</b><small>'+esc([d.model,d.type,d.screen+' px',g.ip,[g.city,g.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))+'</small></div><em class="ll-b in">Perangkat ini</em></div>'};
+const llSetup=()=>'<div class="ll-setup">'+ic('shield',22)+'<div><h3>Aktifkan riwayat login</h3><p>Tabel <code>login_log</code> belum ada di Supabase. Cukup sekali: buka <b>Supabase, SQL Editor, New query</b>, klik <b>Salin SQL</b>, tempel, lalu <b>Run</b>. Setelah itu klik Segarkan, dan setiap login berikutnya langsung tercatat lengkap dengan IP dan perangkat.</p><div class="o-acts"><button type="button" class="o-btn" data-act="ll-sql">'+ic('copy',16)+'Salin SQL</button><button type="button" class="o-btn g" data-act="ll-r">'+ic('refresh',16)+'Segarkan</button></div></div></div>';
+const llInner=()=>{
+ if(!O.sb)return '<div class="o-note">'+ic('shield',16)+'<span>Riwayat login butuh login lewat Supabase (email dan sandi). Sesi ini memakai token GitHub saja, jadi belum ada yang dicatat.</span></div>';
+ const R=LL.rows,N=Date.now(),d30=N-30*864e5,ok=R.filter(r=>r.status==='ok'),fl=R.filter(r=>r.status==='failed'),act=R.filter(llAct_);
+ const uniq=(A,k)=>new Set(A.map(x=>x[k]).filter(Boolean)).size;
+ const st=(n,l,c)=>'<div class="ll-st'+(c?' '+c:'')+'"><b>'+n+'</b><span>'+l+'</span></div>';
+ const F=LL.flt,list=R.map((r,i)=>({r,i})).filter(x=>F==='all'?true:F==='ok'?x.r.status==='ok':F==='failed'?x.r.status==='failed':llAct_(x.r));
+ const chip=(v,t,n)=>'<button type="button" class="o-chip'+(F===v?' on':'')+'" data-act="ll-f" data-v="'+v+'">'+t+' <b>'+n+'</b></button>';
+ let h='<div class="ll-cw"><h3 class="ll-h">Perangkat ini</h3>'+llCurrent()+'</div>';
+ if(LL.miss)return h+llSetup();
+ if(LL.err)h+='<div class="o-note er">'+ic('alert',16)+'<span>'+esc(LL.err)+'</span></div>';
+ h+='<div class="ll-sts">'+st(act.length,'Sesi aktif',act.length>1?'wr':'ok')+st(ok.filter(r=>new Date(r.created_at)>d30).length,'Login 30 hari')+st(fl.filter(r=>new Date(r.created_at)>d30).length,'Gagal 30 hari',fl.some(r=>new Date(r.created_at)>d30)?'er':'')+st(uniq(ok,'device_id'),'Perangkat')+st(uniq(ok,'ip'),'Alamat IP')+'</div>';
+ if(act.length){h+='<h3 class="ll-h">Sesi aktif ('+act.length+')</h3><div class="ll-act">'+act.map(r=>{const cur=r.session_id===LL.sid;return '<div class="ll-s"><span class="ll-ic big">'+ic(llIco(r),22)+'</span><div class="ll-sm"><b>'+esc(llTitle(r))+(cur?' <em class="ll-b in">Perangkat ini</em>':'')+'</b><small>'+esc([r.device_model,r.ip,llPlace(r),r.isp].filter(Boolean).join(' · '))+'</small><small>Login '+esc(fdt(r.created_at))+' · aktif '+esc(rel(r.last_seen))+' · '+esc(fdur(new Date(r.last_seen)-new Date(r.created_at)))+'</small></div>'+(cur?'':'<button type="button" class="o-btn dng sm" data-act="ll-kill" data-id="'+esc(r.id)+'">Akhiri sesi</button>')+'</div>'}).join('')+'</div>'}
+ h+='<div class="ll-bar"><h3 class="ll-h">Riwayat login</h3><div class="ll-ch">'+chip('all','Semua',R.length)+chip('act','Aktif',act.length)+chip('ok','Berhasil',ok.length)+chip('failed','Gagal',fl.length)+'</div></div>';
+ h+=LL.busy&&!R.length?'<p class="o-mut ll-load">Memuat riwayat…</p>':list.length?'<div class="ll-list">'+list.map(x=>llItem(x.r,x.i,R)).join('')+'</div>':'<div class="o-empty">'+ic('shield',26)+'<b>'+(R.length?'Tidak ada data untuk filter ini.':'Belum ada riwayat. Login berikutnya akan muncul di sini.')+'</b></div>';
+ if(LL.more)h+='<div class="o-acts ll-mo"><button type="button" class="o-btn g" data-act="ll-more">Muat 100 lagi</button></div>';
+ h+='<div class="o-acts ll-ft"><button type="button" class="o-btn g sm" data-act="ll-r"'+(LL.busy?' disabled':'')+'>'+ic('refresh',15)+(LL.busy?'Memuat…':'Segarkan')+'</button><button type="button" class="o-btn g sm" data-act="ll-json">'+ic('down',15)+'Unduh JSON</button><button type="button" class="o-btn g sm" data-act="ll-dlf">'+ic('trash',15)+'Hapus yang gagal</button><button type="button" class="o-btn g sm" data-act="ll-dlo">'+ic('trash',15)+'Hapus lebih dari 90 hari</button><button type="button" class="o-btn dng sm" data-act="ll-all">'+ic('out',15)+'Keluar dari semua perangkat</button></div>';
+ h+='<p class="ll-fn">IP dicatat oleh server saat login, jadi tidak bisa dipalsukan dari browser. Lokasi dan ISP adalah perkiraan dari alamat IP. Sesi dianggap aktif kalau ada sinyal dalam 4 menit terakhir. Tombol Akhiri sesi bekerja saat perangkat itu memeriksa status (sekitar 1 menit sekali).</p>';
+ return h};
+const llBox=()=>card('Riwayat login','<div id="llBox" class="ll-box">'+llInner()+'</div>','ll-card');
+const llAct=async(a,b)=>{
+ if(a==='ll-f'){LL.flt=b.dataset.v;llPaint();return}
+ if(a==='ll-r'){await llLoad(true);if(!LL.err&&!LL.miss)toast('Riwayat diperbarui','ok');return}
+ if(a==='ll-more'){LL.lim+=100;await llLoad(true);return}
+ if(a==='ll-sql'){try{const t=await (await fetch('supabase-login-log.sql',{cache:'no-store'})).text();await navigator.clipboard.writeText(t);toast('SQL disalin. Tempel di Supabase SQL Editor lalu Run.','ok')}catch(e){toast('Gagal menyalin. Buka file supabase-login-log.sql di repo dan salin manual.','err')}return}
+ if(a==='ll-json'){const x=new Blob([JSON.stringify(LL.rows,null,2)],{type:'application/json'}),u=URL.createObjectURL(x),l=document.createElement('a');l.href=u;l.download='riwayat-login-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+ if(a==='ll-kill'){if(!await ask('Akhiri sesi ini?','Perangkat itu terkunci paling lambat sekitar 1 menit, saat dia memeriksa status. Kalau tabnya sudah ditutup, sesi hanya ditandai berakhir.','Akhiri',true))return;
+  try{await llReq('PATCH','?id=eq.'+encodeURIComponent(b.dataset.id),{revoked_at:new Date().toISOString()},{prefer:'return=minimal'});toast('Sesi ditandai berakhir','ok');llLoad(true)}catch(e){toast('Gagal: '+e.message,'err')}return}
+ if(a==='ll-dlf'){if(!await ask('Hapus riwayat gagal?','Semua catatan percobaan login yang gagal dihapus permanen.','Hapus',true))return;
+  try{await llReq('DELETE','?status=eq.failed',null,{prefer:'return=minimal'});toast('Riwayat gagal dihapus','ok');llLoad(true)}catch(e){toast('Gagal: '+e.message,'err')}return}
+ if(a==='ll-dlo'){if(!await ask('Hapus riwayat lama?','Catatan yang lebih dari 90 hari dihapus permanen. Sesi yang sedang berjalan tidak ikut dihapus.','Hapus',true))return;
+  try{await llReq('DELETE','?created_at=lt.'+encodeURIComponent(new Date(Date.now()-90*864e5).toISOString())+'&session_id=neq.'+encodeURIComponent(LL.sid),null,{prefer:'return=minimal'});toast('Riwayat lama dihapus','ok');llLoad(true)}catch(e){toast('Gagal: '+e.message,'err')}return}
+ if(a==='ll-all'){if(!await ask('Keluar dari semua perangkat?','Semua sesi (termasuk ini) diakhiri dan token login di semua perangkat dicabut. Kamu perlu login lagi di sini.','Keluar semua',true))return;
+  try{await llReq('PATCH','?status=eq.ok&revoked_at=is.null',{revoked_at:new Date().toISOString()},{prefer:'return=minimal'})}catch(e){}
+  llEnd('global');try{await fetch(sbU('logout?scope=global'),{method:'POST',headers:sbH({'Authorization':'Bearer '+O.sb.at})})}catch(e){}
+  lockNow('Keluar dari semua perangkat. Masuk lagi untuk melanjutkan.')}};
+
 const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,katalog:vCat,market:vMarket,galeri:vList('gallery'),musik:vList('music'),certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
 
 const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=dirty();c.className='o-chip'+(O.busy?'':(d?' warn':' ok'));c.innerHTML='<i></i>'+(O.busy?'Menyimpan...':d?'Ada perubahan':'Tersimpan');
  root.querySelectorAll('[data-act=discard]').forEach(b=>{b.disabled=!d||O.busy});
  root.querySelectorAll('[data-act=publish]').forEach(b=>{b.disabled=!d||O.busy||O.push===false;b.title=O.push===false?'Token tidak punya izin tulis':O.kind==='sb'?'Publish (Ctrl S)':'Publish ke GitHub (Ctrl S)'})};
-const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=(VIEWS[O.sec]||vRingkas)();v.classList.remove('o-v');void v.offsetWidth;v.classList.add('o-v');const m=root.querySelector('#oMain');if(m&&!keep){m.scrollTop=0}pRefresh();saveChip();
+const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=(VIEWS[O.sec]||vRingkas)();v.classList.remove('o-v');void v.offsetWidth;v.classList.add('o-v');const m=root.querySelector('#oMain');if(m&&!keep){m.scrollTop=0}pRefresh();saveChip();if(O.sec==='setelan'){llDev().then(()=>llGeo()).then(llPaint);llLoad()}
  document.title=secOf(O.sec).t+' · Owner | '+document.title.replace(/^.*?·\s*Owner\s*\|\s*/,'').replace(/^.*\|\s*/,'')};
 const render=()=>{if(O.view==='sblogin'){root.innerHTML=vSbLogin();const t=root.querySelector('#sbEm');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='login'){root.innerHTML=vLogin();const t=root.querySelector('#oTok');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='loading')root.innerHTML=vLoading();else{root.innerHTML=vShell();view()}};
 
@@ -667,12 +806,12 @@ const palette=()=>{if(O.view!=='shell'||root.querySelector('.o-pal'))return;
  document.addEventListener('keydown',kd,true);root.appendChild(d);draw();requestAnimationFrame(()=>{d.classList.add('in');inp.focus()})};
 
 const reload=async()=>{if(dirty()&&!await ask('Muat ulang data?','Perubahan yang belum disimpan akan dibuang.','Muat ulang',true))return;clearDraft();O.data=null;O.view='loading';render();try{await Promise.all([loadData(),loadCommits()]);O.view='shell';render();toast('Data dimuat ulang dari GitHub','ok')}catch(e){if(e.status===401){lockNow('Token ditolak GitHub. Masuk lagi.');return}O.view='shell';render();toast('Gagal memuat: '+e.message,'err')}};
-const logout=async()=>{if(dirty()&&!await ask('Keluar sekarang?','Ada perubahan yang belum disimpan dan akan hilang.','Keluar',true))return;clearDraft();O.tok='';gh.tok='';O.data=null;O.orig='';SS.del('own-tok');sbOut();O.msg='';O.view=sbOn()?'sblogin':'login';render();toast('Anda sudah keluar')};
+const logout=async()=>{if(dirty()&&!await ask('Keluar sekarang?','Ada perubahan yang belum disimpan dan akan hilang.','Keluar',true))return;clearDraft();llEnd('logout');O.tok='';gh.tok='';O.data=null;O.orig='';SS.del('own-tok');sbOut();O.msg='';O.view=sbOn()?'sblogin':'login';render();toast('Anda sudah keluar')};
 const parse=()=>{const m=location.hash.match(/^#\/owner(?:\/([a-z]+))?\/?$/);return m?{sec:SEC.some(s=>s.id===m[1])?m[1]:'ringkas'}:null};
 const route=()=>{const r=parse();if(!r){close();return}open();O.sec=r.sec;navOpen=false;
  if(O.view==='shell'){const wrap=root.querySelector('.o-shell');wrap&&wrap.classList.remove('nav-open');root.querySelectorAll('.o-it').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/owner/'+O.sec));const c=root.querySelector('.o-crumb b');if(c)c.textContent=secOf(O.sec).t;view()}
  else if((O.view==='login'||O.view==='sblogin')&&sbOn()&&!O.sb){const r0=SS.get(SBK);
-  if(r0&&!O.locked){O.view='loading';render();sbRefresh(r0).then(()=>{O.view='login';route()}).catch(()=>{SS.del(SBK);O.view='sblogin';O.msg='Sesi berakhir. Masuk lagi.';render()})}
+  if(r0&&!O.locked){O.view='loading';render();sbRefresh(r0).then(()=>{llResume();O.view='login';route()}).catch(()=>{SS.del(SBK);O.view='sblogin';O.msg='Sesi berakhir. Masuk lagi.';render()})}
   else{O.view='sblogin';render()}}
  else if(O.view==='login'&&!O.tok){if(ghOff()&&O.sb){startSb();return}const s=SS.get('own-tok');if(s&&!O.locked){O.view='loading';render();doLogin(s,true).then(enter).catch(e=>{SS.del('own-tok');O.view='login';O.msg=e.message;render()})}else render()}};
 
@@ -691,14 +830,15 @@ const bind=()=>{
   else if(a==='lk-up'||a==='lk-dn'){const L=O.data.links,i=+b.dataset.i,j=a==='lk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
   else if(/^(pj|pr)-/.test(a)||a==='pp-gal')ppAct(a,b,e);
   else if(a==='ic-pick')icPick(b);
+  else if(a.indexOf('ll-')===0)llAct(a,b);
   else if(a==='menu'){navOpen=!navOpen;const w=root.querySelector('.o-shell');w&&w.classList.toggle('nav-open',navOpen)}
   else if(a==='nav'){navOpen=false}
   else if(a==='peek-sb'){const i=root.querySelector('#sbPw');if(i){i.type=i.type==='password'?'text':'password'}}
   else if(a==='peek'){const i=root.querySelector('#oTok');if(i){i.type=i.type==='password'?'text':'password'}}});
  root.addEventListener('submit',async e=>{if(e.target.id!=='sbForm')return;e.preventDefault();const btn=root.querySelector('#sbGo'),err=root.querySelector('#sbErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
-  try{await sbLogin(root.querySelector('#sbEm').value,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);O.msg='';O.locked=false;O.view='login';route()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
+  try{const em=root.querySelector('#sbEm').value;await sbLogin(em,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);LL.p=llStart('Email + sandi');O.msg='';O.locked=false;O.view='login';route()}catch(ex){llFail(root.querySelector('#sbEm')&&root.querySelector('#sbEm').value,ex.message);err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
  root.addEventListener('submit',async e=>{if(e.target.id!=='oForm')return;e.preventDefault();const btn=root.querySelector('#oGo'),err=root.querySelector('#oErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
-  try{await doLogin(root.querySelector('#oTok').value,root.querySelector('#oRem').checked);await enter()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
+  try{await doLogin(root.querySelector('#oTok').value,root.querySelector('#oRem').checked);llMethod('Email + sandi + token GitHub');await enter()}catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
  root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.cq!=null){CATUI.q=t.value;catApply()}else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
  root.addEventListener('error',e=>{const t=e.target,f=t&&t.tagName==='IMG'&&t.closest('figure[data-pv]');if(f)f.classList.add('miss');const r=t&&t.tagName==='IMG'&&t.closest('.o-rth');if(r){const h=t.parentElement;h.classList.add('miss');h.innerHTML='<b>!</b>';h.title='File gambar tidak ditemukan'}},true);
  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mkNew'){e.preventDefault();const b=root.querySelector('[data-act="mk-add"]');if(b&&!b.disabled)mkAct('mk-add',b)}});
@@ -707,6 +847,6 @@ const bind=()=>{
  document.addEventListener('keydown',e=>{if(!isOpen)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();palette()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();publish()}else if(e.key==='Escape'&&navOpen&&!root.querySelector('.o-modal')){navOpen=false;const w=root.querySelector('.o-shell');w&&w.classList.remove('nav-open')}},true);
  addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})};
 
-const init=()=>{try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();startIdle();window.OWNX={isOpen:()=>isOpen,exit,open:()=>{location.hash='#/owner'}};if(parse())route()};
+const init=()=>{try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();startIdle();setInterval(llBeat,60000);window.OWNX={isOpen:()=>isOpen,exit,open:()=>{location.hash='#/owner'}};if(parse())route()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
