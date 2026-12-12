@@ -646,7 +646,7 @@ const mkAct=async(a,b)=>{
  const m=mkEnsure(),L=m.symbols,i=+b.dataset.i;
  if(a==='mk-del'){if(L.length<=1){toast('Minimal 1 pasar.','warn');return}L.splice(i,1)}
  else if(a==='mk-up'||a==='mk-dn'){const j=a==='mk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t}
- view(true);touched()};const LL={rows:[],busy:false,err:'',miss:false,flt:'all',lim:100,more:false,t:0,sid:'',on:false,dev:null,geo:null,devP:null,geoP:null};
+ view(true);touched()};const LL={ipd:{},rows:[],busy:false,err:'',miss:false,flt:'all',lim:100,more:false,t:0,sid:'',on:false,dev:null,geo:null,devP:null,geoP:null};
 const LLT=()=>(CFG.supabase&&CFG.supabase.logTable)||'login_log';
 const rid=()=>(self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);
 const llSid=()=>{if(LL.sid)return LL.sid;let s=SS.get('own-sid');if(!s){s=rid();SS.set('own-sid',s)}return LL.sid=s};
@@ -693,11 +693,21 @@ const llDev=()=>LL.devP||(LL.devP=(async()=>{const n=navigator,ua=n.userAgent||'
   net:c.effectiveType?(c.effectiveType+(c.downlink?' / '+c.downlink+' Mbps':'')+(c.rtt?' / '+c.rtt+' ms':'')+(c.saveData?' / hemat data':'')):'',
   cookies:n.cookieEnabled?'aktif':'mati',dnt:n.doNotTrack||'',pdf:n.pdfViewerEnabled===false?'tidak':'',ref:document.referrer?new URL(document.referrer).origin:'',page:location.origin+location.pathname,
   dark:matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'gelap':'terang'}})());
-const llGeo=()=>LL.geoP||(LL.geoP=(async()=>{if(CFG.loginGeo===false)return LL.geo={};
- try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4500),r=await fetch('https://ipwho.is/',{signal:ac.signal,cache:'no-store'});clearTimeout(t);const j=await r.json();if(!j||j.success===false)return LL.geo={};
-  const cn=j.connection||{};return LL.geo={ip:j.ip,country:j.country,cc:j.country_code,region:j.region,city:j.city,isp:cn.isp||cn.org,asn:cn.asn,tz:j.timezone&&j.timezone.id,lat:j.latitude,lon:j.longitude,type:j.type}}catch(e){return LL.geo={}}})());
+const IPC=(()=>{try{return JSON.parse(localStorage.getItem('own-ipc')||'{}')}catch(e){return {}}})();
+const ipSave=()=>{try{localStorage.setItem('own-ipc',JSON.stringify(IPC))}catch(e){}};
+const ipj=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);try{const r=await fetch(u,{signal:ac.signal,cache:'no-store'});return await r.json()}catch(e){return null}finally{clearTimeout(t)}};
+const ipLook=async ip=>{const c=ip&&IPC[ip];if(c&&Date.now()-c.t<6048e5)return c.d;
+ const [a,b]=await Promise.all([ipj('https://ipwho.is/'+(ip?encodeURIComponent(ip):'')),ipj('https://api.ipapi.is/'+(ip?'?q='+encodeURIComponent(ip):''))]),d={};
+ if(a&&a.success!==false&&a.ip){const cn=a.connection||{};Object.assign(d,{ip:a.ip,country:a.country,cc:a.country_code,region:a.region,city:a.city,isp:cn.isp||cn.org,asn:cn.asn,tz:a.timezone&&a.timezone.id,lat:a.latitude,lon:a.longitude,type:a.type})}
+ if(b&&b.ip&&!b.error){const l=b.location||{},co=b.company||{},as=b.asn||{};d.ip=d.ip||b.ip;d.country=d.country||l.country;d.cc=d.cc||l.country_code;d.region=d.region||l.state;d.city=d.city||l.city;d.tz=d.tz||l.timezone;if(d.lat==null&&l.latitude!=null){d.lat=l.latitude;d.lon=l.longitude}d.isp=d.isp||co.name||as.org;d.asn=d.asn||as.asn;d.vpn=!!b.is_vpn;d.proxy=!!b.is_proxy;d.tor=!!b.is_tor;d.dc=!!b.is_datacenter;d.net=co.type||'';d.vsvc=(b.vpn&&b.vpn.service)||''}
+ if(d.ip&&(d.country||d.vpn!=null)){IPC[d.ip]={t:Date.now(),d};ipSave()}
+ return d};
+const llGeo=()=>LL.geoP||(LL.geoP=CFG.loginGeo===false?Promise.resolve(LL.geo={}):ipLook('').then(d=>LL.geo=d,()=>LL.geo={}));
+const llMerge=r=>{const g=LL.ipd[r.ip];if(!g)return r;const o=Object.assign({},r);if(!(o.country&&o.country.length>2)&&g.country)o.country=g.country;o.city=o.city||g.city;o.region=o.region||g.region;o.isp=o.isp||g.isp;
+ o.info=Object.assign({},g.asn?{geo_asn:g.asn}:{},g.tz?{geo_tz:g.tz}:{},g.lat!=null?{geo_lat:g.lat,geo_lon:g.lon}:{},g.type?{geo_type:g.type}:{},g.vpn!=null?{geo_vpn:g.vpn,geo_proxy:g.proxy,geo_tor:g.tor,geo_dc:g.dc,geo_net:g.net,geo_vsvc:g.vsvc}:{},r.info||{});return o};
+const llEnrich=async()=>{const ips=[...new Set(LL.rows.map(r=>r.ip).filter(Boolean))].filter(ip=>!LL.ipd[ip]).slice(0,15);if(!ips.length)return;await Promise.all(ips.map(async ip=>{try{LL.ipd[ip]=await ipLook(ip)}catch(e){}}));llPaint()};
 const llBody=async(status,method,reason)=>{const [d,g]=await Promise.all([llDev(),llGeo()]),info=Object.assign({},d);delete info.ua;delete info.did;
- Object.assign(info,{geo_ip:g.ip,geo_cc:g.cc,geo_asn:g.asn,geo_tz:g.tz,geo_lat:g.lat,geo_lon:g.lon,geo_type:g.type});if(reason)info.reason=reason;
+ Object.assign(info,{geo_ip:g.ip,geo_cc:g.cc,geo_asn:g.asn,geo_tz:g.tz,geo_lat:g.lat,geo_lon:g.lon,geo_type:g.type,geo_vpn:g.vpn,geo_proxy:g.proxy,geo_tor:g.tor,geo_dc:g.dc,geo_net:g.net,geo_vsvc:g.vsvc});if(reason)info.reason=reason;
  Object.keys(info).forEach(k=>{if(info[k]===undefined||info[k]===''||info[k]===0&&k!=='touch')delete info[k]});
  return {session_id:llSid(),status,event:status==='ok'?'login':'failed',method,browser:d.browser+(d.bv?' '+d.bv.split('.')[0]:''),os:d.os+(d.ov?' '+d.ov:''),device_type:d.type,device_model:d.model||null,device_id:d.did,ua:d.ua,
   country:g.country||null,region:g.region||null,city:g.city||null,isp:g.isp||null,info}};
@@ -719,7 +729,7 @@ const llBeat=async()=>{if(!LL.on||!O.sb||O.view!=='shell')return;
 const llLoad=async force=>{if(LL.busy||!O.sb)return;if(!force&&LL.t&&Date.now()-LL.t<15000)return;LL.busy=true;llPaint();
  try{const r=await llReq('GET','?select=*&order=created_at.desc&limit='+(LL.lim+1));LL.more=r.length>LL.lim;LL.rows=r.slice(0,LL.lim);LL.err='';LL.miss=false;LL.t=Date.now()}catch(e){llMiss(e)}
  if(!LL.err&&!LL.miss&&!LL.on&&O.sb&&!LL.boot){LL.boot=true;await llStart('Sesi berjalan (riwayat baru aktif)');if(LL.on){try{const r=await llReq('GET','?select=*&order=created_at.desc&limit='+(LL.lim+1));LL.more=r.length>LL.lim;LL.rows=r.slice(0,LL.lim)}catch(e){}}}
- LL.busy=false;llPaint()};
+ LL.busy=false;llPaint();llEnrich()};
 const llPaint=()=>{const b=root.querySelector('#llBox');if(b)b.innerHTML=llInner()};
 
 const fdt=i=>i?new Date(i).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}):'';
@@ -734,7 +744,7 @@ const llSec=(t,body)=>body?'<div class="ll-sec"><h4>'+esc(t)+'</h4>'+body+'</div
 const llDetail=(r,i)=>{const f=r.info||{},ls=r.last_seen||r.created_at,end=r.ended_at?new Date(r.ended_at):null,dMs=(end||new Date(ls))-new Date(r.created_at);
  const ipDiff=f.geo_ip&&r.ip&&f.geo_ip!==r.ip;
  return llSec('Waktu',llKv([['Login',fdt(r.created_at)],['Aktif terakhir',r.status==='ok'?fdt(ls):''],['Berakhir',end?fdt(r.ended_at):(r.status==='ok'?(llAct_(r)?'Masih aktif':'Tidak ada sinyal sejak aktif terakhir'):'')],['Alasan berakhir',end||r.revoked_at?(LLWHY[r.end_reason]||r.end_reason||LLWHY.revoked):''],['Diakhiri paksa',r.revoked_at?fdt(r.revoked_at):''],['Lama sesi',r.status==='ok'?fdur(dMs):'']]))+
- llSec('Jaringan dan lokasi',llKv([['Alamat IP (server)',r.ip],['Alamat IP (lookup)',ipDiff?f.geo_ip:''],['Rantai proxy',r.ip_chain&&r.ip_chain!==r.ip?r.ip_chain:''],['Lokasi',llPlace(r)],['Penyedia (ISP)',r.isp],['ASN',f.geo_asn?'AS'+f.geo_asn:''],['Jenis IP',f.geo_type],['Koordinat perkiraan',f.geo_lat!=null&&f.geo_lon!=null?(+f.geo_lat).toFixed(2)+', '+(+f.geo_lon).toFixed(2):''],['Zona waktu IP',f.geo_tz],['Zona waktu perangkat',f.tz?f.tz+(f.tzo?' ('+f.tzo+')':''):''],['Koneksi',f.net]]))+
+ llSec('Jaringan dan lokasi',llKv([['Alamat IP (server)',r.ip],['Alamat IP (lookup)',ipDiff?f.geo_ip:''],['Rantai proxy',r.ip_chain&&r.ip_chain!==r.ip?r.ip_chain:''],['Lokasi',llPlace(r)],['Penyedia (ISP)',r.isp],['ASN',f.geo_asn?'AS'+f.geo_asn:''],['Jenis IP',f.geo_type],['Koordinat perkiraan',f.geo_lat!=null&&f.geo_lon!=null?(+f.geo_lat).toFixed(2)+', '+(+f.geo_lon).toFixed(2):''],['VPN / proxy',f.geo_vpn||f.geo_proxy||f.geo_tor?'Terdeteksi'+(f.geo_vsvc?' ('+f.geo_vsvc+')':'')+(f.geo_tor?' · Tor':''):(f.geo_vpn===false?'Tidak terdeteksi':'')],['Jenis jaringan',f.geo_dc?'Datacenter / hosting':f.geo_net],['Zona waktu IP',f.geo_tz],['Zona waktu perangkat',f.tz?f.tz+(f.tzo?' ('+f.tzo+')':''):''],['Koneksi',f.net]]))+
  llSec('Perangkat',llKv([['Jenis',r.device_type],['Model',r.device_model],['Sistem operasi',r.os],['Platform',f.plat],['Arsitektur',f.arch],['CPU (thread)',f.cores],['RAM perkiraan',f.mem?f.mem+' GB':''],['Layar',f.screen?f.screen+(f.dpr?' @'+f.dpr+'x':'')+(f.depth?' · '+f.depth+' bit':''):''],['Sentuh',f.touch!=null?(f.touch>0?'Ya ('+f.touch+' titik)':'Tidak'):''],['ID perangkat',r.device_id?r.device_id.slice(0,8)+'…':'']]))+
  llSec('Browser',llKv([['Browser',r.browser],['Bahasa',f.lang],['Daftar bahasa',f.langs],['Tema',f.dark],['Jendela',f.view],['Cookie',f.cookies],['Do Not Track',f.dnt],['Halaman',f.page],['Asal tautan',f.ref]]))+
  llSec('Sesi dan keamanan',llKv([['Metode',r.method],['Email',r.email],['Hasil',r.status==='ok'?'Berhasil':'Gagal'],['Alasan gagal',f.reason],['ID sesi',r.session_id?r.session_id.slice(0,8)+'…':''],['User-Agent browser',r.ua],['User-Agent server',f.server_ua&&f.server_ua!==r.ua?f.server_ua:'']]))};
@@ -742,16 +752,17 @@ const llBadges=(r,i,all)=>{const L=[];const cur=r.session_id===LL.sid&&r.status=
  if(cur)L.push('<em class="ll-b in">Perangkat ini</em>');else if(llAct_(r))L.push('<em class="ll-b ok">Aktif</em>');
  if(r.status==='failed')L.push('<em class="ll-b er">Gagal</em>');
  else{const e=all.slice(i+1).filter(x=>x.status==='ok');if(e.length){if(r.device_id&&!e.some(x=>x.device_id===r.device_id))L.push('<em class="ll-b wr">Perangkat baru</em>');if(r.ip&&!e.some(x=>x.ip===r.ip))L.push('<em class="ll-b wr">IP baru</em>')}}
+ if(r.status==='ok'){const f=r.info||{};if(f.geo_vpn||f.geo_proxy||f.geo_tor)L.push('<em class="ll-b wr">VPN/Proxy</em>');else if(f.geo_dc)L.push('<em class="ll-b wr">Datacenter</em>')}
  if(r.revoked_at)L.push('<em class="ll-b er">Diakhiri paksa</em>');
  return L.join('')};
 const llItem=(r,i,all)=>{const id=String(r.id),when=r.status==='failed'?'Percobaan gagal':(llAct_(r)?'Aktif sekarang':r.ended_at?'Selesai '+rel(r.ended_at):'Terakhir aktif '+rel(r.last_seen||r.created_at));
  return '<details class="ll-i'+(r.status==='failed'?' f':'')+'" data-ok="l'+esc(id)+'"'+(O.open['l'+id]?' open':'')+'><summary><span class="ll-ic">'+ic(llIco(r),18)+'</span><span class="ll-m"><b>'+esc(r.status==='failed'?(r.email||'Email tidak diisi'):llTitle(r))+'</b><small>'+esc([r.ip||'IP tidak terbaca',llPlace(r)].filter(Boolean).join(' · '))+'</small></span><span class="ll-r"><span class="ll-bs">'+llBadges(r,i,all)+'</span><small>'+esc(rel(r.created_at)||fdt(r.created_at))+' · '+esc(when)+'</small></span></summary><div class="ll-d">'+llDetail(r,i)+'</div></details>'};
 const llCurrent=()=>{const d=LL.dev,g=LL.geo||{};if(!d)return '<p class="o-mut ll-load">Membaca info perangkat…</p>';
- return '<div class="ll-cur"><span class="ll-ic big">'+ic(d.type==='Ponsel'?'phone':d.type==='Tablet'?'tablet':'laptop',22)+'</span><div><b>'+esc(d.browser+(d.bv?' '+d.bv.split('.')[0]:'')+' · '+d.os+(d.ov?' '+d.ov:''))+'</b><small>'+esc([d.model,d.type,d.screen+' px',g.ip,[g.city,g.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))+'</small></div><em class="ll-b in">Perangkat ini</em></div>'};
+ return '<div class="ll-cur"><span class="ll-ic big">'+ic(d.type==='Ponsel'?'phone':d.type==='Tablet'?'tablet':'laptop',22)+'</span><div><b>'+esc(d.browser+(d.bv?' '+d.bv.split('.')[0]:'')+' · '+d.os+(d.ov?' '+d.ov:''))+'</b><small>'+esc([d.model,d.type,d.screen+' px',g.ip,[g.city,g.country].filter(Boolean).join(', '),g.isp,g.vpn||g.proxy||g.tor?'VPN/proxy terdeteksi':''].filter(Boolean).join(' · '))+'</small></div><em class="ll-b in">Perangkat ini</em></div>'};
 const llSetup=()=>'<div class="ll-setup">'+ic('shield',22)+'<div><h3>Aktifkan riwayat login</h3><p>Tabel <code>login_log</code> belum ada di Supabase. Cukup sekali: buka <b>Supabase, SQL Editor, New query</b>, klik <b>Salin SQL</b>, tempel, lalu <b>Run</b>. Setelah itu klik Segarkan, dan setiap login berikutnya langsung tercatat lengkap dengan IP dan perangkat.</p><div class="o-acts"><button type="button" class="o-btn" data-act="ll-sql">'+ic('copy',16)+'Salin SQL</button><button type="button" class="o-btn g" data-act="ll-r">'+ic('refresh',16)+'Segarkan</button></div></div></div>';
 const llInner=()=>{
  if(!O.sb)return '<div class="o-note">'+ic('shield',16)+'<span>Riwayat login butuh login lewat Supabase (email dan sandi). Sesi ini memakai token GitHub saja, jadi belum ada yang dicatat.</span></div>';
- const R=LL.rows,N=Date.now(),d30=N-30*864e5,ok=R.filter(r=>r.status==='ok'),fl=R.filter(r=>r.status==='failed'),act=R.filter(llAct_);
+ const R=LL.rows.map(llMerge),N=Date.now(),d30=N-30*864e5,ok=R.filter(r=>r.status==='ok'),fl=R.filter(r=>r.status==='failed'),act=R.filter(llAct_);
  const uniq=(A,k)=>new Set(A.map(x=>x[k]).filter(Boolean)).size;
  const st=(n,l,c)=>'<div class="ll-st'+(c?' '+c:'')+'"><b>'+n+'</b><span>'+l+'</span></div>';
  const F=LL.flt,list=R.map((r,i)=>({r,i})).filter(x=>F==='all'?true:F==='ok'?x.r.status==='ok':F==='failed'?x.r.status==='failed':llAct_(x.r));
