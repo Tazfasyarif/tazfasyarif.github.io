@@ -111,3 +111,24 @@
 @media (max-height:760px){.gs-mini{padding:9px 11px 6px}.gs-mi-art{width:52px;height:52px;border-radius:13px}.gs-mi-art svg{width:22px;height:22px}.gs-mi-sw{margin-top:5px}}
 
 html.app-open .gs-fab{opacity:0;pointer-events:none;visibility:hidden}
+
+.gs-pp{max-height:min(48vh,340px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.gs-pp::-webkit-scrollbar{display:none}
+.gs-lg-row{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:9px 4px 9px 2px;border-radius:12px;text-align:left;font-size:.84rem;font-weight:600;transition:background .25s}
+.gs-lg-row:hover{background:rgba(255,255,255,.06)}
+.gs-lg-row>svg{flex:none;color:var(--ac)}
+.gs-lg-t{flex:1;min-width:0}
+.gs-lg-cur{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.74rem;font-weight:600;color:var(--dim,#9aa3c4)}
+.gs-lg-ch{display:grid;place-items:center;flex:none;color:var(--dim,#9aa3c4);transition:transform .35s var(--ease)}
+.gs-lg-row.gs-on .gs-lg-ch{transform:rotate(180deg)}
+.gs-lg-box{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s var(--ease),visibility 0s .4s}
+.gs-lg-box.gs-on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s var(--ease),visibility 0s}
+.gs-lg-in{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gs-lg-box.gs-on .gs-lg-in{padding-top:6px}
+.gs-lg{display:flex;align-items:center;gap:8px;min-width:0;height:40px;padding:0 10px;border-radius:12px;text-align:left;font-size:.8rem;font-weight:600;color:#c9d0ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:background .25s,border-color .25s,color .25s}
+.gs-lg:hover{background:rgba(255,255,255,.1);color:#fff}
+.gs-lg b{flex:none;padding:2px 5px;border-radius:6px;font-size:.62rem;letter-spacing:.04em;background:rgba(255,255,255,.1)}
+.gs-lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-lg svg{flex:none;color:var(--ac)}
+.gs-lg.gs-on{color:#fff;background:rgb(var(--ar)/.2);border-color:rgb(var(--ar)/.7)}
+.gs-lg.gs-on b{background:linear-gradient(135deg,var(--ac),var(--ac2))}
