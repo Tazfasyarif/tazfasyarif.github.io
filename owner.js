@@ -461,19 +461,32 @@ const commitWithDeletes=async(text,message,del)=>{const R='/repos/'+CFG.repo+'/g
  await gh.req(R+'refs/heads/'+br,{method:'PATCH',body:JSON.stringify({sha:nc.sha,force:false})});return blob.sha};
 const i18nSrc=d=>{const I=window.I18N,set=new Set(),w=(v,k)=>{if(k==='i18n')return;if(typeof v==='string'){const t=v.trim();if(t&&I.worth(t)&&!I.known(t)){set.add(t);const c=t.replace(/\s+/g,' ');if(c!==t&&I.worth(c))set.add(c)}}else if(Array.isArray(v))v.forEach(x=>w(x));else if(v&&typeof v==='object')Object.keys(v).forEach(x=>w(v[x],x))};w(d);return Array.from(set).slice(0,500)};
 const hasO=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const trSave=async()=>{const I=window.I18N;if(!I||!I.translate||!I.codes)return{jobs:0,fail:0};
- const src=i18nSrc(O.data),cur=O.data.i18n&&typeof O.data.i18n==='object'&&!Array.isArray(O.data.i18n)?O.data.i18n:{},next={};
+const trBuild=async(data,quiet)=>{const I=window.I18N;if(!I||!I.translate||!I.codes)return{jobs:0,fail:0,changed:false,next:null};
+ const src=i18nSrc(data),cur=data.i18n&&typeof data.i18n==='object'&&!Array.isArray(data.i18n)?data.i18n:{},next={};
  I.codes.forEach(c=>{const o={},old=cur[c]&&typeof cur[c]==='object'?cur[c]:{};src.forEach(s=>{if(hasO(old,s)&&typeof old[s]==='string'&&old[s])o[s]=old[s]});next[c]=o});
  const jobs=[];src.forEach(s=>I.codes.forEach(c=>{if(!hasO(next[c],s))jobs.push([s,c])}));
- let n=0,fail=0,run=0,stop=false;const chip=root.querySelector('#oSave');
+ let n=0,fail=0,run=0,stop=false;const chip=quiet?null:root.querySelector('#oSave');
  const go=async()=>{while(!stop&&n<jobs.length){const j=jobs[n++];let r=null;try{r=await I.translate(j[0],j[1])}catch(e){}
   if(r){next[j[1]][j[0]]=r;run=0}else{fail++;if(++run>=8)stop=true}
   if(chip)chip.innerHTML='<i></i>Menerjemahkan '+Math.min(n,jobs.length)+'/'+jobs.length}};
- if(jobs.length)await Promise.all([go(),go(),go(),go()]);
+ if(jobs.length)await Promise.all([go(),go(),go(),go(),go(),go()]);
  const left=stop?jobs.length-n+1:0;
- if(src.length){if(JSON.stringify(next)!==JSON.stringify(cur))O.data.i18n=next}else if('i18n' in O.data)delete O.data.i18n;
- return{jobs:jobs.length,fail:fail+left}};
-const transNow=async()=>{if(O.busy||!O.data)return;O.busy=true;saveChip();try{const r=await trSave();toast(r.jobs?(r.fail?'Terjemahan sebagian selesai ('+r.fail+' gagal). Klik Publish untuk menyimpan.':'Terjemahan selesai. Klik Publish untuk menyimpan.'):'Semua teks sudah punya terjemahan tersimpan.',r.fail?'warn':'ok')}catch(e){toast('Gagal menerjemahkan: '+((e&&e.message)||'error'),'err')}finally{O.busy=false;saveChip();if(O.view==='shell')view(true)}};
+ const out=src.length?next:null,changed=out?JSON.stringify(out)!==JSON.stringify(cur):('i18n' in data);
+ return{jobs:jobs.length,fail:fail+left,changed,next:out}};
+const trSave=async()=>{const r=await trBuild(O.data);if(r.changed){if(r.next)O.data.i18n=r.next;else delete O.data.i18n}return r};
+const trBg=async()=>{if(!O.data||!O.orig)return;if(O.trBusy){O.trAgain=true;return}
+ O.trBusy=true;const o0=O.orig;
+ try{const base=JSON.parse(o0);
+  const r=await trBuild(base,true);
+  if(r.changed){if(O.busy||O.orig!==o0){O.trAgain=true}else{
+   if(r.next)base.i18n=r.next;else delete base.i18n;
+   await dbSave(base);snapSave(base);O.orig=JSON.stringify(base);if(O.data){if(r.next)O.data.i18n=r.next;else delete O.data.i18n}saveChip()}}
+  if(!O.trAgain)toast(r.jobs?(r.fail?'Terjemahan selesai sebagian. '+r.fail+' teks akan diterjemahkan otomatis di browser pengunjung.':'Terjemahan selesai dan sudah tersimpan.'):'Semua teks sudah punya terjemahan tersimpan.',r.fail?'warn':'ok')}
+ catch(e){toast(e&&e.status===409?'Terjemahan tidak disimpan karena data di database berubah. Coba klik Terjemahkan konten lagi.':'Terjemahan gagal disimpan: '+((e&&e.message)||'error'),'warn')}
+ finally{O.trBusy=false;if(O.trAgain){O.trAgain=false;setTimeout(trBg,300)}}};
+const transNow=async()=>{if(O.busy||!O.data)return;
+ if(dbOn()&&O.sb&&O.db&&O.db.mode==='row'){toast('Menerjemahkan di latar belakang. Kamu bisa lanjut bekerja.','ok');trBg();return}
+ O.busy=true;saveChip();try{const r=await trSave();toast(r.jobs?(r.fail?'Terjemahan sebagian selesai ('+r.fail+' gagal). Klik Publish untuk menyimpan.':'Terjemahan selesai. Klik Publish untuk menyimpan.'):'Semua teks sudah punya terjemahan tersimpan.',r.fail?'warn':'ok')}catch(e){toast('Gagal menerjemahkan: '+((e&&e.message)||'error'),'err')}finally{O.busy=false;saveChip();if(O.view==='shell')view(true)}};
 const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  if(O.push===false){toast('Token ini tidak punya izin tulis (Contents: Read and write).','err');return}
  const useDb=dbOn()&&!!O.sb;if(useDb&&(!O.db||O.db.mode!=='row')){toast('Database Supabase belum terhubung'+(O.dbErr?' ('+O.dbErr+')':'')+'. Keluar lalu masuk lagi, atau cek tabel dan policy-nya.','err');return}
@@ -483,7 +496,7 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  try{del=O.kind==='sb'?[]:(await planCleanup()).del}catch(e){if(e&&e.status===401){O.busy=false;lockNow('Token ditolak GitHub. Masuk lagi, perubahan kamu tersimpan sebagai draft.');return}toast('Pembersihan file lama dilewati: '+((e&&e.message)||'error'),'warn')}finally{O.busy=false;saveChip()}
  if(!await ask('Publish perubahan?','Bagian yang berubah: '+L.join(', ')+'. '+(useDb?'Disimpan ke database Supabase dan langsung tampil di situs, tanpa menunggu build.'+(O.kind==='sb'?'':' Salinan cadangan (site-data.js) ikut di-commit ke branch '+CFG.branch+'.'):'Perubahan di-commit langsung ke branch '+CFG.branch+'. Situs ter-update setelah GitHub Pages selesai build (sekitar 1-2 menit).')+(del.length?' File lama yang tidak dipakai lagi ikut dihapus dari repo ('+del.length+'): '+del.slice(0,6).map(p=>p.split('/').pop()).join(', ')+(del.length>6?', dan '+(del.length-6)+' lainnya':'')+'.':'')+(sdel.length?' File lama di penyimpanan Supabase yang tidak dipakai lagi ikut dihapus ('+sdel.length+').':''),'Publish'))return;
  O.busy=true;saveChip();let dbDone=false;
- try{try{const tr=await trSave();if(tr.fail)toast('Terjemahan untuk '+tr.fail+' teks belum selesai. Sisanya diterjemahkan otomatis saat pengunjung membuka situs.','warn')}catch(e){}
+ try{if(!useDb){try{const tr=await trSave();if(tr.fail)toast('Terjemahan untuk '+tr.fail+' teks belum selesai. Sisanya diterjemahkan otomatis saat pengunjung membuka situs.','warn')}catch(e){}}
   if(useDb){try{await dbSave(O.data);dbDone=true;snapSave(O.data);O.orig=JSON.stringify(O.data);clearDraft()}catch(e){
    if(e.status===409)toast('Publish ditolak: data di database sudah berubah sejak dimuat (mungkin diedit dari tempat lain). Muat ulang halaman lalu masuk lagi supaya perubahan itu tidak tertimpa.','err');
    else if(e.status===401)lockNow('Sesi login berakhir. Masuk lagi, perubahan kamu tersimpan sebagai draft.');
@@ -505,7 +518,7 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
   else if(e.status===409||e.status===422)toast('Publish ditolak GitHub karena file berubah. Muat ulang data lalu coba lagi.','err');
   else if(e.status===403||e.status===404)toast('Tidak punya izin tulis ke repo: '+e.message,'err');
   else toast('Gagal publish: '+e.message,'err')}
- finally{O.busy=false;saveDraft();if(O.view==='shell')view(true)}};
+ finally{O.busy=false;saveDraft();if(O.view==='shell')view(true);if(dbDone)setTimeout(trBg,0)}};
 const discard=async()=>{if(!dirty()||O.busy)return;if(!await ask('Buang perubahan?','Semua perubahan yang belum dipublish dikembalikan ke versi terakhir di GitHub.','Buang',true))return;O.data=JSON.parse(O.orig);clearDraft();view(true);toast('Perubahan dibuang')};
 
 const PSTAT=['Selesai','Berjalan','Konsep'],SLUG=/^[a-z0-9][a-z0-9-]{0,39}$/,LNK=/^(https?:|mailto:|tel:)\S+$/i,HEXC=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i,PJMAX=12,PRMAX=12,GALMAX=8;
