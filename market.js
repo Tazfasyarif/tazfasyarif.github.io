@@ -1,11 +1,3 @@
-/* Market Monitor: dashboard pasar crypto real-time di bawah grafik Hard Skill.
-   Data: Binance Spot, endpoint publik khusus data pasar (gratis, tanpa API key):
-     REST  https://data-api.binance.vision/api/v3   (klines, ticker/24hr)
-     WS    wss://data-stream.binance.vision/stream  (ticker + kline, dorong data tiap ~1 detik)
-   Chart: TradingView Lightweight Charts v5 (vendor/, Apache-2.0; logo atribusi dibiarkan tampil).
-   Hemat: pustaka chart dan koneksi baru dimuat saat kartu mendekati layar. Koneksi ditutup saat kartu keluar layar
-   atau tab disembunyikan, lalu data yang terlewat diisi ulang saat kembali.
-   Opsional: window.SITE.market = { symbols:[{s:'BTCUSDT',n:'Bitcoin'}], interval:'15m' } mengganti daftar bawaan. */
 (function(){
 'use strict';
 const root=document.getElementById('market');
@@ -17,11 +9,9 @@ const LIB='vendor/lightweight-charts.standalone.production.js?v=5.4.0',
  DEF=[{s:'BTCUSDT',n:'Bitcoin'},{s:'ETHUSDT',n:'Ethereum'},{s:'BNBUSDT',n:'BNB'},{s:'SOLUSDT',n:'Solana'},{s:'XRPUSDT',n:'XRP'},{s:'DOGEUSDT',n:'Dogecoin'},{s:'PAXGUSDT',n:'Emas (PAXG)',c:'XAU'}],
  NOTES={PAXGUSDT:'PAXG adalah token yang dijamin 1 troy ounce emas fisik per token. Harganya mengikuti emas, tapi bukan angka spot XAU/USD yang persis sama.'};
 
-/* ---------- util ---------- */
 const $=(s,r)=>(r||root).querySelector(s),$$=(s,r)=>[...(r||root).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const base=s=>s.replace(/(USDT|USDC|FDUSD|BUSD|IDR|BTC|ETH)$/,'')||s;
-/* Ikon koin asli (SVG lokal di vendor/coins, lisensi di sana). Koin tanpa ikon atau gambar gagal dimuat memakai badge huruf. */
 const COINS=new Set('1inch aave act ada agix ai algo apt ar arb ark atom audio avax axs bat bch blast blur bnb btc c98 cake celo cfx chz ckb comp cow crv cyber dai dash doge dot dydx edu egld enj ens eos etc eth fdusd fet fida fil flow ftm gala gas glm gmx grt hbar hnt hook icp icx id imx iota jasmy jup kas kava ksm ldo lever link lpt lqty lrc ltc luna lunc mana mask matic mav metis mina mkr move near neo nexo nkn ocean om omni one ont op ordi osmo paxg pendle people pepe pha pixel pol polyx portal pyth qnt qtum ray rlc rndr rose rpl rune rvn sand sats sei sfp shib skl snx sol srm ssv strk stx sui sushi sys tao the theta tia tlm ton trb tru trx twt uma uni usdc usdt ustc vet waves wbtc xai xaut xem xlm xmr xrp xtz xvs yfi ygg zec zil zrx'.split(' ')),
  icoHtml=x=>{const k=base(x.s).toLowerCase();return COINS.has(k)?'<img class="mk-ci" src="vendor/coins/'+k+'.svg" alt="" loading="lazy" decoding="async" draggable="false">':esc(x.c.slice(0,4))},
  icoSet=(el,x)=>{if(!el)return;const h=icoHtml(x);el.classList.toggle('has',h.charAt(0)==='<');if(el.dataset.k!==x.s){el.dataset.k=x.s;el.innerHTML=h}};
@@ -39,7 +29,6 @@ const fHM=DF('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}),fHMS=DF('en
  fDay=DF('id-ID',{day:'numeric',month:'short'}),fMon=DF('id-ID',{month:'short'}),fYr=DF('id-ID',{year:'numeric'});
 const fFull=t=>{const d=new Date(t*1000);return fDay.format(d)+' '+fHM.format(d)+' WIB'};
 
-/* ---------- konfigurasi dan state ---------- */
 const cfg=()=>{const m=(window.SITE&&window.SITE.market)||{};
  let l=(Array.isArray(m.symbols)&&m.symbols.length?m.symbols:DEF).map(x=>typeof x==='string'?{s:x}:x)
   .filter(x=>x&&/^[A-Z0-9]{5,20}$/.test(x.s)).slice(0,12).map(x=>({s:x.s,n:x.n||base(x.s),c:x.c||base(x.s)}));
@@ -57,7 +46,6 @@ let chart=null,candleS=null,areaS=null,volS=null;
 let vis=false,running=false,started=false,ready=false,req=0,mid=0;
 let ws=null,tries=0,rt=0,wd=0,clk=0,lastMsg=0,lastOk=0;
 
-/* ---------- tampilan ---------- */
 const rowHtml=x=>'<li><button type="button" class="mk-r" data-s="'+x.s+'" aria-pressed="false"><span class="mk-ic'+(COINS.has(base(x.s).toLowerCase())?' has':'')+'" data-k="'+x.s+'" style="--h:'+hue(x.s)+'">'+icoHtml(x)+'</span>'+
  '<span class="mk-nm"><b>'+esc(x.n)+'</b><small>'+esc(pair(x.s))+'</small></span>'+
  '<svg class="mk-sp" viewBox="0 0 64 22" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>'+
@@ -104,14 +92,12 @@ function paintHead(){const m=meta(st.sym),t=T[st.sym]||{},ic=$('#mkIc');if(!ic)r
   const c=$('#mkChg');c.className='mk-chg '+(t.pct>=0?'up':'dn');c.textContent=(t.chg>0?'+':'')+fp(t.chg,dp(t.p))+'  ('+fpc(t.pct)+')';
   $('#mkHi').textContent=fp(t.hi);$('#mkLo').textContent=fp(t.lo);$('#mkVo').textContent=fv(t.vol)}
  const n=$('#mkNote'),x=NOTES[st.sym];n.hidden=!x;n.textContent=x||''}
-/* legenda OHLC di dalam chart (mengikuti crosshair, ala TradingView) */
 let cmap=new Map(),lastBar=null,hov=false;
 function legend(b){const e=$('#mkLg');if(!e)return;const m=meta(st.sym),tf=(TFS.find(x=>x[0]===st.iv)||[])[1]||st.iv;
  let h='<div class="lg-h"><b>'+esc(m.n)+'</b><span>'+esc(pair(st.sym))+' · '+esc(tf)+' · Binance</span></div>';
  if(b){const up=b.close>=b.open,d=dp(b.close),ch=b.close-b.open,pc=b.open?ch/b.open*100:0;
   h+='<div class="lg-v '+(up?'up':'dn')+'"><span>O<b>'+fp(b.open,d)+'</b></span><span>H<b>'+fp(b.high,d)+'</b></span><span>L<b>'+fp(b.low,d)+'</b></span><span>C<b>'+fp(b.close,d)+'</b></span><span><b>'+(ch>0?'+':'')+fp(ch,d)+' ('+fpc(pc)+')</b></span><span class="lg-vol">Vol<b>'+CF.format(b.vol)+'</b></span></div>'}
  e.innerHTML=h;fitTop(e)}
-/* kosongkan ruang di atas chart seukuran legenda supaya candle tidak tertimpa */
 let topM=0;
 function fitTop(e){if(!chart)return;const H=($('#mkChart')||{}).clientHeight;if(!H)return;const m=Math.max(.1,Math.min(.38,(e.offsetHeight+18)/H));
  if(Math.abs(m-topM)>.012){topM=m;chart.priceScale('right').applyOptions({scaleMargins:{top:m,bottom:.2}})}}
@@ -121,7 +107,6 @@ function flush(){sched=false;const d=dirty;dirty=new Set();
  d.forEach(s=>{paintRow(s);if(s===st.sym)paintHead();if(T[s])T[s].fl=0})}
 function tickClock(){const c=$('#mkClk');if(c)c.textContent=fHMS.format(new Date())+' WIB'}
 
-/* ---------- data (REST) ---------- */
 async function getJSON(u,ms){const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>{if(ac)ac.abort()},ms||10000);
  try{const r=await fetch(u,{signal:ac?ac.signal:undefined,cache:'no-store'});
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}
@@ -147,7 +132,6 @@ async function loadKlines(quiet){const my=++req,sym=st.sym,iv=st.iv;
   ready=true;overlay(null);lastOk=Date.now()}
  catch(e){if(my!==req)return;if(!quiet||!lastOk)overlay('err',errMsg(e))}}
 
-/* ---------- chart ---------- */
 function buildChart(){const L=window.LightweightCharts,box=$('#mkChart');
  chart=L.createChart(box,{autoSize:true,
   layout:{background:{type:L.ColorType.Solid,color:'transparent'},textColor:'#8b95a7',fontFamily:getComputedStyle(root).fontFamily,fontSize:11},
@@ -168,7 +152,6 @@ function liveCandle(k){const time=Math.floor(+k.t/1000),o=+k.o,h=+k.h,l=+k.l,c=+
  if(!candleS||!ready)return;
  try{candleS.update({time,open:o,high:h,low:l,close:c});areaS.update({time,value:c});volS.update({time,value:v,color:(c>=o?UP:DN)+'44'});{const b={time,open:o,high:h,low:l,close:c,vol:v};cmap.set(time,b);if(!lastBar||time>=lastBar.time)lastBar=b;if(!hov)legend(lastBar)}}catch(e){}}
 
-/* ---------- koneksi realtime (WebSocket) ---------- */
 const klStream=()=>st.sym.toLowerCase()+'@kline_'+st.iv;
 const streams=()=>C.list.map(x=>x.s.toLowerCase()+'@ticker').concat(klStream());
 const send=(method,params)=>{if(ws&&ws.readyState===1){try{ws.send(JSON.stringify({method,params,id:++mid}));return true}catch(e){}}return false};
@@ -194,7 +177,6 @@ function closeWs(){clearTimeout(rt);stopWd();const s=ws;ws=null;if(s){s.onclose=
 function startWd(){stopWd();wd=setInterval(()=>{if(ws&&Date.now()-lastMsg>15000){const s=ws;try{s.close()}catch(e){}}},5000)}
 function stopWd(){clearInterval(wd);wd=0}
 
-/* ---------- pemuatan pustaka dan siklus hidup ---------- */
 let libP=null;
 const loadLib=()=>libP||(libP=new Promise((res,rej)=>{
  if(window.LightweightCharts)return res();
@@ -214,7 +196,6 @@ function retryAll(){tries=0;overlay('load');closeWs();setSt('connecting');
  if(!started||!chart){started=true;init();return}
  Promise.all([loadWatch(),loadKlines()]).then(()=>{if(running)connect()})}
 
-/* ---------- aksi pengguna ---------- */
 function rewire(o,n){if(o!==n){send('UNSUBSCRIBE',[o]);send('SUBSCRIBE',[n])}}
 function pick(s){if(s===st.sym)return;const o=klStream();st.sym=s;save();markSel();paintHead();
  if((T[s]||{}).p)setPrec(T[s].p);rewire(o,klStream());if(chart)loadKlines();}
@@ -226,7 +207,6 @@ root.addEventListener('click',e=>{
  const ty=e.target.closest('.mk-type button');if(ty){setType(ty.dataset.type);return}
  if(e.target.closest('[data-act="retry"]'))retryAll()});
 
-/* ---------- mulai ---------- */
 try{
  build();
  if('IntersectionObserver' in window){

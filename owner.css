@@ -1,4 +1,3 @@
-/* Mode Owner: semua di bawah #own supaya tidak bentrok dengan style.css */
 html.own-open{overflow:hidden}
 html.own-open #nav{display:none!important}
 #own{--g1:var(--th1,#6aa6ff);--g2:var(--th2,#4c82ff);--g1r:var(--th1r,106 166 255);--g2r:var(--th2r,76 130 255);
@@ -14,7 +13,6 @@ html.own-open #nav{display:none!important}
 #own kbd{font:11px ui-monospace,monospace;padding:1px 6px;border-radius:5px;background:rgb(255 255 255/.07);border:1px solid var(--ln)}
 #own .o-mut{color:var(--mt)}
 #own small{color:var(--mt);font-size:12px}
-/* tombol */
 #own .o-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:10px;font-weight:600;color:#06101f;background:linear-gradient(135deg,var(--g1),var(--g2));transition:transform .15s,filter .15s,opacity .15s}
 #own .o-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 #own .o-btn:disabled{opacity:.4;cursor:not-allowed}
@@ -23,7 +21,6 @@ html.own-open #nav{display:none!important}
 #own .o-btn.sm{padding:7px 12px;font-size:13px}
 #own .o-btn.o-wide{width:100%;padding:12px}
 #own :focus-visible{outline:2px solid var(--g1);outline-offset:2px}
-/* login */
 #own .o-login{position:absolute;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(900px 500px at 15% -10%,rgb(var(--g1r)/.16),transparent 60%),radial-gradient(700px 500px at 100% 110%,rgb(var(--g2r)/.14),transparent 60%),var(--bg)}
 #own .o-lc{position:relative;width:min(420px,100%);background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:34px 28px 22px;box-shadow:0 30px 80px rgb(0 0 0/.5);text-align:center}
 #own .o-lx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--mt)}
@@ -56,7 +53,6 @@ html.own-open #nav{display:none!important}
 #own .o-ldg span{color:var(--mt);font-size:13px}
 #own .o-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgb(255 255 255/.1);border-top-color:var(--g1);animation:ospin .8s linear infinite}
 @keyframes ospin{to{transform:rotate(360deg)}}
-/* kerangka */
 #own .o-shell{position:absolute;inset:0;display:grid;grid-template-columns:260px minmax(0,1fr)}
 #own .o-nav{background:var(--pn);border-right:1px solid var(--ln);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 #own .o-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
@@ -106,7 +102,6 @@ html.own-open #nav{display:none!important}
 #own .o-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #own .o-cols>.o-card{margin-bottom:0}
 #own .o-cols+.o-card,#own .o-cols{margin-bottom:16px}
-/* ringkasan */
 #own .o-hero{padding:18px 20px;margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,rgb(var(--g1r)/.16),rgb(var(--g2r)/.06));border:1px solid rgb(var(--g1r)/.25)}
 #own .o-hero p{margin:10px 0 0;color:var(--mt)}
 #own .o-hero b{color:var(--tx)}
@@ -144,7 +139,6 @@ html.own-open #nav{display:none!important}
 #own .o-road span{flex:1}
 #own .o-road em{font-style:normal;font-size:12px;font-weight:600}
 #own .o-road li.d em{color:var(--ok)}#own .o-road li.n em{color:var(--g1)}
-/* daftar & kv */
 #own .o-kv{display:grid;grid-template-columns:minmax(110px,160px) minmax(0,1fr);gap:9px 14px;margin:0}
 #own .o-kv dt{color:var(--mt)}
 #own .o-kv dd{margin:0;word-break:break-word}
@@ -186,7 +180,6 @@ html.own-open #nav{display:none!important}
 #own .o-pp{margin:10px 0 0 54px;font-size:13px}
 #own .o-empty{display:grid;justify-items:center;gap:8px;padding:34px;color:var(--mt)}
 #own .o-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-/* modal, toast, palet */
 #own .o-modal{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgb(3 5 10/.6);backdrop-filter:blur(4px);opacity:0;transition:opacity .2s}
 #own .o-modal.in{opacity:1}
 #own .o-dlg{width:min(400px,100%);background:var(--pn2);border:1px solid var(--ln);border-radius:16px;padding:22px;box-shadow:0 30px 80px rgb(0 0 0/.6)}
@@ -210,7 +203,6 @@ html.own-open #nav{display:none!important}
 #own .o-toast.err{border-color:rgb(255 107 122/.5);color:var(--er)}
 #own .o-toast.warn{border-color:rgb(255 180 84/.5);color:var(--wr)}
 #own .o-scrim{display:none}
-/* responsif */
 @media(max-width:900px){
  #own .o-cols{grid-template-columns:minmax(0,1fr)}
  #own .o-cmdb span,#own .o-cmdb kbd{display:none}
@@ -235,10 +227,8 @@ html.own-open #nav{display:none!important}
  #own .o-toasts{left:14px;right:14px;justify-items:stretch}
 }
 @media(prefers-reduced-motion:reduce){#own,#own *{animation:none!important;transition:none!important}}
-/* sembunyikan elemen situs yang melayang saat dashboard terbuka */
 html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!important}
 
-/* ---- Editor Profil ---- */
 #own .o-fl{display:block;margin-bottom:14px;min-width:0}
 #own .o-fl>span{display:block;font-size:12px;font-weight:600;color:var(--mt);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
 #own .o-fl>span i{color:var(--er);font-style:normal}
@@ -285,7 +275,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-lka{margin-left:auto}
 }
 
-/* ---- Editor daftar (skill, sertifikat, penghargaan, pendidikan, pengalaman) ---- */
 #own .o-rws{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 #own .o-rw{border:1px solid var(--ln);border-radius:14px;background:var(--pn2);padding:12px 14px}
 #own .o-rh{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-width:0}
@@ -303,7 +292,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-rg{grid-template-columns:minmax(0,1fr)}
 }
 
-/* ---- Foto & upload ---- */
 #own .o-upw{display:flex;gap:8px;align-items:stretch}
 #own .o-upw .o-in2{flex:1;min-width:0}
 #own .o-upw .o-btn{flex:none;white-space:nowrap}
@@ -318,7 +306,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-upw{flex-direction:column}
 }
 
-/* Editor musik, projects & produk */
 #own select.o-in2{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mt) 50%),linear-gradient(135deg,var(--mt) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 #own .o-ta2{min-height:0}
 #own .o-pjs,#own .o-prs{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
@@ -341,7 +328,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
  #own .o-pj>summary .o-lka{margin-left:auto}
 }
 
-/* ikon login = foto profil */
 #own .o-lg.o-ph{position:relative;overflow:hidden;background:#0b1224}
 #own .o-lg.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #own .o-lg.o-ph.ok svg{display:none}
@@ -349,7 +335,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-av.o-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #own .o-av.o-ph.ok{color:transparent}
 
-/* Katalog: pemilih ikon */
 #own .o-th.ico{color:var(--g1);background:rgb(var(--g2r)/.14)}
 #own .o-icp>span{display:flex;align-items:center;gap:8px}
 #own .o-icn{font-style:normal;font-size:12px;color:var(--g1);background:rgb(var(--g2r)/.14);padding:1px 9px;border-radius:99px}
@@ -359,7 +344,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-icb.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px rgb(var(--g2r)/.35)}
 #own .o-icb:focus-visible{outline:2px solid var(--g1);outline-offset:1px}
 
-/* editor Market */
 #own .o-th.coin{background:none;border-radius:50%}
 #own .o-th.coin img{object-fit:contain}
 #own .mk-new{flex:1;min-width:240px}
@@ -369,7 +353,6 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .mk-chip .o-th{width:24px;height:24px}
 #own .mk-chip .o-th b{font-size:10px}
 
-/* Editor Katalog: ringkas (baris lipat, cari, filter) */
 #own .o-fold{padding:0}
 #own .o-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;font-size:15px;border-radius:16px}
 #own .o-fold>summary::-webkit-details-marker{display:none}

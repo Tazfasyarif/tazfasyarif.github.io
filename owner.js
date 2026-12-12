@@ -1,6 +1,3 @@
-/* Mode Owner: dashboard kelola situs (layar penuh, routing hash #/owner/<bagian>).
-   Fitur: editor profil dan konten, foto (kompres otomatis), musik, projects dan produk, mesin Publish. Login memakai email + sandi Supabase; langkah token GitHub bersifat opsional (supabase.requireGithub di owner-config.js).
-   Token GitHub (kalau dipakai) hanya dikirim ke api.github.com, disimpan di memori (dan sessionStorage kalau "ingat" dicentang), tidak pernah ke file/repo. */
 (function(){
 'use strict';
 const CFG=Object.assign({repo:'',branch:'main',dataFile:'site-data.js',idleMinutes:30,firebase:null,supabase:null},window.OWNER_CFG||{});
@@ -9,7 +6,6 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const IC={grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',music:'M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8.2 13.9L7 22l5-3 5 3-1.2-8.1',cert:'M7 3h10a2 2 0 0 1 2 2v14l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h4',cap:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',brief:'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',menu:'M4 6h16M4 12h16M4 18h16',x:'M6 6l12 12M18 6L6 18',check:'M5 13l4 4L19 7',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',git:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',key:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 11l-8 8v2h3v-2h2v-2h2l1-1',back:'M19 12H5M12 19l-7-7 7-7',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',dot:'M12 12h.01'};
 const ic=(n,s=18)=>'<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';
-/* bagian dashboard. stage = tahap editor aktif */
 const SEC=[
  {id:'ringkas',t:'Ringkasan',i:'home',g:'Umum'},
  {id:'profil',t:'Profil',i:'user',g:'Konten',stage:4},
@@ -27,7 +23,6 @@ const SEC=[
 const ROAD=[['Data situs terpusat (site-data.js)',1],['Login token GitHub dan kerangka dashboard',2],['Mesin Publish (satu commit, draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Login Supabase, data ke database, dan penguatan keamanan',8]];
 const DONE=7,PART={8:'8a-8d selesai, tinggal tes di browser'};
 
-/* ---------- util ---------- */
 const rel=iso=>{const s=(Date.now()-new Date(iso))/1000;if(!(s>=0))return '';if(s<60)return 'baru saja';const m=s/60;if(m<60)return Math.floor(m)+' menit lalu';const h=m/60;if(h<24)return Math.floor(h)+' jam lalu';const d=h/24;if(d<30)return Math.floor(d)+' hari lalu';return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 const lu=s=>(O&&O.local&&O.local[s])||s;
 const th=(src,t)=>'<span class="o-th">'+(src?'<img src="'+esc(lu(src))+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((t||'?').trim().charAt(0).toUpperCase())+'</b>')+'</span>';
@@ -37,29 +32,24 @@ const b64enc=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.le
 const parseData=txt=>JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
 const tokKind=t=>/^github_pat_/.test(t)?'fine':/^gh[pousr]_/.test(t)?'classic':'?';
 
-/* ---------- klien GitHub ---------- */
 const gh={tok:'',async req(p,o){const r=await fetch('https://api.github.com'+p,Object.assign({cache:'no-store'},o||{},{headers:Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+gh.tok,'X-GitHub-Api-Version':'2022-11-28'},o&&o.body?{'Content-Type':'application/json'}:{})}));
  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}const e=new Error(m||('HTTP '+r.status));e.status=r.status;throw e}return r.status===204?null:r.json()}};
 
-/* ---------- state ---------- */
 const O={local:{},open:{},ups:[],upBusy:false,sha:'',head:'',busy:false,restored:false,tok:'',user:'',kind:'?',push:null,sec:'ringkas',data:null,orig:'',src:'',size:0,commits:[],last:Date.now(),warned:false,locked:false,view:'login',msg:'',sb:null};
 let root,idleT=0,isOpen=false,closeT=0,navOpen=false;
 const dirty=()=>!!O.data&&JSON.stringify(O.data)!==O.orig;
 
-/* ---------- overlay ---------- */
 const build=()=>{root=document.createElement('div');root.id='own';root.hidden=true;root.setAttribute('role','region');root.setAttribute('aria-label','Mode Owner');document.body.appendChild(root)};
 const open=()=>{clearTimeout(closeT);if(isOpen)return;isOpen=true;root.hidden=false;document.documentElement.classList.add('own-open');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('on')));document.dispatchEvent(new CustomEvent('app-toggle',{detail:true}))};
 const close=()=>{if(!isOpen)return;isOpen=false;root.classList.remove('on');document.documentElement.classList.remove('own-open');document.dispatchEvent(new CustomEvent('app-toggle',{detail:false}));closeT=setTimeout(()=>{if(!isOpen)root.hidden=true},380)};
 const exit=()=>{if(/^#\/owner/.test(location.hash))history.pushState(null,'',location.pathname+location.search);close()};
 
-/* ---------- toast & dialog ---------- */
 const toast=(m,k)=>{let box=root.querySelector('.o-toasts');if(!box){box=document.createElement('div');box.className='o-toasts';box.setAttribute('role','status');root.appendChild(box)}
  const t=document.createElement('div');t.className='o-toast'+(k?' '+k:'');t.textContent=m;box.appendChild(t);requestAnimationFrame(()=>t.classList.add('in'));setTimeout(()=>{t.classList.remove('in');setTimeout(()=>t.remove(),400)},3800)};
 const ask=(title,msg,okTxt,danger)=>new Promise(res=>{const d=document.createElement('div');d.className='o-modal';d.innerHTML='<div class="o-dlg" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="o-dact"><button type="button" class="o-btn g" data-r="0">Batal</button><button type="button" class="o-btn'+(danger?' dng':'')+'" data-r="1">'+esc(okTxt||'Ya')+'</button></div></div>';
  const fin=v=>{d.classList.remove('in');setTimeout(()=>d.remove(),250);document.removeEventListener('keydown',kd,true);res(v)},kd=e=>{if(e.key==='Escape'){e.stopPropagation();fin(false)}};
  d.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1');else if(e.target===d)fin(false)});document.addEventListener('keydown',kd,true);root.appendChild(d);requestAnimationFrame(()=>d.classList.add('in'));d.querySelector('[data-r="1"]').focus()});
 
-/* ---------- data ---------- */
 const loadData=async()=>{let txt=null;
  if(O.kind!=='sb')try{const f=await gh.req('/repos/'+CFG.repo+'/contents/'+CFG.dataFile+'?ref='+encodeURIComponent(CFG.branch));txt=b64text(f.content);O.sha=f.sha||'';O.src='github'}catch(e){if(e.status===401)throw e}
  if(txt){O.data=parseData(txt);O.size=txt.length;const k=txt.indexOf('window.SITE');O.head=k>0?txt.slice(0,k):''}else if(window.SITE){O.data=JSON.parse(JSON.stringify(window.SITE));O.src='lokal';O.size=0;O.sha='';O.head=''}else throw new Error('File data situs tidak ditemukan');
@@ -71,10 +61,7 @@ const loadData=async()=>{let txt=null;
  O.orig=JSON.stringify(O.data);restoreDraft()};
 const loadCommits=async()=>{if(O.kind==='sb'){O.commits=[];return}try{O.commits=await gh.req('/repos/'+CFG.repo+'/commits?sha='+encodeURIComponent(CFG.branch)+'&per_page=6')}catch(e){O.commits=[]}};
 
-/* ---------- login ---------- */
-/* Gerbang login Supabase: email + sandi lewat REST Auth, tanpa SDK. Hanya URL dan kunci publishable yang ada di browser. */
 const SBK='own-sb';
-/* Salinan data terakhir yang dipakai site-loader.js untuk tampil instan; diperbarui setelah Publish sukses supaya refresh pertama langsung memakai data baru */
 const snapSave=d=>{try{localStorage.setItem('sl:last:v1',JSON.stringify(d))}catch(e){}};
 const sbOn=()=>!!(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anonKey);
 const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
@@ -93,8 +80,6 @@ const sbCall=async(path,body)=>{let r,j=null;
 const sbLogin=async(email,pw,remember)=>{email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');sbSet(await sbCall('token?grant_type=password',{email,password:pw}),remember)};
 const sbRefresh=async rt=>{sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:rt}),!!SS.get(SBK))};
 const sbOut=()=>{const at=O.sb&&O.sb.at;O.sb=null;SS.del(SBK);if(at)fetch(sbU('logout'),{method:'POST',headers:sbH({'Authorization':'Bearer '+at})}).catch(()=>{})};
-/* ---------- database Supabase ---------- */
-/* Situs membaca data dari tabel Supabase (site-loader.js). Dashboard menulis ke tabel yang sama memakai token login owner; RLS di database yang menentukan siapa boleh menulis. */
 const DBT=()=>(CFG.supabase&&CFG.supabase.table)||'site_content';
 const dbOn=()=>sbOn()&&!!window.SITEDB;
 const dbU=q=>String(CFG.supabase.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(DBT())+(q||'');
@@ -107,7 +92,6 @@ const dbReq=async(method,q,body,retry)=>{let r,j=null;
  if(!r.ok){const e=new Error((j&&(j.message||j.hint))||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
  return j};
 const dbFrom=(rows)=>{const p=window.SITEDB.pick(rows);return p?{mode:'row',idCol:p.idCol,idVal:p.idVal,col:p.col,keys:Object.keys(p.row),canon:canon(p.data),data:p.data}:null};
-/* Tabel masih kosong: salin data yang sedang tampil sebagai isi awal. Nama kolom dicoba beberapa kemungkinan supaya cocok dengan tabel yang sudah ada. */
 const dbSeed=async data=>{const cols=['data','content','value'],ids=[{id:'main'},{}];let last=null;
  for(const c of cols)for(const idv of ids){try{const body=Object.assign({},idv);body[c]=data;const res=await dbReq('POST','',body);const D=Array.isArray(res)&&res[0]?dbFrom(res):null;if(D)return D;last=new Error('Database tidak mengembalikan baris yang baru dibuat.')}
   catch(e){last=e;if(e.status===401||e.status===403||e.status>=500||!e.status)throw e}}
@@ -120,8 +104,6 @@ const dbSave=async data=>{const D=O.db;if(!D||D.mode!=='row'||!D.idCol)throw Obj
  const res=await dbReq('PATCH',q,body);
  if(!Array.isArray(res)||!res.length)throw Object.assign(new Error('Database menolak penulisan (tidak ada baris yang berubah).'),{status:403,rls:true});
  D.canon=canon(data)};
-/* Login cukup email + sandi Supabase. Langkah token GitHub jadi opsional (aktif lagi kalau supabase.requireGithub = true di owner-config.js).
-   Mode tanpa GitHub (O.kind==='sb'): tidak ada salinan cadangan site-data.js dan tidak ada pembersihan file repo; semua lewat database dan Supabase Storage. */
 const ghOff=()=>dbOn()&&!(CFG.supabase&&CFG.supabase.requireGithub);
 const startSb=()=>{gh.tok='';O.tok='sb';O.kind='sb';O.push=null;O.user=(O.sb&&O.sb.email)||'owner';O.locked=false;O.msg='';O.last=Date.now();O.warned=false;return enter()};
 const lockNow=reason=>{O.tok='';gh.tok='';SS.del('own-tok');sbOut();O.locked=true;O.msg=reason||'';O.view=sbOn()?'sblogin':'login';render()};
@@ -140,14 +122,11 @@ const enter=async()=>{O.view='loading';render();try{await Promise.all([O.data&&d
  if(O.seeded){O.seeded=false;toast('Data situs disalin ke database Supabase sebagai isi awal.','ok')}
  if(O.dbErr){toast('Database Supabase tidak terbaca: '+O.dbErr+'. Publish dimatikan sampai ini beres.','err')}};
 
-/* ---------- idle lock ---------- */
 const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isOpen)return;const left=CFG.idleMinutes*60-(Date.now()-O.last)/1000;
  if(left<=0){lockNow('Terkunci otomatis karena '+CFG.idleMinutes+' menit tanpa aktivitas.');return}
  if(left<=60&&!O.warned){O.warned=true;toast('Terkunci otomatis dalam 1 menit. Geser atau klik apa saja untuk tetap masuk.','warn')}},1000);
  ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(O.tok){O.last=Date.now();O.warned=false}},{passive:true,capture:true}))};
 
-/* ---------- tampilan: login ---------- */
-/* Ikon login = foto profil dari data situs (profile.photo, sama dengan yang dipakai sidebar). Kalau kosong atau gagal dimuat, kembali ke ikon gembok. */
 const phUrl=()=>{const dp=O&&O.data&&O.data.profile,sp=window.SITE&&window.SITE.profile,u=(dp&&typeof dp.photo==='string'&&dp.photo.trim())?lu(dp.photo.trim()):(sp&&typeof sp.photo==='string'?sp.photo.trim():'');return u||''};
 const lgIcon=(cls,sz)=>{const u=phUrl();
  return '<div class="o-lg'+(cls?' '+cls:'')+(u?' o-ph':'')+'">'+ic('lock',sz||26)+(u?'<img src="'+esc(u)+'" alt="Foto profil" decoding="async" data-ph="1">':'')+'</div>'};
@@ -175,7 +154,6 @@ const vSbLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button"
  '<div class="o-foot">'+ic('shield',15)+'<span>Area khusus admin</span><i>terenkripsi</i></div></div></div>';
 const vLoading=()=>'<div class="o-login"><div class="o-lc o-ldg"><div class="o-spin"></div><b>Menghubungkan...</b><span>Memuat data situs</span></div></div>';
 
-/* ---------- tampilan: kerangka ---------- */
 const secOf=id=>SEC.find(s=>s.id===id)||SEC[0];
 const vShell=()=>{const grp=[...new Set(SEC.map(s=>s.g))],cur=secOf(O.sec),d=O.data||{};
  return '<div class="o-shell'+(navOpen?' nav-open':'')+'"><aside class="o-nav" id="oNav" aria-label="Menu owner"><div class="o-brand">'+lgIcon('sm',18)+'<div><b>Mode Owner</b><small>'+esc((d.profile&&d.profile.name)||'Situs saya')+'</small></div></div>'+
@@ -218,7 +196,6 @@ const vRingkas=()=>{const d=O.data||{},P=d.projects||[],np=P.reduce((a,p)=>a+(p.
  card('Aktivitas terakhir','<ul class="o-act">'+(O.commits.length?O.commits.map(c=>'<li>'+ic('git',15)+'<div><b>'+esc((c.commit.message||'').split('\n')[0])+'</b><small>'+esc((c.commit.author&&c.commit.author.name)||'')+' &middot; '+esc(rel(c.commit.author.date))+'</small></div></li>').join(''):'<li class="o-mut">Belum bisa memuat riwayat.</li>')+'</ul>')+'</div>'+
  card('Peta jalan dashboard','<ol class="o-road">'+ROAD.map(r=>'<li class="'+(r[1]<=DONE?'d':r[1]===DONE+1?'n':'')+'"><i>'+(r[1]<=DONE?ic('check',13):r[1])+'</i><span>'+esc(r[0])+'</span><em>'+(r[1]<=DONE?'Selesai':r[1]===DONE+1?(PART[r[1]]?'Berjalan: '+PART[r[1]]:'Berikutnya'):'')+'</em></li>').join('')+'</ol>')};
 
-/* ---------- editor Profil ---------- */
 const URLOK=u=>{u=(u||'').trim();if(!u)return true;if(/^(https?:|mailto:|tel:)\S+$/i.test(u))return true;return u==='#'||/^[\w.\/%-]+$/.test(u)};
 const pChk=d=>{const p=d.profile||{},e={},s=v=>String(v==null?'':v).trim();
  if(!s(p.name))e.name='Nama wajib diisi.';else if(s(p.name).length>60)e.name='Maksimal 60 karakter.';
@@ -276,7 +253,6 @@ const pSet=el=>{const D=O.data,f=el.dataset.f,l=el.dataset.l;
  else if(el.dataset.s){const t=el.dataset.s.split('.'),sc=SCH[t[0]],f=sc&&sc.fields.find(x=>x.k===t[2]),o=((D[t[0]])||[])[+t[1]];if(o&&f){let v=el.value;if(f.kind==='tags')v=v.split(',').map(x=>x.trim()).filter(Boolean);else if(f.type==='number')v=v===''?'':+v;o[t[2]]=v;rowSync(t[0],+t[1])}}
  pRefresh();touched()};
 
-/* ---------- editor daftar: skill, sertifikat, penghargaan, pendidikan, pengalaman ---------- */
 const hex6=c=>{c=String(c||'');return /^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():/^#[0-9a-f]{3}$/i.test(c)?'#'+c.slice(1).split('').map(x=>x+x).join('').toLowerCase():'#000000'};
 const CARDF=(one)=>[{k:'t',l:'Judul',req:1,max:120,w:1},{k:'d',l:'Deskripsi',max:200,w:1,h:'Penyelenggara dan tanggal.'},{k:'tags',l:'Tag',kind:'tags',ph:'Pemateri, Komunitas',h:'Pisahkan dengan koma, maksimal 6.'},{k:'img',l:'Gambar (path)',kind:'path',up:'cert',ph:'img/'+one+'-nama.jpg',w:1}];
 const HISTF=(lbl)=>[{k:'o',l:lbl,req:1,max:80,w:1},{k:'t',l:'Jenjang / jabatan',max:80},{k:'s',l:'Keterangan',max:80},{k:'y',l:'Tahun',max:30,ph:'2019 – 2022'},{k:'g',l:'Label status',max:30,ph:'Lulusan'},{k:'l',l:'Logo (path)',kind:'path',up:'logo',ph:'img/logo.png',w:1}];
@@ -345,7 +321,6 @@ const srow=(sk,x,i,n)=>'<li class="o-rw"><div class="o-rh"><span class="o-rth" d
  '<button type="button" class="o-ib" data-act="it-up" data-sec="'+sk+'" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button>'+
  '<button type="button" class="o-ib" data-act="it-dn" data-sec="'+sk+'" data-i="'+i+'" aria-label="Turun"'+(i===n-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button>'+
  '<button type="button" class="o-ib dng" data-act="it-del" data-sec="'+sk+'" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></div><div class="o-rg">'+SCH[sk].fields.map(f=>sfld(sk,i,f,x)).join('')+'</div></li>';
-/* ---------- editor Katalog: baris lipat, pencarian, filter kategori ---------- */
 const CATUI={q:'',cat:''};
 const cs0=v=>String(v==null?'':v).trim();
 const catMeta=x=>{const c=cs0(x.cat),b=cs0(x.badge),p=cs0(x.price);return (c?'<em class="o-cc">'+esc(c)+'</em>':'')+(b?'<em class="o-cc b">'+esc(b)+'</em>':'')+(p?'<span class="o-cp">'+esc(p)+'</span>':'')};
@@ -378,7 +353,6 @@ const vList=sk=>()=>{const sc=SCH[sk],A=(O.data||{})[sk]||[];
  '<div class="o-acts"><button type="button" class="o-btn g sm" data-act="it-add" data-sec="'+sk+'"'+(A.length>=sc.max?' disabled':'')+'>+ Tambah '+sc.one+'</button>'+(sk==='gallery'?'<button type="button" class="o-btn sm" data-act="gal-multi"'+(A.length>=sc.max?' disabled':'')+'>'+ic('upload',15)+'<span>Upload beberapa foto</span></button>':'')+(sk==='music'?'<button type="button" class="o-btn sm" data-act="mus-multi"'+(A.length>=sc.max?' disabled':'')+'>'+ic('upload',15)+'<span>Upload beberapa lagu</span></button>':'')+'</div></section>'};
 const rowSync=(sk,i)=>{const x=((O.data||{})[sk]||[])[i];if(!x)return;const t=root.querySelector('[data-rt="'+sk+'.'+i+'"]'),h=root.querySelector('[data-rth="'+sk+'.'+i+'"]');if(t)t.textContent=rowTitle(sk,x);if(h)h.innerHTML=rowTh(sk,x);if(sk==='catalog'){const m=root.querySelector('[data-rm="catalog.'+i+'"]');if(m)m.innerHTML=catMeta(x);catBar()}};
 
-/* ---------- foto: kompres otomatis + upload ke repo ---------- */
 const UP={hero:{max:1920,q:.8,pre:'hero'},photo:{max:1000,q:.85,pre:'foto'},contact:{max:1200,q:.82,pre:'contact'},cvimg:{max:2200,q:.88,pre:'cv'},gal:{max:1400,q:.82,pre:'g'},cert:{max:1600,q:.82,pre:'sert'},logo:{max:256,png:1,pre:'logo'},icon:{max:128,png:1,svg:1,pre:'skill',dir:'img/skills/'},cover:{max:600,q:.82,pre:'cover'},audio:{audio:1,pre:'lagu',dir:'music/'},pcover:{max:1400,q:.82,pre:'project',dir:'img/projects/'},pimg:{max:1400,q:.82,pre:'produk',dir:'img/projects/'},pgal:{max:1400,q:.82,pre:'galeri',dir:'img/projects/'}};
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const accept=sp=>sp.audio?'audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav':'image/jpeg,image/png,image/webp,image/gif'+(sp.svg?',image/svg+xml':'');
@@ -405,8 +379,6 @@ const compress=async(file,sp)=>{
  if(!blob)throw new Error('Gagal memproses gambar.');
  if(blob.size>2*1024*1024)throw new Error('Gambar masih terlalu besar setelah dikompres. Coba foto lain atau kecilkan dulu.');
  return {blob,ext:png?'.png':'.jpg',from:file.size}};
-/* ---------- penyimpanan Supabase Storage ---------- */
-/* Foto dan lagu baru diunggah ke bucket publik Supabase (login owner + RLS), bukan lagi di-commit ke repo. Data menyimpan URL publiknya. File lama di repo tetap jalan. */
 const stOn=()=>dbOn()&&!!O.sb;
 const STB=()=>(CFG.supabase&&CFG.supabase.bucket)||'media';
 const stBase=()=>String(CFG.supabase.url).replace(/\/+$/,'')+'/storage/v1/';
@@ -459,7 +431,6 @@ const musMulti=async b=>{const G=O.data.music||(O.data.music=[]),room=SCH.music.
  finally{if(ok){view(true);touched();toast(ok+' lagu terupload. Cek judul dan artis, lalu Publish.','ok')}if(b.isConnected){b.disabled=false;lab.textContent=old}}};
 const gpSet=el=>{const t=el.dataset.gp.split('.'),i=+t[0],o=(O.data.gallery||[])[i];if(!o)return;const m=/^(\d{1,3})% (\d{1,3})%$/.exec(o.p||'')||[0,50,50];let x=+m[1],y=+m[2];if(t[1]==='x')x=+el.value;else y=+el.value;o.p=x+'% '+y+'%';const lb=el.nextElementSibling;if(lb)lb.textContent=el.value+'%';rowSync('gallery',i);pRefresh();touched()};
 
-/* ---------- mesin Publish ---------- */
 const DRAFT='own-draft',HEAD0='/* Data situs. Dikelola lewat Mode Owner (#/owner). Boleh diedit manual, tapi hati-hati dengan format JSON-nya. */\n';
 let dT=0;
 const saveDraft=()=>{if((!O.sha&&O.kind!=='sb')||!O.data)return;if(dirty())SS.set(DRAFT,JSON.stringify({sha:O.sha,data:O.data}));else SS.del(DRAFT)};
@@ -470,9 +441,7 @@ const SECLBL={catalog:'Katalog',catalogMeta:'Katalog',market:'Market',profile:'P
 const changed=()=>{const a=JSON.parse(O.orig),b=O.data,L=[];Object.keys(Object.assign({},a,b)).forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k])){const t=SECLBL[k]||k;if(!L.includes(t))L.push(t)}});return L};
 const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','cvImg','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>['n','h','u','i'].forEach(k=>{l[k]=t(l[k])}));
  Object.keys(SCH).forEach(sk=>(O.data[sk]||[]).forEach(x=>SCH[sk].fields.forEach(f=>{if(f.kind==='tags')x.tags=(Array.isArray(x.tags)?x.tags:[]).map(g=>t(g)).filter(Boolean);else if(f.type==='number')x[f.k]=+x[f.k];else x[f.k]=t(x[f.k])})));pjNorm();catNorm();mkNorm()};
-/* ---------- pembersihan file yatim di repo (saat Publish) ---------- */
 const MANAGED=/^(img|music)\/[^\s"']+$/,refsOf=d=>{const set=new Set(),w=v=>{if(typeof v==='string'){const t=v.trim();if(MANAGED.test(t)&&!/\.\./.test(t))set.add(t)}else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(d);return set};
-/* file yang tidak dipakai lagi oleh data (dulu dipakai, atau diupload sesi ini), ada di repo, dan tidak dirujuk HTML/CSS situs. JS lama (script.js dst) hanya cadangan yang selalu ditimpa data, jadi tidak ikut menahan. */
 const planCleanup=async()=>{let old;try{old=JSON.parse(O.orig)}catch(e){return {del:[],kept:0}}
  const now=refsOf(O.data),cand=new Set();refsOf(old).forEach(p=>{if(!now.has(p))cand.add(p)});O.ups.forEach(p=>{if(MANAGED.test(p)&&!/\.\./.test(p)&&!now.has(p))cand.add(p)});
  if(!cand.size)return {del:[],kept:0};
@@ -522,7 +491,6 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
  finally{O.busy=false;saveDraft();if(O.view==='shell')view(true)}};
 const discard=async()=>{if(!dirty()||O.busy)return;if(!await ask('Buang perubahan?','Semua perubahan yang belum dipublish dikembalikan ke versi terakhir di GitHub.','Buang',true))return;O.data=JSON.parse(O.orig);clearDraft();view(true);toast('Perubahan dibuang')};
 
-/* ---------- editor Projects & Produk ---------- */
 const PSTAT=['Selesai','Berjalan','Konsep'],SLUG=/^[a-z0-9][a-z0-9-]{0,39}$/,LNK=/^(https?:|mailto:|tel:)\S+$/i,HEXC=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i,PJMAX=12,PRMAX=12,GALMAX=8;
 const PJLK=[['demo','Demo'],['repo','Repo'],['docs','Docs'],['contact','Kontak']],PRLK=PJLK.concat([['buy','Beli'],['download','Download']]);
 const stc=s=>s==='Selesai'?' st-ok':s==='Berjalan'?' st-run':'';
@@ -629,8 +597,6 @@ const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
 
-/* ---------- editor Market Monitor (tahap 10): daftar pasar crypto di situs ---------- */
-/* Data: market = {symbols:[{s:'BTCUSDT',n:'Bitcoin'}], interval:'15m'}. Belum diubah = situs memakai daftar bawaan (sama dengan market.js). */
 const MKDEF=[{s:'BTCUSDT',n:'Bitcoin'},{s:'ETHUSDT',n:'Ethereum'},{s:'BNBUSDT',n:'BNB'},{s:'SOLUSDT',n:'Solana'},{s:'XRPUSDT',n:'XRP'},{s:'DOGEUSDT',n:'Dogecoin'},{s:'PAXGUSDT',n:'Emas (PAXG)'}];
 const MKPOP=[['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['AVAX','Avalanche'],['LINK','Chainlink'],['DOT','Polkadot'],['TRX','TRON'],['TON','Toncoin'],['SHIB','Shiba Inu'],['PEPE','Pepe'],['SUI','Sui'],['LTC','Litecoin'],['NEAR','NEAR Protocol'],['APT','Aptos'],['ARB','Arbitrum'],['OP','Optimism'],['ATOM','Cosmos'],['UNI','Uniswap'],['AAVE','Aave'],['FIL','Filecoin'],['PAXG','Emas (PAXG)']];
 const MKIV=[['1m','1m'],['5m','5m'],['15m','15m'],['1h','1 jam'],['4h','4 jam'],['1d','1 hari']],MKQ=/^[A-Z0-9]{2,15}(USDT|USDC|FDUSD)$/,MKMAX=12;
@@ -682,7 +648,6 @@ const mkAct=async(a,b)=>{
  view(true);touched()};
 const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vProjects,katalog:vCat,market:vMarket,galeri:vList('gallery'),musik:vList('music'),certs:vList('certs'),awards:vList('awards'),edu:vList('edu'),exp:vList('exp'),setelan:vSetelan};
 
-/* ---------- render ---------- */
 const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=dirty();c.className='o-chip'+(O.busy?'':(d?' warn':' ok'));c.innerHTML='<i></i>'+(O.busy?'Menyimpan...':d?'Ada perubahan':'Tersimpan');
  root.querySelectorAll('[data-act=discard]').forEach(b=>{b.disabled=!d||O.busy});
  root.querySelectorAll('[data-act=publish]').forEach(b=>{b.disabled=!d||O.busy||O.push===false;b.title=O.push===false?'Token tidak punya izin tulis':O.kind==='sb'?'Publish (Ctrl S)':'Publish ke GitHub (Ctrl S)'})};
@@ -690,7 +655,6 @@ const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=
  document.title=secOf(O.sec).t+' · Owner | '+document.title.replace(/^.*?·\s*Owner\s*\|\s*/,'').replace(/^.*\|\s*/,'')};
 const render=()=>{if(O.view==='sblogin'){root.innerHTML=vSbLogin();const t=root.querySelector('#sbEm');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='login'){root.innerHTML=vLogin();const t=root.querySelector('#oTok');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='loading')root.innerHTML=vLoading();else{root.innerHTML=vShell();view()}};
 
-/* ---------- palet perintah ---------- */
 const palette=()=>{if(O.view!=='shell'||root.querySelector('.o-pal'))return;
  const items=SEC.map(s=>({t:s.t,k:'Buka',i:s.i,run:()=>{location.hash='#/owner/'+s.id}})).concat([{t:'Publish perubahan',k:'Perintah',i:'upload',run:publish},{t:'Muat ulang data dari GitHub',k:'Perintah',i:'refresh',run:reload},{t:'Kunci sekarang',k:'Perintah',i:'lock',run:()=>lockNow('')},{t:'Buka situs',k:'Perintah',i:'ext',run:exit},{t:'Keluar',k:'Perintah',i:'out',run:logout}]);
  const d=document.createElement('div');d.className='o-modal o-pal';d.innerHTML='<div class="o-pbox" role="dialog" aria-modal="true" aria-label="Cari perintah"><div class="o-pin">'+ic('search',18)+'<input type="text" placeholder="Cari bagian atau perintah..." aria-label="Cari" autocomplete="off" spellcheck="false"></div><ul class="o-pl"></ul></div>';
@@ -702,7 +666,6 @@ const palette=()=>{if(O.view!=='shell'||root.querySelector('.o-pal'))return;
  ul.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)fin(cur[+li.dataset.i].run)});d.addEventListener('click',e=>{if(e.target===d)fin()});
  document.addEventListener('keydown',kd,true);root.appendChild(d);draw();requestAnimationFrame(()=>{d.classList.add('in');inp.focus()})};
 
-/* ---------- aksi ---------- */
 const reload=async()=>{if(dirty()&&!await ask('Muat ulang data?','Perubahan yang belum disimpan akan dibuang.','Muat ulang',true))return;clearDraft();O.data=null;O.view='loading';render();try{await Promise.all([loadData(),loadCommits()]);O.view='shell';render();toast('Data dimuat ulang dari GitHub','ok')}catch(e){if(e.status===401){lockNow('Token ditolak GitHub. Masuk lagi.');return}O.view='shell';render();toast('Gagal memuat: '+e.message,'err')}};
 const logout=async()=>{if(dirty()&&!await ask('Keluar sekarang?','Ada perubahan yang belum disimpan dan akan hilang.','Keluar',true))return;clearDraft();O.tok='';gh.tok='';O.data=null;O.orig='';SS.del('own-tok');sbOut();O.msg='';O.view=sbOn()?'sblogin':'login';render();toast('Anda sudah keluar')};
 const parse=()=>{const m=location.hash.match(/^#\/owner(?:\/([a-z]+))?\/?$/);return m?{sec:SEC.some(s=>s.id===m[1])?m[1]:'ringkas'}:null};

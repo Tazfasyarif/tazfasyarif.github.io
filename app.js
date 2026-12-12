@@ -1,9 +1,3 @@
-/* App Projects: tampilan ala aplikasi (layar penuh) dengan routing hash.
-     #/projects                  -> daftar semua project
-     #/projects/<project>        -> detail project + produk di dalamnya
-     #/projects/<project>/<prod> -> detail produk
-   Data dari site-data.js (SITE) kalau ada, kalau tidak dari projects-data.js (APPDATA). Semua data lewat objek `api` di bawah, jadi nanti tinggal
-   diganti ke fetch() kalau sudah pakai backend, tampilan tidak perlu diubah. */
 (function(){
 'use strict';
 const DB=()=>window.SITE&&Array.isArray(window.SITE.projects)?{projects:window.SITE.projects,meta:window.SITE.meta||{}}:(window.APPDATA||{projects:[],meta:{}});
@@ -16,16 +10,13 @@ const LINKS=[['demo','Live Demo','ext'],['repo','Repository','code'],['docs','Do
 const hex=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:null,safeUrl=u=>/^(https?:\/\/|mailto:)/i.test(u||'')?u:'';
 const ORIG_TITLE=document.title;
 
-/* ---------- data ---------- */
 const api={
- /* GANTI di sini kalau nanti pakai backend, mis.  all:()=>fetch('/api/projects').then(r=>r.json()) */
  all:()=>Promise.resolve(norm(DB().projects||[]))
 };
 const norm=list=>list.map(p=>{const c=[hex(p.c&&p.c[0])||'#4c82ff',hex(p.c&&p.c[1])||'#7650ee'];
  return Object.assign({},p,{c,tags:p.tags||[],features:p.features||[],links:p.links||{},cat:p.cat||'Lainnya',status:p.status||'Konsep',
   products:(p.products||[]).map(x=>Object.assign({},x,{c:[hex(x.c&&x.c[0])||c[0],hex(x.c&&x.c[1])||c[1]],features:x.features||[],specs:x.specs||[],gallery:(x.gallery||[]).filter(Boolean),links:x.links||{}}))})});
 
-/* ---------- state & shell ---------- */
 const S={q:'',cat:'Semua',pq:'',layout:ls.get('ap-layout','grid')==='list'?'list':'grid'};
 let app,main,bc,side,prog,isOpen=false,tok=0,first=true,DATA=[],closeT=0;
 const build=()=>{app=document.createElement('div');app.id='app';app.hidden=true;app.setAttribute('role','region');app.setAttribute('aria-label','Aplikasi Projects');
@@ -37,7 +28,6 @@ const open=()=>{clearTimeout(closeT);if(isOpen)return;isOpen=true;app.hidden=fal
 const close=()=>{if(!isOpen)return;isOpen=false;tok++;app.classList.remove('on');document.documentElement.classList.remove('app-open');document.title=ORIG_TITLE;document.dispatchEvent(new CustomEvent('app-toggle',{detail:false}));closeT=setTimeout(()=>{if(!isOpen)app.hidden=true},380)};
 const exit=()=>{if(/^#\/projects/.test(location.hash))history.pushState(null,'',location.pathname+location.search);close()};
 
-/* ---------- loading ---------- */
 const pStart=()=>{prog.style.transition='none';prog.style.opacity='1';prog.style.transform='scaleX(0)';prog.offsetWidth;prog.style.transition='transform 1s cubic-bezier(.1,.7,.2,1)';prog.style.transform='scaleX(.84)'};
 const pEnd=()=>{prog.style.transition='transform .25s ease-out,opacity .4s .25s';prog.style.transform='scaleX(1)';prog.style.opacity='0'};
 const sk=(w,h,x)=>'<i class="ask" style="width:'+w+';height:'+h+(x||'')+'"></i>';
@@ -46,7 +36,6 @@ const SKEL={
  project:()=>'<div class="ap-in v-load">'+sk('100%','230px',';border-radius:22px')+'<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-top:22px" class="ask-cols"><div>'+sk('40%','22px')+sk('100%','14px',';margin-top:14px')+sk('90%','14px',';margin-top:8px')+'<div class="ap-grid" style="margin-top:26px">'+Array(2).fill('<div class="pcard ask-card">'+sk('100%','0',';aspect-ratio:16/9;border-radius:0')+'<div class="abd">'+sk('70%','16px')+sk('90%','12px',';margin-top:10px')+'</div></div>').join('')+'</div></div><div>'+sk('100%','160px',';border-radius:18px')+'</div></div></div>',
  product:()=>'<div class="ap-in v-load"><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:26px" class="ask-cols">'+sk('100%','0',';aspect-ratio:4/3;border-radius:20px')+'<div>'+sk('35%','12px')+sk('80%','30px',';margin-top:14px')+sk('100%','14px',';margin-top:18px')+sk('92%','14px',';margin-top:8px')+sk('60%','44px',';margin-top:24px;border-radius:12px')+'</div></div></div>'};
 
-/* ---------- potongan tampilan ---------- */
 const cover=(o,big)=>{const c=o.c;return '<div class="cv" style="--c1:'+c[0]+';--c2:'+c[1]+'">'+(o.img?'<img src="'+esc(o.img)+'" alt="" loading="lazy" decoding="async">':'<b>'+esc((o.t||'?').trim().charAt(0).toUpperCase())+'</b>')+'</div>'};
 const stat=s=>s?'<span class="st st-'+(ST[s]||'idea')+'"><i></i>'+esc(s)+'</span>':'';
 const tags=(a,n)=>a&&a.length?'<div class="tg">'+a.slice(0,n||99).map(t=>'<span>'+esc(t)+'</span>').join('')+(n&&a.length>n?'<span class="more">+'+(a.length-n)+'</span>':'')+'</div>':'';
@@ -59,7 +48,6 @@ const prCard=(p,x,i)=>'<a class="pcard prc" href="#/projects/'+encodeURIComponen
 const match=(p,q)=>{if(!q)return true;const h=(p.t+' '+p.d+' '+p.cat+' '+p.tags.join(' ')+' '+p.products.map(x=>x.t).join(' ')).toLowerCase();return q.toLowerCase().split(/\s+/).every(w=>h.includes(w))};
 const empty=m=>'<div class="empty">'+ic('search',28)+'<b>'+m+'</b><span>Coba kata kunci atau filter lain.</span></div>';
 
-/* ---------- tampilan ---------- */
 const vHome=()=>{const cats=['Semua'].concat([...new Set(DATA.map(p=>p.cat))]),np=DATA.reduce((a,p)=>a+p.products.length,0),m=DB().meta||{};
  return '<div class="ap-in v"><header class="ahd"><div><h1>'+esc(m.title||'Projects')+'</h1><p>'+esc(m.subtitle||'')+'</p></div><div class="stats"><span><b>'+DATA.length+'</b>Project</span><span><b>'+np+'</b>Produk</span></div></header>'+
  '<div class="tools"><label class="srch">'+ic('search',17)+'<input id="apQ" type="search" placeholder="Cari project atau produk" autocomplete="off" value="'+esc(S.q)+'" aria-label="Cari project atau produk"></label>'+
@@ -88,14 +76,12 @@ const vProduct=(p,x)=>{const k=p.products.indexOf(x),pv=p.products[k-1],nx=p.pro
  (x.specs.length?'<div class="acard"><h2>Spesifikasi</h2><dl class="dl">'+x.specs.map(s=>'<dt>'+esc(s[0])+'</dt><dd>'+esc(s[1])+'</dd>').join('')+'</dl></div>':'')+'</div>':'')+
  '<div class="apn" role="navigation" aria-label="Produk lain">'+(pv?'<a href="'+u(pv)+'" class="pv">'+ic('back',16)+'<span><small>Sebelumnya</small>'+esc(pv.t)+'</span></a>':'<i></i>')+(nx?'<a href="'+u(nx)+'" class="nx"><span><small>Berikutnya</small>'+esc(nx.t)+'</span>'+ic('chev',16)+'</a>':'<i></i>')+'</div></div>'};
 
-/* ---------- explorer & breadcrumb ---------- */
 const explorer=(pid,prid)=>'<div class="albl">Explorer</div><a class="tr tr-h'+(!pid?' on':'')+'" href="#/projects">'+ic('home',16)+'<span>Semua project</span><em>'+DATA.length+'</em></a>'+
  DATA.map(p=>'<div class="tg2"><a class="tr'+(p.id===pid?' on':'')+'" href="#/projects/'+encodeURIComponent(p.id)+'"><i class="dot" style="background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+')"></i><span>'+esc(p.t)+'</span><em>'+p.products.length+'</em></a>'+
   (p.id===pid&&p.products.length?'<div class="tc">'+p.products.map(x=>'<a class="tr sm'+(x.id===prid?' on':'')+'" href="#/projects/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(x.id)+'">'+ic('box',14)+'<span>'+esc(x.t)+'</span></a>').join('')+'</div>':'')+'</div>').join('');
 const crumbs=(p,x)=>{const a=[['#/projects','Projects']];if(p)a.push(['#/projects/'+encodeURIComponent(p.id),p.t]);if(x)a.push(['',x.t]);
  return a.map((c,i)=>i===a.length-1?'<span aria-current="page">'+esc(c[1])+'</span>':'<a href="'+c[0]+'">'+esc(c[1])+'</a>').join('<i>/</i>')};
 
-/* ---------- router ---------- */
 const parse=()=>{const m=location.hash.match(/^#\/projects(?:\/([^/]+))?(?:\/([^/]+))?\/?$/);if(!m)return null;const d=s=>{try{return s?decodeURIComponent(s):null}catch(e){return s}};return {pid:d(m[1]),prid:d(m[2])}};
 const route=()=>{const r=parse();if(!r){close();return}
  open();const t=++tok,view=r.prid?'product':r.pid?'project':'home',wait=first?700:430;first=false;
@@ -107,7 +93,6 @@ const route=()=>{const r=parse();if(!r){close();return}
   S.pq='';main.innerHTML=html;side.innerHTML=explorer(p&&p.id,x&&x.id);bc.innerHTML=crumbs(p,x);document.title=title+' | '+ORIG_TITLE.split('|')[0].trim();
   main.scrollTop=0;main.focus({preventScroll:true});pEnd()})};
 
-/* ---------- interaksi ---------- */
 const bind=()=>{
  app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='exit')exit();

@@ -1,7 +1,3 @@
-/* Komentar live (Firebase Realtime Database lewat REST + Server-Sent Events, tanpa SDK).
-   Data: /comments/<pushId> = {n: nama, t: isi, d: waktu server (ms)}.
-   Aturan keamanan database diatur di Firebase Console (Realtime Database, Rules): komentar hanya bisa dibuat, tidak bisa diedit atau dihapus publik.
-   Alamat database bisa diganti lewat window.CMT_DB sebelum file ini dimuat. */
 (function(){
 'use strict';
 const DB=String(window.CMT_DB||'https://portofolio-6e1e6-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/,'');
@@ -10,7 +6,7 @@ const $=s=>document.querySelector(s),form=$('#kf'),list=$('#cl'),cnt=$('#kc'),do
 if(!form||!list)return;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-LS.del('cmt'); /* komentar demo lama di browser dihapus, sekarang semuanya dari database */
+LS.del('cmt');
 const ago=t=>{t=+t;if(!t)return '';const m=Math.max(0,(Date.now()-t)/6e4);return m<1?'baru saja':m<60?Math.floor(m)+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'};
 const ST={on:['','LIVE','Terhubung. Komentar baru muncul langsung.'],wait:[' wait','Menghubungkan','Sedang menghubungkan ke database...'],off:[' off','Offline','Tidak terhubung. Mencoba lagi otomatis.']};
 const setSt=k=>{if(!dot)return;const s=ST[k];dot.className='lv'+s[0];dot.title=s[2];const b=dot.querySelector('b');if(b)b.textContent=s[1]};

@@ -1,9 +1,5 @@
-/* Katalog layanan: kartu + pencarian + popup detail, tampil tepat di atas pemutar musik (#catalog di index.html).
-   Data: window.SITE.catalog (array) dan window.SITE.catalogMeta ({eyebrow,title,sub}), dikelola di Owner dashboard, bagian Katalog.
-   Kalau data belum ada di situs, dipakai daftar bawaan di bawah (CATALOG_DEFAULT). Daftar ikon juga dipakai pemilih ikon di dashboard. */
 (function(){
 'use strict';
-/* ---------- set ikon (gaya garis 24x24). Dashboard memilih salah satu kunci ini ---------- */
 var ICONS={
  layout:['Panel','M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
  cart:['Keranjang','M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20.5a.5.5 0 1 0 0 .01M18 20.5a.5.5 0 1 0 0 .01'],
@@ -58,7 +54,6 @@ var ICONS={
 var UI={chev:['Panah','M9 18l6-6-6-6'],x:['Tutup','M18 6L6 18M6 6l12 12']};
 function svg(k,s){var i=ICONS[k]||UI[k]||ICONS.sparkles;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+i[1]+'"/></svg>'}
 
-/* ---------- data bawaan (dipakai kalau situs belum punya data katalog) ---------- */
 function mk(t,cat,icon,d){return {t:t,cat:cat,icon:icon,d:d,long:'',price:'',badge:'',link:'',btn:''}}
 var L='Layanan',P='Paket';
 var DEFAULT=[
@@ -96,7 +91,6 @@ var DEFAULT=[
 var DMETA={eyebrow:'WHAT I BUILD',title:'Katalog Layanan',sub:'Panel, bot, dan paket yang bisa saya buat. Cari atau klik salah satu untuk melihat detailnya.'};
 window.CATALOG_ICONS=ICONS;window.CATALOG_DEFAULT=DEFAULT;window.CATALOG_META_DEFAULT=DMETA;
 
-/* ---------- tampilan ---------- */
 var root=document.getElementById('catalog');if(!root)return;
 var S=window.SITE||{},raw=Array.isArray(S.catalog)?S.catalog:DEFAULT,M=S.catalogMeta&&typeof S.catalogMeta==='object'?S.catalogMeta:{};
 function str(v){return v==null?'':String(v).trim()}
@@ -106,10 +100,8 @@ if(!items.length){root.hidden=true;return}
 function meta(k){return str(M[k])||DMETA[k]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
-/* Kategori bernama Populer atau Free/Gratis otomatis diurutkan paling atas pada tombol kategori. */
 function rk(s){s=str(s).toLowerCase();return /^(populer|popular|terpopuler|terlaris|best ?seller)$/.test(s)?0:/^(free|gratis)$/.test(s)?1:2}
 function bt(b){var s=str(b).toLowerCase();return /^(populer|popular|terpopuler|terlaris|best ?seller)$/.test(s)?'hot':/^(free|gratis)$/.test(s)?'free':/^(baru|new)$/.test(s)?'new':'tag'}
-/* Prioritas label: Populer, Free/Gratis, Baru, label lain, lalu item tanpa label. Item berlabel (badge) otomatis tampil paling atas di bagian Unggulan. */
 function lp(x){if(!x.badge)return 9;var k=bt(x.badge);return k==='hot'?0:k==='free'?1:k==='new'?2:3}
 var cats=[];items.forEach(function(x,i){x.o=i;var c=rk(x.cat);x.rk=Math.min(c<2?c:9,lp(x));if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
 var cats0=cats.slice();cats.sort(function(a,b){return rk(a)-rk(b)||cats0.indexOf(a)-cats0.indexOf(b)});
@@ -134,7 +126,6 @@ function draw(){
  cnt.textContent=(terms.length||act)?(res.length?res.length+' dari '+items.length+' item':''):items.length+' item';
  if(!res.length){grid.innerHTML='<div class="cat-e">'+svg('search',34)+'<b>Tidak ada hasil'+(qs?' untuk &ldquo;'+esc(q.value.trim())+'&rdquo;':'')+'</b><span>Coba kata kunci lain atau pilih kategori berbeda.</span><button type="button" class="cat-rs">Reset pencarian</button></div>';return}
  if(!act&&!terms.length){
-  /* Semua: Unggulan (item berbadge, otomatis paling atas) lalu grup per kategori */
   var F=res.filter(function(x){return x.badge}).slice(0,6),useF=F.length>=2;
   if(useF)html+='<div class="cat-sec"><div class="cat-sh"><span class="cat-st">'+svg('star',16)+'</span><h4>Unggulan</h4></div><div class="cat-g cat-gf">'+F.map(function(x){view.push(x);return cardH(x,n++,{f:1,c:1})}).join('')+'</div></div>';
   cats.forEach(function(c){var L=res.filter(function(x){return x.cat===c&&!(useF&&F.indexOf(x)>-1)});if(!L.length)return;
@@ -149,7 +140,6 @@ chips.addEventListener('click',function(e){var b=e.target.closest('.cat-chip');i
 grid.addEventListener('click',function(e){if(e.target.closest('.cat-rs')){reset();q.focus();return}var b=e.target.closest('.cat-c');if(b)openM(+b.dataset.i,b)});
 document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||mOpen)return;var t=e.target,tn=t&&t.tagName;if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||(t&&t.isContentEditable))return;if(document.getElementById('own'))return;e.preventDefault();q.scrollIntoView({block:'center',behavior:'smooth'});q.focus({preventScroll:true})});
 
-/* ---------- popup detail ---------- */
 var m=document.createElement('div');m.className='cat-m';m.hidden=true;
 m.innerHTML='<div class="cat-bk" data-x></div><div class="cat-p" role="dialog" aria-modal="true" aria-labelledby="catMT" tabindex="-1"><button type="button" class="cat-px" data-x aria-label="Tutup">'+svg('x',18)+'</button>'+
  '<div class="cat-ph"><span class="cat-ic big"></span><div><span class="cat-pill"></span><h4 id="catMT"></h4></div></div><p class="cat-pd"></p><div class="cat-pl"></div>'+

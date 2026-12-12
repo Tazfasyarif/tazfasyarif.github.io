@@ -1,9 +1,3 @@
-/* Hard Skill: dashboard ala terminal/HUD.
-   - Satu <canvas>: grafik garis neon (kurva monotone, tidak overshoot) yang "digambar" pelan kiri ke kanan,
-     lalu scanner halus menyisir grafik. Tanpa shadowBlur, grid digambar sekali (offscreen) => ringan.
-   - Daftar skill: bar segmented terisi bertahap (transform scaleX, GPU), angka naik mengikuti.
-   - Animasi hanya jalan saat kartu terlihat di layar; berhenti total saat keluar layar / tab disembunyikan.
-   Ubah daftar skill di SK: n = nama, p = persen, i = file icon, bg = warna tile. */
 (function(){
 const SK0=[
  {n:'HTML',p:66,i:'img/skills/html5.svg',bg:'#e44d26'},
@@ -20,7 +14,6 @@ if(SK.length<2){const c=root.closest('.sk-card');if(c)c.style.display='none';ret
 const N=SK.length,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const trend=document.getElementById('skT'),avg=document.getElementById('skAvg');
 const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
-/* warna mengikuti 4 mode tema sidebar (var --g1/--g2 di CSS <- --th1/--th2 yang diset sidebar.js) */
 let C1=[106,166,255],C2=[76,130,255],TX=[200,220,255],K1='',K2='';
 const q1=a=>'rgba('+C1+','+a+')',q2=a=>'rgba('+C2+','+a+')',qt=a=>'rgba('+TX+','+a+')';
 const readTheme=()=>{const cs=getComputedStyle(sec),p=v=>cs.getPropertyValue(v).trim().split(/\s+/).map(Number),a=p('--g1r'),b=p('--g2r');
@@ -42,7 +35,6 @@ let W=0,H=0,dpr=1,L=38,R=22,T=28,B=26,xs=[],ys=[],M=[],lp,ap,gridC,gLine,gArea;
 const vals=SK.map(()=>0),last=SK.map(()=>-1);
 let hi=-1,t=0,t0=0,raf=0,vis=false,paused=false,done=false,lastMsg='',lastAvg=-1,lastIdx=-1;
 
-/* kurva monotone cubic: x(u) linear => titik di kurva mudah dihitung */
 const slopes=()=>{const s=[],m=[];for(let i=0;i<N-1;i++)s[i]=(ys[i+1]-ys[i])/(xs[i+1]-xs[i]);
  m[0]=s[0];m[N-1]=s[N-2];for(let i=1;i<N-1;i++)m[i]=s[i-1]*s[i]<=0?0:(s[i-1]+s[i])/2;
  for(let i=0;i<N-1;i++){if(s[i]===0){m[i]=m[i+1]=0}else{const a=m[i]/s[i],b=m[i+1]/s[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);m[i]=k*a*s[i];m[i+1]=k*b*s[i]}}}
@@ -63,7 +55,6 @@ const resize=()=>{const w=Math.round(root.clientWidth);if(!w)return;
  ap.lineTo(xs[N-1],T+ih);ap.closePath();
  gLine=cx.createLinearGradient(xs[0],0,xs[N-1],0);gLine.addColorStop(0,K1);gLine.addColorStop(1,K2);
  gArea=cx.createLinearGradient(0,T,0,T+ih);gArea.addColorStop(0,q1(.26));gArea.addColorStop(1,q2(0));
- /* layer statis (grid, label sumbu) digambar sekali */
  gridC=document.createElement('canvas');gridC.width=cv.width;gridC.height=cv.height;
  const g=gridC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.font='10px '+MONO;g.textBaseline='middle';
  for(let k=0;k<=4;k++){const y=T+ih*(1-k/4);g.strokeStyle=k===0?q1(.3):q1(.09);g.lineWidth=1;
@@ -78,12 +69,10 @@ const resize=()=>{const w=Math.round(root.clientWidth);if(!w)return;
 const draw=()=>{if(!W)return;
  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.drawImage(gridC,0,0,W,H);
  const x0=xs[0],x1=xs[N-1],iw=W-L-R,tr=e2(clamp(t/2.8)),rx=L+iw*tr;
- /* garis + area (di-clip sampai posisi trace) */
  cx.save();cx.beginPath();cx.rect(0,0,Math.min(W,rx+(tr>=1?30:0)),H);cx.clip();
  cx.fillStyle=gArea;cx.fill(ap);cx.lineJoin='round';cx.lineCap='round';
  cx.strokeStyle=q1(.15);cx.lineWidth=9;cx.stroke(lp);
  cx.strokeStyle=gLine;cx.lineWidth=2.2;cx.stroke(lp);cx.restore();
- /* scanner halus setelah trace selesai */
  const sa=reduced?0:clamp((t-3)/.8);let idx=-1;
  if(sa>0){const ph=((t-3)/7.5)%1,sx=x0+(x1-x0)*ph,al=Math.sin(Math.PI*ph)*sa;idx=Math.round(ph*(N-1));
   const bg=cx.createLinearGradient(sx-46,0,sx,0);bg.addColorStop(0,q2(0));bg.addColorStop(1,q2(.09*al));
@@ -92,7 +81,6 @@ const draw=()=>{if(!W)return;
   cx.fillStyle=vg;cx.fillRect(sx-.5,T,1,H-T-B);
   const sy=yAt(sx);cx.globalAlpha=al;cx.fillStyle='#fff';cx.beginPath();cx.arc(sx,sy,2.6,0,6.2832);cx.fill();
   cx.strokeStyle=K2;cx.lineWidth=1.2;cx.beginPath();cx.arc(sx,sy,6,0,6.2832);cx.stroke();cx.globalAlpha=1}
- /* titik skill + label persen */
  cx.font='600 11px '+MONO;cx.textAlign='center';cx.textBaseline='alphabetic';
  for(let i=0;i<N;i++){const a=clamp((rx-xs[i])/26);if(!a)continue;const act=i===hi;
   cx.globalAlpha=a;
@@ -100,10 +88,8 @@ const draw=()=>{if(!W)return;
    cx.fillStyle=q1(.16);cx.beginPath();cx.arc(xs[i],ys[i],11+(reduced?0:2.5*Math.sin(t*5)),0,6.2832);cx.fill()}
   cx.fillStyle='#050810';cx.strokeStyle=act?'#fff':K1;cx.lineWidth=2;cx.beginPath();cx.arc(xs[i],ys[i],act?5.5:4,0,6.2832);cx.fill();cx.stroke();
   cx.fillStyle=act?'#fff':'rgba(236,244,255,.92)';cx.fillText(Math.round(vals[i])+'%',xs[i],ys[i]-(act?15:11));cx.globalAlpha=1}
- /* kepala trace */
  if(tr<1&&rx>x0){const hx=Math.min(rx,x1),hy=yAt(hx);cx.fillStyle=q1(.25);cx.beginPath();cx.arc(hx,hy,9,0,6.2832);cx.fill();
   cx.fillStyle='#eafff5';cx.beginPath();cx.arc(hx,hy,3,0,6.2832);cx.fill()}
- /* status baris perintah */
  let msg;
  if(hi>=0)msg='> inspect '+SK[hi].n.toLowerCase().replace(/ /g,'_')+' ... '+SK[hi].p+'%';
  else if(!done)msg='> loading modules ['+Math.min(N,Math.floor(tr*N+.2))+'/'+N+']';
@@ -125,8 +111,6 @@ const stop=()=>{vis=false;if(raf){cancelAnimationFrame(raf);raf=0}t0=0;t=0;done=
  for(let i=0;i<N;i++){vals[i]=0;last[i]=-1;fills[i].style.transform='scaleX(0)';pcs[i].textContent='0%'}if(avg){avg.textContent='0%';lastAvg=-1}
  if(W)draw()};
 
-/* hover (mouse) / klik & ketuk: titik grafik + baris skill "pop" ke depan, kartu info muncul di atas titik.
-   Klik/ketuk = pin (tetap tampil), klik lagi atau klik di luar = lepas. */
 const tip=root.querySelector('.sk-tip'),tIm=tip.querySelector('img'),tIc=tip.querySelector('.sk-ico'),tN=tip.querySelector('b'),tP=tip.querySelector('em');
 let tipI=-1,hov=-1,pin=-1;
 const placeTip=()=>{if(hi<0||!W){tip.classList.remove('on');return}

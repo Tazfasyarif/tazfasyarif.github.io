@@ -1,4 +1,3 @@
-/* Sidebar V11 (React): ringan, selaras tema situs */
 (function(){
 const {useState,useEffect,useRef}=React,h=(t,p,...c)=>React.createElement(t,p&&p.className?Object.assign({},p,{className:p.className.split(' ').filter(Boolean).map(x=>'gs-'+x).join(' ')}):p,...c);
 const DD=typeof D!=='undefined'?D:{},cnt=k=>DD[k]?DD[k].length:0;
@@ -7,19 +6,15 @@ const SPY=[['home','home'],['about','about'],['catalog','catalog'],['skills','sk
 const P={layers:'M12 2L2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5',home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',cap:'M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5',chart:'M5 20V11M12 20V4M19 20v-6M3 20h18',brief:'M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',image:'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21',mail:'M3 5h18v14H3zM3 6l9 7 9-7',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',menu:'M4 7h16M4 12h16M4 17h10',set:'M4 7h9M17 7h3M4 17h3M11 17h9M15 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',file:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',check:'M5 13l4 4L19 7',x:'M6 6l12 12M18 6L6 18'};
 const Ic=({n,s=20,w=1.9})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:w,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]}));
 const T=[{id:'aurora',n:'Aurora Blue',c:['#6aa6ff','#2f66f5'],a:'#2f66f5',b:'#4c82ff'},{id:'emerald',n:'Emerald',c:['#4ee0b0','#0f9e76'],a:'#0f9e76',b:'#2dd4a3'},{id:'sunset',n:'Sunset',c:['#ff9a62','#e8583a'],a:'#e8583a',b:'#ff8a5c'},{id:'violet',n:'Violet',c:['#b7a0ff','#7650ee'],a:'#7650ee',b:'#9a7bff'}];
-/* Katalog: jumlah item dari data situs (-1 = data belum ada, pakai daftar bawaan). 0 = kosong, menu disembunyikan. */
 const catN=()=>{const S=window.SITE;return S&&Array.isArray(S.catalog)?S.catalog.filter(x=>x&&String(x.t||'').trim()).length:-1},cn=catN();
 const NAV=[{id:'home',t:'Home',i:'home'},{id:'about',t:'About',i:'user'},{id:'education',t:'Education',i:'cap'},{id:'experience',t:'Experience',i:'brief'},...(cn===0?[]:[{id:'catalog',t:'Katalog',i:'layers',b:cn>0?cn:undefined}]),{id:'skills',t:'Hard Skill',i:'chart'},{id:'portfolio',t:'Portfolio',i:'grid',b:cnt('projects')},{id:'gallery',t:'Gallery',i:'image'},{id:'contact',t:'Contact',i:'mail'}];
 const KOL=[{id:'projects',t:'Projects',b:cnt('projects'),c:'#ffb340'},{id:'certs',t:'Certificates',b:cnt('certs'),c:'#34d399'},{id:'awards',t:'Awards',b:cnt('awards'),c:'#f472b6'}];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* Widget musik mini (kendali ke pemutar utama di music.js lewat window.MPX).
-   Selalu menampilkan lagu aktif (judul, artis, sampul); musik baru jalan setelah tombol diklik. */
 function Mini(){
 const [m,setM]=useState(()=>window.MPX?window.MPX.info():null),[pr,setPr]=useState(0),dr=useRef(false);
 useEffect(()=>{let n=0,t=0;const sync=()=>{if(!window.MPX)return false;const i=window.MPX.info();setM(i);if(!dr.current)setPr(i.progress||0);return true},f=e=>{if(e.detail){setM(e.detail);if(!dr.current)setPr(e.detail.progress||0)}};
  document.addEventListener('mp-change',f);
- /* music.js dimuat sesudah sidebar.js, jadi tunggu sampai window.MPX siap (maks ~12 detik) */
  if(!sync())t=setInterval(()=>{if(sync()||++n>60)clearInterval(t)},200);
  return()=>{document.removeEventListener('mp-change',f);clearInterval(t)}},[]);
 const pl=!!(m&&m.playing);
