@@ -772,7 +772,7 @@ const llAct=async(a,b)=>{
  if(a==='ll-f'){LL.flt=b.dataset.v;llPaint();return}
  if(a==='ll-r'){await llLoad(true);if(!LL.err&&!LL.miss)toast('Riwayat diperbarui','ok');return}
  if(a==='ll-more'){LL.lim+=100;await llLoad(true);return}
- if(a==='ll-sql'){try{const t=await (await fetch('supabase-login-log.sql',{cache:'no-store'})).text();await navigator.clipboard.writeText(t);toast('SQL disalin. Tempel di Supabase SQL Editor lalu Run.','ok')}catch(e){toast('Gagal menyalin. Buka file supabase-login-log.sql di repo dan salin manual.','err')}return}
+ if(a==='ll-sql'){try{const t=await (await fetch('supabase-login-log.sql',{cache:'no-store'})).text();await navigator.clipboard.writeText(t);toast('SQL disalin. Tempel di Supabase SQL Editor lalu Run.','ok')}catch(e){toast('File SQL sudah tidak ada di repo. Minta SQL-nya lagi ke Claude kalau perlu setup ulang.','err')}return}
  if(a==='ll-json'){const x=new Blob([JSON.stringify(LL.rows,null,2)],{type:'application/json'}),u=URL.createObjectURL(x),l=document.createElement('a');l.href=u;l.download='riwayat-login-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
  if(a==='ll-kill'){if(!await ask('Akhiri sesi ini?','Perangkat itu terkunci paling lambat sekitar 1 menit, saat dia memeriksa status. Kalau tabnya sudah ditutup, sesi hanya ditandai berakhir.','Akhiri',true))return;
   try{await llReq('PATCH','?id=eq.'+encodeURIComponent(b.dataset.id),{revoked_at:new Date().toISOString()},{prefer:'return=minimal'});toast('Sesi ditandai berakhir','ok');llLoad(true)}catch(e){toast('Gagal: '+e.message,'err')}return}
