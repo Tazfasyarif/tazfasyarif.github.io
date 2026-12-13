@@ -137,6 +137,28 @@ def format_time(value):
     return parse_time(value).astimezone(WIB).strftime("%d %b %Y %H:%M:%S") + " WIB"
 
 
+MONTHS = [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+]
+DIVIDER = "━━━━━━━━━━━━━━━━━━"
+
+
+def format_time(value):
+    moment = parse_time(value).astimezone(WIB)
+    return f"{moment.day} {MONTHS[moment.month - 1]} {moment.year}, {moment:%H.%M.%S} WIB"
+
+
 def clean(value):
     if value is None or value == "":
         return "-"
@@ -150,6 +172,10 @@ def join_parts(parts):
 def device_text(row):
     parts = [row.get("device_model"), row.get("browser"), row.get("os")]
     return " / ".join(p for p in parts if p) or "-"
+
+
+def field(icon, label, value):
+    return f"{icon} <b>{label}:</b> {value}"
 
 
 def network_flags(info):
@@ -168,54 +194,83 @@ def network_flags(info):
     return flags
 
 
+def network_lines(info):
+    flags = network_flags(info)
+    if not flags:
+        return []
+    return [field("🛡️", "Jaringan", clean(", ".join(flags)))]
+
+
+def detail_lines(row):
+    return [
+        field("🕒", "Waktu", clean(format_time(row["created_at"]))),
+        field("🌐", "IP", f"<code>{clean(row.get('ip'))}</code>"),
+        field("📍", "Lokasi", clean(join_parts([row.get("city"), row.get("region"), row.get("country")]))),
+        field("🏢", "ISP", clean(row.get("isp"))),
+        field("💻", "Perangkat", clean(device_text(row))),
+    ]
+
+
 def format_success(row):
-    return "\n".join(
-        [
-            "<b>LOGIN BERHASIL</b>",
-            "Hasil: MASUK dashboard",
-            f"Email: {clean(row.get('email'))}",
-            f"Waktu: {clean(format_time(row['created_at']))}",
-            f"IP: <code>{clean(row.get('ip'))}</code>",
-            f"Lokasi: {clean(join_parts([row.get('city'), row.get('region'), row.get('country')]))}",
-            f"ISP: {clean(row.get('isp'))}",
-            f"Perangkat: {clean(device_text(row))}",
-            "Kalau ini bukan kamu, buka Pengaturan dashboard, akhiri sesi, lalu ganti sandi.",
-        ]
-    )
+    info = row.get("info") or {}
+    lines = [
+        "✅ <b>LOGIN BERHASIL</b>",
+        DIVIDER,
+        field("🔓", "Status", "Masuk ke dashboard"),
+        field("👤", "Akun", clean(row.get("email"))),
+    ]
+    lines += detail_lines(row)
+    lines += network_lines(info)
+    lines += [
+        DIVIDER,
+        "ℹ️ Jika ini bukan Anda, segera buka Pengaturan dashboard, akhiri sesi, lalu ganti sandi.",
+    ]
+    return "\n".join(lines)
 
 
 def format_failure(row):
     info = row.get("info") or {}
     lines = [
-        "<b>LOGIN GAGAL</b>",
-        "Hasil: TIDAK MASUK dashboard",
-        f"Email dicoba: {clean(row.get('email') or 'tidak diisi')}",
-        f"Alasan: {clean(info.get('reason') or 'tidak tercatat')}",
-        f"Waktu: {clean(format_time(row['created_at']))}",
-        f"IP: <code>{clean(row.get('ip'))}</code>",
-        f"Lokasi: {clean(join_parts([row.get('city'), row.get('region'), row.get('country')]))}",
-        f"ISP: {clean(row.get('isp'))}",
-        f"Perangkat: {clean(device_text(row))}",
+        "🚨 <b>PERCOBAAN LOGIN GAGAL</b>",
+        DIVIDER,
+        field("🔒", "Status", "Ditolak, tidak masuk dashboard"),
+        field("📧", "Email dicoba", clean(row.get("email") or "tidak diisi")),
+        field("⚠️", "Alasan", clean(info.get("reason") or "tidak tercatat")),
     ]
-    flags = network_flags(info)
-    if flags:
-        lines.append("Jaringan: " + clean(", ".join(flags)))
+    lines += detail_lines(row)
+    lines += network_lines(info)
+    lines += [
+        DIVIDER,
+        "🛡️ Tidak ada akses yang diberikan. Jika percobaan berulang dari IP yang sama, segera ganti sandi.",
+    ]
     return "\n".join(lines)
 
 
 def format_summary(rows):
     emails = sorted({r.get("email") or "tidak diisi" for r in rows})
     ips = sorted({r.get("ip") or "-" for r in rows})
-    first = format_time(rows[0]["created_at"])
-    last = format_time(rows[-1]["created_at"])
+    lines = [
+        "🚨 <b>LOGIN GAGAL BERUNTUN</b>",
+        DIVIDER,
+        field("🔒", "Status", "Semua ditolak, tidak masuk dashboard"),
+        field("🔢", "Jumlah", f"{len(rows)} percobaan lainnya"),
+        field("🕒", "Mulai", clean(format_time(rows[0]["created_at"]))),
+        field("🕒", "Terakhir", clean(format_time(rows[-1]["created_at"]))),
+        field("📧", "Email dicoba", clean(", ".join(emails[:5]))),
+        field("🌐", "IP", clean(", ".join(ips[:5]))),
+        DIVIDER,
+        "⚠️ Banyak percobaan dalam waktu singkat. Segera tinjau Riwayat login di dashboard.",
+    ]
+    return "\n".join(lines)
+
+
+def format_startup():
     return "\n".join(
         [
-            "<b>LOGIN GAGAL BERUNTUN</b>",
-            "Hasil: TIDAK MASUK dashboard",
-            f"Jumlah lainnya: {len(rows)} percobaan",
-            f"Rentang: {clean(first)} sampai {clean(last)}",
-            f"Email dicoba: {clean(', '.join(emails[:5]))}",
-            f"IP: {clean(', '.join(ips[:5]))}",
+            "🟢 <b>ALERT LOGIN AKTIF</b>",
+            DIVIDER,
+            "Pemantauan login dashboard sudah berjalan.",
+            "Notifikasi login berhasil dan gagal akan dikirim ke sini.",
         ]
     )
 
@@ -290,8 +345,8 @@ def run_test():
         device_model=None,
         info={"reason": "Sandi salah", "geo_vpn": True, "geo_vsvc": "ContohVPN", "geo_dc": True},
     )
-    ok = broadcast("<b>TES</b> contoh login berhasil:\n\n" + format_success(success))
-    ok = broadcast("<b>TES</b> contoh login gagal:\n\n" + format_failure(failure)) and ok
+    ok = broadcast("🧪 <b>PESAN UJI</b>\nContoh tampilan notifikasi login berhasil (data contoh, bukan login asli):\n\n" + format_success(success))
+    ok = broadcast("🧪 <b>PESAN UJI</b>\nContoh tampilan notifikasi login gagal (data contoh, bukan login asli):\n\n" + format_failure(failure)) and ok
     log("tes terkirim" if ok else "tes gagal terkirim ke semua chat, cek token bot dan chat id")
     sys.exit(0 if ok else 1)
 
@@ -304,7 +359,7 @@ def main():
     if not state:
         state = {"since": datetime.now(timezone.utc).isoformat()}
         write_state(state)
-        broadcast("Alert login dashboard aktif. Notifikasi login berhasil dan gagal akan masuk ke sini.")
+        broadcast(format_startup())
     log(f"alert-login jalan, cek tiap {POLL_SECONDS} detik, kirim ke {len(CHAT_IDS)} chat")
     while True:
         try:
