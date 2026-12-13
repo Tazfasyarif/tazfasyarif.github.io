@@ -34,7 +34,7 @@ function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
 var JS=['/js/script.js?v=26','/js/i18n.js?v=4','/js/catalog.js?v=4','/js/comments.js?v=1','/js/sidebar.js?v=20','/js/music.js?v=14','/js/skills.js?v=9','/js/market.js?v=4','/js/app.js?v=6','/js/kurs.js?v=3','/js/water.js?v=2'];
-var OWNER=['/css/owner.css?v=13','/js/owner.js?v=30'];
+var OWNER=['/css/owner.css?v=13','/js/owner.js?v=31'];
 var ownerState=0;
 function loadOwner(cb){
  if(ownerState===2){cb&&cb();return}
