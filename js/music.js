@@ -75,7 +75,7 @@ sp.innerHTML='<div class="mp-np" hidden><span class="mp-npc"></span><span class=
 const np=sp.querySelector('.mp-np'),npc=sp.querySelector('.mp-npc'),npb=np.querySelector('b'),nps=np.querySelector('small'),host=sp.querySelector('.mp-sf');
 head.after(tabs);card.before(sp);card.hidden=true;
 const ST={uri:'',title:'',cover:'',playing:false,pos:0,dur:0,ts:0},META={},FAIL={};
-let ctl=null,fr=null,tm=0,ld=false,msg='',pend='';
+let ctl=null,fr=null,tm=0,ld=false,lo=false,msg='',pend='';
 const cur=()=>ST.playing?Math.min(ST.dur||1e9,ST.pos+(Date.now()-ST.ts)):ST.pos;
 SPX={on:()=>!sp.hidden&&!!ST.uri,
 info:()=>{const c=cur()/1e3,d=ST.dur/1e3;return{title:ST.title||'Spotify',artist:'Spotify',cover:ST.cover,playing:ST.playing,ready:true,progress:d?Math.min(1,c/d):0,cur:c,dur:d}},
@@ -86,9 +86,9 @@ const getMeta=u=>{const m=/^spotify:(track|episode):([A-Za-z0-9]+)$/.exec(u);if(
 const onUp=e=>{const d=e&&e.data||{},u=d.playingURI||ST.uri,ch=u!==ST.uri;ST.uri=u;ST.playing=!d.isPaused;ST.pos=d.position||0;ST.dur=d.duration||0;ST.ts=Date.now();if(ch){const m=META[u];ST.title=m?m.title:'';ST.cover=m?m.cover:''}if(u&&!META[u]&&pend!==u&&(!FAIL[u]||Date.now()-FAIL[u]>15000)){pend=u;getMeta(u).then(m=>{pend='';if(ST.uri===u){ST.title=m.title;ST.cover=m.cover;draw()}})}draw()};
 const useFrame=()=>{if(fr||ctl)return;fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/'+SPM[1]+'/'+SPM[2]+'?utm_source=generator&theme=0';fr.height=String(H);fr.title='Spotify player';fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.addEventListener('load',()=>clearTimeout(tm));host.append(fr)};
 const mk=()=>{if(ld)return;ld=true;tm=setTimeout(()=>show('up'),12000);
-window.onSpotifyIframeApiReady=A=>{if(fr||ctl)return;const el=document.createElement('div');host.append(el);A.createController(el,{uri:'spotify:'+SPM[1]+':'+SPM[2],width:'100%',height:H},c=>{ctl=c;c.addListener('ready',()=>{clearTimeout(tm);if(msg.indexOf('API')>-1){msg='';draw()}});c.addListener('playback_update',onUp)})};
-const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onerror=()=>{msg='Spotify API diblokir (adblock, DNS, atau mode privasi)';draw();useFrame()};document.head.append(sc);
-setTimeout(()=>{if(!ctl&&!fr){msg='Spotify API tidak termuat, info lagu di widget tidak tersedia';draw();useFrame()}},6000)};
+window.onSpotifyIframeApiReady=A=>{if(ctl)return;if(fr){fr.remove();fr=null}host.textContent='';const el=document.createElement('div');host.append(el);try{A.createController(el,{uri:'spotify:'+SPM[1]+':'+SPM[2],width:Math.max(280,Math.round(host.clientWidth||sp.clientWidth||320)),height:H},c=>{ctl=c;const f=host.querySelector('iframe');if(f){f.removeAttribute('width');f.style.width='100%'}c.addListener('ready',()=>{clearTimeout(tm);if(msg.indexOf('API')>-1){msg='';draw()}});c.addListener('playback_update',onUp)})}catch(err){msg='Spotify API error: '+(err&&err.message||err);draw();useFrame()}};
+const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onload=()=>{lo=true};sc.onerror=()=>{msg='Spotify API diblokir (adblock, DNS, atau mode privasi)';draw();useFrame()};document.head.append(sc);
+setTimeout(()=>{if(!ctl&&!fr){msg=lo?'Spotify API dimuat tapi tidak aktif, info lagu di widget tidak tersedia':'Spotify API tidak termuat, info lagu di widget tidak tersedia';draw();useFrame()}},8000)};
 const show=v=>{const u=v==='up';tabs.querySelectorAll('.mp-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));card.hidden=!u;sp.hidden=u;if(u){if(ctl)ctl.pause();else if(fr){fr.remove();fr=null}ST.playing=false;ST.pos=cur();ST.ts=Date.now();emit()}else{pause();mk();draw()}};
 tabs.addEventListener('click',e=>{const b=e.target.closest('.mp-tab');if(b)show(b.dataset.v)});
 if('IntersectionObserver' in window){const io=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){mk();io.disconnect()}},{rootMargin:'240px'});io.observe(root)}else mk();
