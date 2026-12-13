@@ -5,7 +5,7 @@ document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='I
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const IC={grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',home:'M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M8.5 9.5h.01',music:'M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8.2 13.9L7 22l5-3 5 3-1.2-8.1',cert:'M7 3h10a2 2 0 0 1 2 2v14l-4-2-3 2-3-2-4 2V5a2 2 0 0 1 2-2zM9 8h6M9 12h4',cap:'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5',brief:'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',ext:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',menu:'M4 6h16M4 12h16M4 18h16',x:'M6 6l12 12M18 6L6 18',check:'M5 13l4 4L19 7',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',refresh:'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3',git:'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',alert:'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',key:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM11 11l-8 8v2h3v-2h2v-2h2l1-1',back:'M19 12H5M12 19l-7-7 7-7',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',dot:'M12 12h.01'};
-Object.assign(IC,{phone:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',tablet:'M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',laptop:'M4 5h16v11H4zM2 20h20',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',copy:'M9 9h11v11H9zM5 15V4h11',down:'M12 4v12M6 12l6 6 6-6M4 21h16'});
+Object.assign(IC,{phone:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',tablet:'M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',laptop:'M4 5h16v11H4zM2 20h20',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',copy:'M9 9h11v11H9zM5 15V4h11',down:'M12 4v12M6 12l6 6 6-6M4 21h16',gear:'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z'});
 const ic=(n,s=18)=>'<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';
 const SEC=[
  {id:'ringkas',t:'Ringkasan',i:'home',g:'Umum'},
@@ -20,7 +20,7 @@ const SEC=[
  {id:'awards',t:'Penghargaan',i:'award',g:'Konten',stage:4,n:d=>(d.awards||[]).length},
  {id:'edu',t:'Pendidikan',i:'cap',g:'Konten',stage:4,n:d=>(d.edu||[]).length},
  {id:'exp',t:'Pengalaman',i:'brief',g:'Konten',stage:4,n:d=>(d.exp||[]).length},
- {id:'setelan',t:'Pengaturan',i:'shield',g:'Sistem'}];
+ {id:'setelan',t:'Pengaturan',i:'gear',g:'Sistem'}];
 const ROAD=[['Data situs terpusat di database Supabase',1],['Login Supabase dan penguatan keamanan',2],['Mesin Publish (draft, tolak konflik)',3],['Editor teks: profil, skill, sertifikat, riwayat',4],['Foto: galeri, hero, profil, kontak (kompres otomatis)',5],['Musik: upload lagu, sampul, urutan',6],['Projects dan produk di dalamnya',7],['Katalog layanan dan pasar harga live',8],['Riwayat login dan terjemahan otomatis',9]];
 const DONE=9,PART={};
 
@@ -159,6 +159,7 @@ const vRingkas=()=>{const d=O.data||{},P=d.projects||[],np=P.reduce((a,p)=>a+(p.
  '<div class="o-hero"><div class="o-hl"><span class="o-pill ok">'+ic('check',13)+' Terhubung</span><span class="o-pill">'+ic('shield',13)+' Supabase / '+esc(DBT())+'</span><span class="o-pill'+(O.src==='supabase'?'':' warn')+'">Data: '+(O.src==='supabase'?'database (terbaru)':'salinan lokal')+'</span></div>'+
  '<p>'+(O.src==='supabase'?'Isi situs dibaca dan disimpan langsung ke database Supabase.':'Database belum terbaca, jadi yang tampil adalah salinan lokal dan Publish dimatikan.')+'</p></div>'+
  '<div class="o-grid">'+stats.map(s=>'<div class="o-stat">'+ic(s[0],18)+'<b>'+s[2]+'</b><span>'+s[1]+'</span>'+(s[3]!=null?'<i class="o-meter"><u style="width:'+Math.min(100,s[3]*100)+'%"></u></i>':'')+'</div>').join('')+'</div>'+
+ card('Riwayat perubahan','<div id="chBox">'+chInner()+'</div>')+
  '<div class="o-cols">'+card('Kelengkapan konten <em class="o-cnt'+(open_?' warn':' ok')+'">'+(open_?open_+' perlu dilengkapi':'Lengkap')+'</em>','<ul class="o-ckl">'+ck.map(c=>'<li class="'+(c.n?'w':'k')+'">'+ic(c.n?'alert':'check',15)+'<span>'+esc(c.t)+(c.n&&c.hint?'<small>'+esc(c.hint)+'</small>':'')+'</span><b>'+(c.n?c.n:'OK')+'</b></li>').join('')+'</ul>')+
  card('Fitur dashboard <em class="o-cnt ok">Siap rilis</em>','<ol class="o-road">'+ROAD.map(r=>'<li class="'+(r[1]<=DONE?'d':r[1]===DONE+1?'n':'')+'"><i>'+(r[1]<=DONE?ic('check',13):r[1])+'</i><span>'+esc(r[0])+'</span><em>'+(r[1]<=DONE?'Selesai':r[1]===DONE+1?(PART[r[1]]?'Berjalan: '+PART[r[1]]:'Berikutnya'):'')+'</em></li>').join('')+'</ol>')+'</div>'};
 
@@ -446,7 +447,7 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
    else toast('Gagal menyimpan ke database: '+e.message,'err');
    return}
   if(sdel.length){try{await stDel(sdel.map(stKey))}catch(e){toast('Sebagian file lama di penyimpanan tidak terhapus: '+((e&&e.message)||'error'),'warn')}}
-  O.ups=[];SS.del('own-ups');O.size=JSON.stringify(O.data).length;toast('Berhasil dipublish. Situs sudah ter-update.','ok')}
+  chLog(L);O.ups=[];SS.del('own-ups');O.size=JSON.stringify(O.data).length;toast('Berhasil dipublish. Situs sudah ter-update.','ok')}
  catch(e){toast('Gagal publish: '+((e&&e.message)||'error'),'err')}
  finally{O.busy=false;saveDraft();if(O.view==='shell')view(true);if(dbDone)setTimeout(trBg,0)}};
 const discard=async()=>{if(!dirty()||O.busy)return;if(!await ask('Buang perubahan?','Semua perubahan yang belum dipublish dikembalikan ke versi terakhir di database.','Buang',true))return;O.data=JSON.parse(O.orig);clearDraft();view(true);toast('Perubahan dibuang')};
@@ -615,7 +616,7 @@ const llReq=async(method,q,body,o,retry)=>{o=o||{};const sb=CFG.supabase,h={'api
  if(!o.anon){if(!O.sb||!O.sb.at)throw Object.assign(new Error('Belum masuk'),{status:401});h.Authorization='Bearer '+O.sb.at}
  if(o.prefer)h.Prefer=o.prefer;
  let r,j=null;
- try{r=await fetch(String(sb.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(LLT())+(q||''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!o.keep})}catch(e){throw new Error('Tidak bisa menghubungi server.')}
+ try{r=await fetch(String(sb.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(o.table||LLT())+(q||''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!o.keep})}catch(e){throw new Error('Tidak bisa menghubungi server.')}
  try{j=await r.json()}catch(e){}
  if(r.status===401&&!o.anon&&!retry&&O.sb&&O.sb.rt){await sbRefresh(O.sb.rt);return llReq(method,q,body,o,true)}
  if(!r.ok){const e=new Error((j&&(j.message||j.hint))||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
@@ -891,6 +892,54 @@ revoke all on public.login_log from anon, authenticated;
 grant insert on public.login_log to anon;
 grant select, insert, update, delete on public.login_log to authenticated;
 `;
+const CHSQL=`create table if not exists public.change_log (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  email text,
+  sections text[] not null default '{}',
+  summary text
+);
+
+create index if not exists change_log_created_idx on public.change_log (created_at desc);
+
+alter table public.change_log enable row level security;
+
+drop policy if exists change_log_select_owner on public.change_log;
+create policy change_log_select_owner on public.change_log
+  for select to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists change_log_insert_owner on public.change_log;
+create policy change_log_insert_owner on public.change_log
+  for insert to authenticated
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists change_log_delete_owner on public.change_log;
+create policy change_log_delete_owner on public.change_log
+  for delete to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+revoke all on public.change_log from anon, authenticated;
+grant select, insert, delete on public.change_log to authenticated;
+
+create or replace function public.change_log_trim() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.change_log
+  where id in (
+    select id from public.change_log
+    order by created_at desc
+    offset 50
+  );
+  return null;
+end $$;
+
+revoke execute on function public.change_log_trim() from public, anon, authenticated;
+
+drop trigger if exists change_log_trim_ai on public.change_log;
+create trigger change_log_trim_ai after insert on public.change_log
+  for each row execute function public.change_log_trim();
+`;
 const SECSQL=`create table if not exists public.__TABLE__ (
   id text primary key,
   data jsonb not null,
@@ -944,12 +993,28 @@ create policy "__BUCKET__ owner hapus" on storage.objects
   for delete to authenticated
   using (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
 `;
+const CHT='change_log';
+const CH={rows:null,miss:false,err:'',done:false};
+const chInner=()=>{
+ if(!sbOn()||!O.sb)return '<p class="o-mut">Riwayat tersedia setelah login Supabase.</p>';
+ if(CH.miss)return '<div class="o-note">'+ic('alert',16)+'<span>Tabel <code>change_log</code> belum ada di Supabase. Klik <b>Salin SQL</b>, tempel di SQL Editor, lalu <b>Run</b>. Setelah itu setiap Publish tercatat di sini.</span></div><div class="o-acts"><button type="button" class="o-btn g sm" data-act="sq-copy" data-k="hist">'+ic('copy',15)+'Salin SQL</button><button type="button" class="o-btn g sm" data-act="ch-r">'+ic('refresh',15)+'Segarkan</button></div>';
+ if(CH.err)return '<p class="o-mut">Riwayat gagal dimuat: '+esc(CH.err)+'</p><div class="o-acts"><button type="button" class="o-btn g sm" data-act="ch-r">'+ic('refresh',15)+'Coba lagi</button></div>';
+ if(!CH.done)return '<p class="o-mut">Memuat riwayat...</p>';
+ if(!CH.rows||!CH.rows.length)return '<p class="o-mut">Belum ada perubahan yang dipublish. Setiap kali kamu klik Publish, bagian yang diubah dicatat di sini.</p>';
+ return '<ul class="o-hist">'+CH.rows.map(r=>{const S=Array.isArray(r.sections)?r.sections:[],n=S.length,d=new Date(r.created_at),full=isNaN(d)?'':d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  return '<li><span class="o-hd">'+ic('upload',15)+'</span><div class="o-hb"><b>'+(n===1?'Mengubah '+esc(S[0]):n?'Mengubah '+n+' bagian':'Publish perubahan')+'</b>'+(n>1?'<div>'+S.map(x=>'<span class="o-hc">'+esc(x)+'</span>').join('')+'</div>':'')+'<small>'+esc(full)+'</small></div><span class="o-ht">'+esc(rel(r.created_at))+'</span></li>'}).join('')+'</ul>'};
+const chPaint=()=>{const b=root.querySelector('#chBox');if(b)b.innerHTML=chInner()};
+const chLoad=async()=>{if(!sbOn()||!O.sb){chPaint();return}
+ try{CH.rows=await llReq('GET','?select=id,created_at,sections&order=created_at.desc&limit=8',null,{table:CHT});CH.miss=false;CH.err=''}
+ catch(e){CH.rows=null;CH.miss=e.status===404||e.code==='PGRST205'||e.code==='42P01'||/schema cache|does not exist/i.test((e&&e.message)||'');CH.err=CH.miss?'':((e&&e.message)||'error')}
+ CH.done=true;chPaint()};
+const chLog=L=>{if(!sbOn()||!O.sb)return;llReq('POST','',{email:O.sb.email,sections:L,summary:L.join(', ').slice(0,300)},{table:CHT,prefer:'return=minimal'}).then(()=>{if(O.sec==='ringkas')chLoad()}).catch(()=>{})};
 const sqEm=()=>{const i=root.querySelector('#sqEm');return String(i?i.value:((O.sb&&O.sb.email)||'')).trim().toLowerCase()};
 const sqOk=v=>/^[^\s'"@;\\]+@[^\s'"@;\\]+\.[^\s'"@;\\]+$/.test(v);
-const sqFor=(k,em)=>{const e=sqOk(em)?em:'EMAIL_OWNER_DI_SINI';const t=k==='sec'?SECSQL:k==='log'?LLSQL:SECSQL+'\n'+LLSQL;return t.split('__OWNER_EMAIL__').join(e).split('__TABLE__').join(DBT()).split('__BUCKET__').join(STB())};
+const sqFor=(k,em)=>{const e=sqOk(em)?em:'EMAIL_OWNER_DI_SINI';const t=k==='sec'?SECSQL:k==='log'?LLSQL:k==='hist'?CHSQL:SECSQL+'\n'+LLSQL+'\n'+CHSQL;return t.split('__OWNER_EMAIL__').join(e).split('__TABLE__').join(DBT()).split('__BUCKET__').join(STB())};
 const sqCards=()=>{const em=String((O.sb&&O.sb.email)||'').trim().toLowerCase();
  const fold=(k,t,s)=>'<details class="o-card o-fold sq-f" data-ok="sq'+k+'"'+(O.open['sq'+k]?' open':'')+'><summary><b>'+t+'</b><span class="o-mut">'+s+'</span></summary><div class="o-rg"><pre class="sq-pre" data-sqp="'+k+'">'+esc(sqFor(k,em))+'</pre><div class="o-acts"><button type="button" class="o-btn" data-act="sq-copy" data-k="'+k+'">'+ic('copy',16)+'Salin SQL</button></div></div></details>';
- return card('SQL Supabase','<p class="o-mut sq-p">Pindah ke akun atau project Supabase baru? Isi email owner, buka salah satu bagian di bawah, salin, lalu tempel di Supabase SQL Editor (New query) dan klik Run.</p><label class="o-fl"><span>Email owner</span><input class="o-in2" id="sqEm" type="email" data-sq="1" value="'+esc(em)+'" autocomplete="off" spellcheck="false" placeholder="email-login-owner@gmail.com"></label><small class="o-er" id="sqErr"></small><div class="o-acts"><button type="button" class="o-btn g" data-act="sq-copy" data-k="all">'+ic('copy',16)+'Salin semua</button></div>')+fold('sec','SQL Keamanan','Tabel data, RLS, storage')+fold('log','SQL Login','Riwayat login, trigger, batas spam')};
+ return card('SQL Supabase','<p class="o-mut sq-p">Pindah ke akun atau project Supabase baru? Isi email owner, buka salah satu bagian di bawah, salin, lalu tempel di Supabase SQL Editor (New query) dan klik Run.</p><label class="o-fl"><span>Email owner</span><input class="o-in2" id="sqEm" type="email" data-sq="1" value="'+esc(em)+'" autocomplete="off" spellcheck="false" placeholder="email-login-owner@gmail.com"></label><small class="o-er" id="sqErr"></small><div class="o-acts"><button type="button" class="o-btn g" data-act="sq-copy" data-k="all">'+ic('copy',16)+'Salin semua</button></div>')+fold('sec','SQL Keamanan','Tabel data, RLS, storage')+fold('log','SQL Login','Riwayat login, trigger, batas spam')+fold('hist','SQL Riwayat perubahan','Tabel catatan publish, maks 50')};
 const sqPaint=()=>{const em=sqEm(),er=root.querySelector('#sqErr');if(er)er.textContent=!em||sqOk(em)?'':'Format email belum benar.';root.querySelectorAll('[data-sqp]').forEach(p=>{p.textContent=sqFor(p.dataset.sqp,em)})};
 const sqAct=async(a,b)=>{if(a!=='sq-copy')return;const em=sqEm();if(!sqOk(em)){toast('Isi email owner yang benar dulu.','warn');const i=root.querySelector('#sqEm');if(i)i.focus();return}
  try{await navigator.clipboard.writeText(sqFor(b.dataset.k,em));toast('SQL disalin. Tempel di Supabase SQL Editor lalu Run.','ok')}catch(e){toast('Gagal menyalin ke clipboard. Izinkan akses clipboard di browser lalu coba lagi.','err')}};
@@ -975,7 +1040,7 @@ const VIEWS={ringkas:vRingkas,profil:vProfil,skill:vList('skills'),projects:vPro
 const saveChip=()=>{const c=root.querySelector('#oSave');if(!c)return;const d=dirty();c.className='o-chip'+(O.busy?'':(d?' warn':' ok'));c.innerHTML='<i></i>'+(O.busy?'Menyimpan...':d?'Ada perubahan':'Tersimpan');
  root.querySelectorAll('[data-act=discard]').forEach(b=>{b.disabled=!d||O.busy});
  root.querySelectorAll('[data-act=publish]').forEach(b=>{b.disabled=!d||O.busy;b.title='Publish (Ctrl S)'})};
-const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=(VIEWS[O.sec]||vRingkas)();v.classList.remove('o-v');void v.offsetWidth;v.classList.add('o-v');const m=root.querySelector('#oMain');if(m&&!keep){m.scrollTop=0}pRefresh();saveChip();if(O.sec==='setelan'){llDev().then(()=>llGeo()).then(llPaint);llLoad()}
+const view=keep=>{const v=root.querySelector('#oView');if(!v)return;v.innerHTML=(VIEWS[O.sec]||vRingkas)();v.classList.remove('o-v');void v.offsetWidth;v.classList.add('o-v');const m=root.querySelector('#oMain');if(m&&!keep){m.scrollTop=0}pRefresh();saveChip();if(O.sec==='setelan'){llDev().then(()=>llGeo()).then(llPaint);llLoad()}if(O.sec==='ringkas')chLoad();
  document.title=secOf(O.sec).t+' · Owner | '+document.title.replace(/^.*?·\s*Owner\s*\|\s*/,'').replace(/^.*\|\s*/,'')};
 const render=()=>{if(O.view==='sblogin'){root.innerHTML=vSbLogin();const t=root.querySelector('#sbEm');if(t&&isOpen)setTimeout(()=>t.focus(),60)}else if(O.view==='loading')root.innerHTML=vLoading();else{root.innerHTML=vShell();view()}};
 
@@ -1018,6 +1083,7 @@ const bind=()=>{
   else if(/^(pj|pr)-/.test(a)||a==='pp-gal')ppAct(a,b,e);
   else if(a==='ic-pick')icPick(b);
   else if(a.indexOf('sq-')===0)sqAct(a,b);
+  else if(a==='ch-r')chLoad();
   else if(a.indexOf('ll-')===0)llAct(a,b);
   else if(a==='menu'){navOpen=!navOpen;const w=root.querySelector('.o-shell');w&&w.classList.toggle('nav-open',navOpen)}
   else if(a==='nav'){navOpen=false}
