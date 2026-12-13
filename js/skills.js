@@ -14,9 +14,14 @@ const readTheme=()=>{const cs=getComputedStyle(sec),p=v=>cs.getPropertyValue(v).
 readTheme();
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-root.innerHTML='<div class="sk-scr"><canvas class="sk-cv" aria-hidden="true"></canvas><div class="sk-tip" aria-hidden="true"><div class="sk-tin"><span class="sk-ico"><img alt=""></span><div><b></b><em></em></div></div></div></div>'+
+const BR=window.BRANDS,hexOk=v=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v||'');
+const brandOf=s=>{if(!BR)return null;const k=String(s.b||'');if(k&&BR.get(k))return BR.get(k);if(String(s.i||'').trim())return null;return BR.pick({n:s.n})};
+const bgOf=(s,b)=>hexOk(s.bg)&&!(b&&!s.b&&String(s.bg).toLowerCase()==='#1c2236')?s.bg:(b?'#'+b.c:'#1c2236');
+const inner=s=>{const b=brandOf(s);if(b)return BR.svg(b.k);if(String(s.i||'').trim())return '<img src="'+esc(s.i)+'" alt="" loading="lazy" decoding="async">';return '<b>'+esc(String(s.n||'?').charAt(0).toUpperCase())+'</b>'};
+const icoStyle=s=>{const b=brandOf(s),bg=bgOf(s,b);return '--bg:'+bg+(b?';color:'+(BR.fgHex?BR.fgHex(bg):'#fff'):'')};
+root.innerHTML='<div class="sk-scr"><canvas class="sk-cv" aria-hidden="true"></canvas><div class="sk-tip" aria-hidden="true"><div class="sk-tin"><span class="sk-ico"></span><div><b></b><em></em></div></div></div></div>'+
  '<div class="sk-st"><span class="sk-led"></span><span id="skSt">&gt; standby</span></div>'+
- '<ul class="sk-rows">'+SK.map((s,i)=>'<li class="sk-row" data-i="'+i+'" aria-label="'+esc(s.n)+' '+s.p+'%"><span class="sk-ico" style="--bg:'+s.bg+'"><img src="'+esc(s.i)+'" alt="" loading="lazy" decoding="async"></span>'+
+ '<ul class="sk-rows">'+SK.map((s,i)=>'<li class="sk-row" data-i="'+i+'" aria-label="'+esc(s.n)+' '+s.p+'%"><span class="sk-ico" style="'+icoStyle(s)+'">'+inner(s)+'</span>'+
   '<div class="sk-mid"><div class="sk-nm"><b>'+esc(s.n)+'</b><em>0%</em></div><div class="sk-tr"><i></i></div></div></li>').join('')+'</ul>';
 
 const cv=root.querySelector('canvas'),cx=cv.getContext('2d'),rows=[...root.querySelectorAll('.sk-row')],
@@ -103,10 +108,10 @@ const stop=()=>{vis=false;if(raf){cancelAnimationFrame(raf);raf=0}t0=0;t=0;done=
  for(let i=0;i<N;i++){vals[i]=0;last[i]=-1;fills[i].style.transform='scaleX(0)';pcs[i].textContent='0%'}if(avg){avg.textContent='0%';lastAvg=-1}
  if(W)draw()};
 
-const tip=root.querySelector('.sk-tip'),tIm=tip.querySelector('img'),tIc=tip.querySelector('.sk-ico'),tN=tip.querySelector('b'),tP=tip.querySelector('em');
+const tip=root.querySelector('.sk-tip'),tIc=tip.querySelector('.sk-ico'),tN=tip.querySelector('b'),tP=tip.querySelector('em');
 let tipI=-1,hov=-1,pin=-1;
 const placeTip=()=>{if(hi<0||!W){tip.classList.remove('on');return}
- if(tipI!==hi){tipI=hi;tIm.src=SK[hi].i;tIc.style.setProperty('--bg',SK[hi].bg);tN.textContent=SK[hi].n;tP.textContent=SK[hi].p+'%'}
+ if(tipI!==hi){tipI=hi;tIc.setAttribute('style',icoStyle(SK[hi]));tIc.innerHTML=inner(SK[hi]);tN.textContent=SK[hi].n;tP.textContent=SK[hi].p+'%'}
  const w=tip.offsetWidth,h=tip.offsetHeight,x=Math.min(W-w-6,Math.max(6,xs[hi]-w/2));let y=ys[hi]-h-18;const dn=y<4;if(dn)y=ys[hi]+18;
  if(!tip.classList.contains('on')){tip.style.transition='none';tip.style.transform='translate3d('+x+'px,'+y+'px,0)';tip.offsetWidth;tip.style.transition=''}
  else tip.style.transform='translate3d('+x+'px,'+y+'px,0)';

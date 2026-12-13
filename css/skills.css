@@ -23,6 +23,8 @@
 .sk-row.hl{z-index:2;transform:translate3d(0,-4px,0) scale(1.035);background:linear-gradient(180deg,rgb(var(--g1r)/.14),rgb(var(--g1r)/.05));border-color:rgb(var(--g1r)/.5);box-shadow:0 16px 30px -14px rgb(var(--g1r)/.7),0 0 0 1px rgb(var(--g1r)/.12) inset}
 .sk-ico{flex:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1);width:36px;height:36px;border-radius:10px;background:var(--bg,#222);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.1) inset}
 .sk-ico img{width:62%;height:62%;object-fit:contain}
+.sk-ico svg{width:58%;height:58%;display:block}
+.sk-ico b{font-size:15px;line-height:1;color:#fff}
 .sk-mid{flex:1;min-width:0}
 .sk-nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sk-nm b{color:#eef3ff;font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
