@@ -554,6 +554,7 @@ const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check
  card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+'<dt>Data</dt><dd>Database Supabase (tabel '+esc(DBT())+')</dd><dt>File</dt><dd>Supabase Storage (bucket '+esc(STB())+')</dd><dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Sesi login</dt><dd>'+(SS.get(SBK)?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
  card('Keamanan','<ul class="o-ckl">'+ok(true,'Tidak memakai token GitHub','Penulisan lewat login Supabase; RLS database hanya mengizinkan email owner.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Hanya kunci publik di situs','Kunci anon memang publik; tulis data dan file hanya untuk akun owner.')+'</ul>')+'</div>'+llBox()+
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='supabase'?'Database Supabase: tabel '+esc(DBT()):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari database</button><button type="button" class="o-btn g" data-act="trans">'+ic('refresh',16)+'Terjemahkan konten</button></div>')+
+ sqCards()+
  card('Pintasan','<dl class="o-kv"><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Cari bagian atau perintah</dd><dt><kbd>Ctrl</kbd> <kbd>S</kbd></dt><dd>Publish perubahan</dd><dt><kbd>Esc</kbd></dt><dd>Tutup dialog atau menu</dd></dl>')};
 
 
@@ -737,7 +738,221 @@ const llInner=()=>{
  h+='<p class="ll-fn">IP dicatat oleh server saat login, jadi tidak bisa dipalsukan dari browser. Lokasi dan ISP adalah perkiraan dari alamat IP. Sesi dianggap aktif kalau ada sinyal dalam 4 menit terakhir. Tombol Akhiri sesi bekerja saat perangkat itu memeriksa status (sekitar 1 menit sekali).</p>';
  return h};
 const llBox=()=>card('Riwayat login','<div id="llBox" class="ll-box">'+llInner()+'</div>','ll-card');
-const LLSQL="create table if not exists public.login_log (\n  id uuid primary key default gen_random_uuid(),\n  session_id text not null,\n  status text not null default 'ok' check (status in ('ok','failed')),\n  event text not null default 'login',\n  email text,\n  method text,\n  created_at timestamptz not null default now(),\n  last_seen timestamptz not null default now(),\n  ended_at timestamptz,\n  end_reason text,\n  revoked_at timestamptz,\n  ip text,\n  ip_chain text,\n  country text,\n  region text,\n  city text,\n  isp text,\n  browser text,\n  os text,\n  device_type text,\n  device_model text,\n  device_id text,\n  ua text,\n  info jsonb not null default '{}'::jsonb\n);\n\ncreate index if not exists login_log_created_idx on public.login_log (created_at desc);\ncreate index if not exists login_log_session_idx on public.login_log (session_id);\n\ncreate or replace function public.login_log_is_owner() returns boolean\nlanguage sql stable as $$\n  select lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__'\n$$;\n\ncreate or replace function public.login_log_before_insert() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\ndeclare\n  h jsonb;\n  fwd text;\nbegin\n  begin\n    h := nullif(current_setting('request.headers', true), '')::jsonb;\n  exception when others then\n    h := null;\n  end;\n\n  new.id := gen_random_uuid();\n  new.created_at := now();\n  new.last_seen := now();\n  new.ended_at := null;\n  new.revoked_at := null;\n  new.end_reason := null;\n  new.ip := null;\n  new.ip_chain := null;\n  new.info := coalesce(new.info, '{}'::jsonb);\n\n  if h is not null then\n    fwd := h ->> 'x-forwarded-for';\n    new.ip := nullif(trim(coalesce(h ->> 'cf-connecting-ip', split_part(coalesce(fwd, ''), ',', 1))), '');\n    new.ip_chain := left(fwd, 300);\n    if new.country is null then\n      new.country := h ->> 'cf-ipcountry';\n    end if;\n    new.info := new.info || jsonb_build_object('server_ua', left(h ->> 'user-agent', 400));\n  end if;\n\n  new.session_id := left(new.session_id, 80);\n  new.email := left(new.email, 120);\n  new.method := left(new.method, 80);\n  new.ua := left(new.ua, 500);\n  new.browser := left(new.browser, 60);\n  new.os := left(new.os, 60);\n  new.device_model := left(new.device_model, 80);\n  new.device_id := left(new.device_id, 80);\n  new.country := left(new.country, 80);\n  new.region := left(new.region, 80);\n  new.city := left(new.city, 80);\n  new.isp := left(new.isp, 120);\n\n  if pg_column_size(new.info) > 4000 then\n    new.info := jsonb_build_object('truncated', true);\n  end if;\n\n  return new;\nend $$;\n\ndrop trigger if exists login_log_bi on public.login_log;\ncreate trigger login_log_bi before insert on public.login_log\n  for each row execute function public.login_log_before_insert();\n\ncreate or replace function public.login_log_after_insert() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\nbegin\n  if new.status = 'failed' then\n    delete from public.login_log\n    where status = 'failed'\n      and id in (\n        select id from public.login_log\n        where status = 'failed'\n        order by created_at desc\n        offset 200\n      );\n  end if;\n  return null;\nend $$;\n\ndrop trigger if exists login_log_ai on public.login_log;\ncreate trigger login_log_ai after insert on public.login_log\n  for each row execute function public.login_log_after_insert();\n\nalter table public.login_log enable row level security;\n\ndrop policy if exists login_log_insert_failed on public.login_log;\ncreate policy login_log_insert_failed on public.login_log\n  for insert to anon, authenticated\n  with check (status = 'failed');\n\ndrop policy if exists login_log_insert_owner on public.login_log;\ncreate policy login_log_insert_owner on public.login_log\n  for insert to authenticated\n  with check (public.login_log_is_owner());\n\ndrop policy if exists login_log_select_owner on public.login_log;\ncreate policy login_log_select_owner on public.login_log\n  for select to authenticated\n  using (public.login_log_is_owner());\n\ndrop policy if exists login_log_update_owner on public.login_log;\ncreate policy login_log_update_owner on public.login_log\n  for update to authenticated\n  using (public.login_log_is_owner())\n  with check (public.login_log_is_owner());\n\ndrop policy if exists login_log_delete_owner on public.login_log;\ncreate policy login_log_delete_owner on public.login_log\n  for delete to authenticated\n  using (public.login_log_is_owner());\n\ngrant insert on public.login_log to anon;\ngrant select, insert, update, delete on public.login_log to authenticated;\n";
+const LLSQL=`create table if not exists public.login_log (
+  id uuid primary key default gen_random_uuid(),
+  session_id text not null,
+  status text not null default 'ok' check (status in ('ok','failed')),
+  event text not null default 'login',
+  email text,
+  method text,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now(),
+  ended_at timestamptz,
+  end_reason text,
+  revoked_at timestamptz,
+  ip text,
+  ip_chain text,
+  country text,
+  region text,
+  city text,
+  isp text,
+  browser text,
+  os text,
+  device_type text,
+  device_model text,
+  device_id text,
+  ua text,
+  info jsonb not null default '{}'::jsonb
+);
+
+create index if not exists login_log_created_idx on public.login_log (created_at desc);
+create index if not exists login_log_session_idx on public.login_log (session_id);
+
+create or replace function public.login_log_is_owner() returns boolean
+language sql stable set search_path = '' as $$
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__'
+$$;
+
+create or replace function public.login_log_before_insert() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  h jsonb;
+  fwd text;
+begin
+  if new.status = 'failed' then
+    if (select count(*) from public.login_log
+        where status = 'failed' and created_at > now() - interval '1 minute') >= 10 then
+      return null;
+    end if;
+  end if;
+
+  begin
+    h := nullif(current_setting('request.headers', true), '')::jsonb;
+  exception when others then
+    h := null;
+  end;
+
+  new.id := gen_random_uuid();
+  new.created_at := now();
+  new.last_seen := now();
+  new.ended_at := null;
+  new.revoked_at := null;
+  new.end_reason := null;
+  new.ip := null;
+  new.ip_chain := null;
+  new.info := coalesce(new.info, '{}'::jsonb);
+
+  if h is not null then
+    fwd := h ->> 'x-forwarded-for';
+    new.ip := nullif(trim(coalesce(h ->> 'cf-connecting-ip', split_part(coalesce(fwd, ''), ',', 1))), '');
+    new.ip_chain := left(fwd, 300);
+    if new.country is null then
+      new.country := h ->> 'cf-ipcountry';
+    end if;
+    new.info := new.info || jsonb_build_object('server_ua', left(h ->> 'user-agent', 400));
+  end if;
+
+  new.session_id := left(new.session_id, 80);
+  new.email := left(new.email, 120);
+  new.method := left(new.method, 80);
+  new.ua := left(new.ua, 500);
+  new.browser := left(new.browser, 60);
+  new.os := left(new.os, 60);
+  new.device_model := left(new.device_model, 80);
+  new.device_id := left(new.device_id, 80);
+  new.country := left(new.country, 80);
+  new.region := left(new.region, 80);
+  new.city := left(new.city, 80);
+  new.isp := left(new.isp, 120);
+
+  if pg_column_size(new.info) > 4000 then
+    new.info := jsonb_build_object('truncated', true);
+  end if;
+
+  return new;
+end $$;
+
+drop trigger if exists login_log_bi on public.login_log;
+create trigger login_log_bi before insert on public.login_log
+  for each row execute function public.login_log_before_insert();
+
+create or replace function public.login_log_after_insert() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'failed' then
+    delete from public.login_log
+    where status = 'failed'
+      and id in (
+        select id from public.login_log
+        where status = 'failed'
+        order by created_at desc
+        offset 200
+      );
+  end if;
+  return null;
+end $$;
+
+drop trigger if exists login_log_ai on public.login_log;
+create trigger login_log_ai after insert on public.login_log
+  for each row execute function public.login_log_after_insert();
+
+revoke execute on function public.login_log_before_insert() from public, anon, authenticated;
+revoke execute on function public.login_log_after_insert() from public, anon, authenticated;
+
+alter table public.login_log enable row level security;
+
+drop policy if exists login_log_insert_failed on public.login_log;
+create policy login_log_insert_failed on public.login_log
+  for insert to anon, authenticated
+  with check (status = 'failed');
+
+drop policy if exists login_log_insert_owner on public.login_log;
+create policy login_log_insert_owner on public.login_log
+  for insert to authenticated
+  with check (public.login_log_is_owner());
+
+drop policy if exists login_log_select_owner on public.login_log;
+create policy login_log_select_owner on public.login_log
+  for select to authenticated
+  using (public.login_log_is_owner());
+
+drop policy if exists login_log_update_owner on public.login_log;
+create policy login_log_update_owner on public.login_log
+  for update to authenticated
+  using (public.login_log_is_owner())
+  with check (public.login_log_is_owner());
+
+drop policy if exists login_log_delete_owner on public.login_log;
+create policy login_log_delete_owner on public.login_log
+  for delete to authenticated
+  using (public.login_log_is_owner());
+
+revoke all on public.login_log from anon, authenticated;
+grant insert on public.login_log to anon;
+grant select, insert, update, delete on public.login_log to authenticated;
+`;
+const SECSQL=`create table if not exists public.__TABLE__ (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.__TABLE__ enable row level security;
+
+drop policy if exists "baca publik" on public.__TABLE__;
+create policy "baca publik" on public.__TABLE__
+  for select to anon, authenticated
+  using (true);
+
+drop policy if exists "owner tulis" on public.__TABLE__;
+create policy "owner tulis" on public.__TABLE__
+  for insert to authenticated
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists "owner ubah" on public.__TABLE__;
+create policy "owner ubah" on public.__TABLE__
+  for update to authenticated
+  using (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__')
+  with check (lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+revoke all on public.__TABLE__ from anon, authenticated;
+grant select on public.__TABLE__ to anon;
+grant select, insert, update on public.__TABLE__ to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('__BUCKET__', '__BUCKET__', true, 20971520)
+on conflict (id) do update set public = true, file_size_limit = 20971520;
+
+drop policy if exists "__BUCKET__ owner baca" on storage.objects;
+create policy "__BUCKET__ owner baca" on storage.objects
+  for select to authenticated
+  using (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists "__BUCKET__ owner tulis" on storage.objects;
+create policy "__BUCKET__ owner tulis" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists "__BUCKET__ owner ubah" on storage.objects;
+create policy "__BUCKET__ owner ubah" on storage.objects
+  for update to authenticated
+  using (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__')
+  with check (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+
+drop policy if exists "__BUCKET__ owner hapus" on storage.objects;
+create policy "__BUCKET__ owner hapus" on storage.objects
+  for delete to authenticated
+  using (bucket_id = '__BUCKET__' and lower(coalesce(auth.jwt() ->> 'email', '')) = '__OWNER_EMAIL__');
+`;
+const sqEm=()=>{const i=root.querySelector('#sqEm');return String(i?i.value:((O.sb&&O.sb.email)||'')).trim().toLowerCase()};
+const sqOk=v=>/^[^\s'"@;\\]+@[^\s'"@;\\]+\.[^\s'"@;\\]+$/.test(v);
+const sqFor=(k,em)=>{const e=sqOk(em)?em:'EMAIL_OWNER_DI_SINI';const t=k==='sec'?SECSQL:k==='log'?LLSQL:SECSQL+'\n'+LLSQL;return t.split('__OWNER_EMAIL__').join(e).split('__TABLE__').join(DBT()).split('__BUCKET__').join(STB())};
+const sqCards=()=>{const em=String((O.sb&&O.sb.email)||'').trim().toLowerCase();
+ const fold=(k,t,s)=>'<details class="o-card o-fold sq-f" data-ok="sq'+k+'"'+(O.open['sq'+k]?' open':'')+'><summary><b>'+t+'</b><span class="o-mut">'+s+'</span></summary><div class="o-rg"><pre class="sq-pre" data-sqp="'+k+'">'+esc(sqFor(k,em))+'</pre><div class="o-acts"><button type="button" class="o-btn" data-act="sq-copy" data-k="'+k+'">'+ic('copy',16)+'Salin SQL</button></div></div></details>';
+ return card('SQL Supabase','<p class="o-mut sq-p">Pindah ke akun atau project Supabase baru? Isi email owner, buka salah satu bagian di bawah, salin, lalu tempel di Supabase SQL Editor (New query) dan klik Run.</p><label class="o-fl"><span>Email owner</span><input class="o-in2" id="sqEm" type="email" data-sq="1" value="'+esc(em)+'" autocomplete="off" spellcheck="false" placeholder="email-login-owner@gmail.com"></label><small class="o-er" id="sqErr"></small><div class="o-acts"><button type="button" class="o-btn g" data-act="sq-copy" data-k="all">'+ic('copy',16)+'Salin semua</button></div>')+fold('sec','SQL Keamanan','Tabel data, RLS, storage')+fold('log','SQL Login','Riwayat login, trigger, batas spam')};
+const sqPaint=()=>{const em=sqEm(),er=root.querySelector('#sqErr');if(er)er.textContent=!em||sqOk(em)?'':'Format email belum benar.';root.querySelectorAll('[data-sqp]').forEach(p=>{p.textContent=sqFor(p.dataset.sqp,em)})};
+const sqAct=async(a,b)=>{if(a!=='sq-copy')return;const em=sqEm();if(!sqOk(em)){toast('Isi email owner yang benar dulu.','warn');const i=root.querySelector('#sqEm');if(i)i.focus();return}
+ try{await navigator.clipboard.writeText(sqFor(b.dataset.k,em));toast('SQL disalin. Tempel di Supabase SQL Editor lalu Run.','ok')}catch(e){toast('Gagal menyalin ke clipboard. Izinkan akses clipboard di browser lalu coba lagi.','err')}};
 const llAct=async(a,b)=>{
  if(a==='ll-f'){LL.flt=b.dataset.v;llPaint();return}
  if(a==='ll-r'){await llLoad(true);if(!LL.err&&!LL.miss)toast('Riwayat diperbarui','ok');return}
@@ -802,6 +1017,7 @@ const bind=()=>{
   else if(a==='lk-up'||a==='lk-dn'){const L=O.data.links,i=+b.dataset.i,j=a==='lk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
   else if(/^(pj|pr)-/.test(a)||a==='pp-gal')ppAct(a,b,e);
   else if(a==='ic-pick')icPick(b);
+  else if(a.indexOf('sq-')===0)sqAct(a,b);
   else if(a.indexOf('ll-')===0)llAct(a,b);
   else if(a==='menu'){navOpen=!navOpen;const w=root.querySelector('.o-shell');w&&w.classList.toggle('nav-open',navOpen)}
   else if(a==='nav'){navOpen=false}
@@ -809,7 +1025,7 @@ const bind=()=>{
   });
  root.addEventListener('submit',async e=>{if(e.target.id!=='sbForm')return;e.preventDefault();const btn=root.querySelector('#sbGo'),err=root.querySelector('#sbErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
   try{const em=root.querySelector('#sbEm').value;await sbLogin(em,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);LL.p=llStart('Email + sandi');await startSb()}catch(ex){llFail(root.querySelector('#sbEm')&&root.querySelector('#sbEm').value,ex.message);err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
- root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.cq!=null){CATUI.q=t.value;catApply()}else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
+ root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.sq!=null)sqPaint();else if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.cq!=null){CATUI.q=t.value;catApply()}else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
  root.addEventListener('error',e=>{const t=e.target,f=t&&t.tagName==='IMG'&&t.closest('figure[data-pv]');if(f)f.classList.add('miss');const r=t&&t.tagName==='IMG'&&t.closest('.o-rth');if(r){const h=t.parentElement;h.classList.add('miss');h.innerHTML='<b>!</b>';h.title='File gambar tidak ditemukan'}},true);
  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mkNew'){e.preventDefault();const b=root.querySelector('[data-act="mk-add"]');if(b&&!b.disabled)mkAct('mk-add',b)}});
   addEventListener('routechange',route);

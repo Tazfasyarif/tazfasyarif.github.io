@@ -453,3 +453,8 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-note.er{background:rgb(255 107 122/.09);border-color:rgb(255 107 122/.28);color:var(--er)}
 @media (max-width:900px){#own .ll-sts{grid-template-columns:repeat(3,minmax(0,1fr))}#own .ll-d{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){#own .ll-sts{grid-template-columns:repeat(2,minmax(0,1fr))}#own .ll-i>summary{flex-wrap:wrap}#own .ll-r{max-width:100%;width:100%;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}#own .ll-s{flex-wrap:wrap}#own .ll-s .o-btn{width:100%}#own .ll-kv{grid-template-columns:minmax(0,1fr)}}
+#own .sq-p{margin:0 0 14px;font-size:13px}
+#own .sq-pre{margin:0;padding:12px 14px;max-height:360px;overflow:auto;border-radius:10px;background:rgb(0 0 0/.3);border:1px solid var(--ln);color:var(--tx);font:12px/1.6 ui-monospace,monospace;white-space:pre;tab-size:2;-webkit-overflow-scrolling:touch}
+#own .sq-f[open]>.o-rg{animation:sqIn .24s ease both}
+@keyframes sqIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#own .sq-f[open]>.o-rg{animation:none}}
