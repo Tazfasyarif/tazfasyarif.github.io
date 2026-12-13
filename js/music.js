@@ -69,11 +69,11 @@ const SP0=String((window.SITE&&window.SITE.spotify)||'https://open.spotify.com/p
 if(SPM){
 const card=root.querySelector('.mp-card'),head=root.querySelector('.mp-head'),tabs=document.createElement('div'),sp=document.createElement('div'),H=SPM[1]==='track'?152:352;
 tabs.className='mp-tabs';tabs.setAttribute('role','tablist');
-tabs.innerHTML='<button type="button" role="tab" class="mp-tab" data-v="sp" aria-selected="true">Spotify</button><button type="button" role="tab" class="mp-tab" data-v="up" aria-selected="false">Playlist Upload</button>';
+tabs.innerHTML='<button type="button" role="tab" class="mp-tab" data-v="sp" aria-selected="false">Spotify</button><button type="button" role="tab" class="mp-tab" data-v="up" aria-selected="true">Playlist Upload</button>';
 sp.className='mp-sp';
 sp.innerHTML='<div class="mp-np" hidden><span class="mp-npc"></span><span class="mp-npt"><b></b><small></small></span></div><div class="mp-sf"></div>';
 const np=sp.querySelector('.mp-np'),npc=sp.querySelector('.mp-npc'),npb=np.querySelector('b'),nps=np.querySelector('small'),host=sp.querySelector('.mp-sf');
-head.after(tabs);card.before(sp);card.hidden=true;
+head.after(tabs);card.before(sp);sp.hidden=true;
 const ST={uri:'',title:'',cover:'',playing:false,pos:0,dur:0,ts:0},META={},FAIL={};
 let ctl=null,fr=null,tm=0,ld=false,lo=false,msg='',pend='';
 const cur=()=>ST.playing?Math.min(ST.dur||1e9,ST.pos+(Date.now()-ST.ts)):ST.pos;
@@ -83,15 +83,14 @@ toggle:()=>{if(ctl)ctl.togglePlay()},
 seek:f=>{if(ctl&&ST.dur)ctl.seek(Math.floor(ST.dur/1e3*Math.min(1,Math.max(0,+f||0))))}};
 const draw=()=>{np.hidden=!ST.uri&&!msg;npb.textContent=ST.uri?(ST.title||'Spotify'):'Spotify';nps.textContent=ST.uri?(ST.playing?'Sedang diputar':'Dijeda')+(msg?' \u2022 '+msg:''):msg;npc.innerHTML=ST.cover?'<img src="'+esc(ST.cover)+'" alt="">':NOTE;emit()};
 const getMeta=u=>{const m=/^spotify:(track|episode):([A-Za-z0-9]+)$/.exec(u);if(!m)return Promise.resolve({title:'Spotify',cover:''});if(META[u])return Promise.resolve(META[u]);const q=encodeURIComponent('https://open.spotify.com/'+m[1]+'/'+m[2]),go=h=>fetch(h+'/oembed?url='+q).then(r=>r.ok?r.json():Promise.reject());return go('https://open.spotify.com').catch(()=>go('https://embed.spotify.com')).then(j=>{if(msg==='judul tidak bisa dimuat')msg='';return(META[u]={title:j.title||'Spotify',cover:j.thumbnail_url||''})}).catch(()=>{FAIL[u]=Date.now();msg='judul tidak bisa dimuat';return{title:'Spotify',cover:''}})};
-const onUp=e=>{const d=e&&e.data||{},u=d.playingURI||ST.uri,ch=u!==ST.uri;ST.uri=u;ST.playing=!d.isPaused;ST.pos=d.position||0;ST.dur=d.duration||0;ST.ts=Date.now();if(ch){const m=META[u];ST.title=m?m.title:'';ST.cover=m?m.cover:''}if(u&&!META[u]&&pend!==u&&(!FAIL[u]||Date.now()-FAIL[u]>15000)){pend=u;getMeta(u).then(m=>{pend='';if(ST.uri===u){ST.title=m.title;ST.cover=m.cover;draw()}})}draw()};
+const onUp=e=>{if(/API|Memuat/.test(msg))msg='';const d=e&&e.data||{},u=d.playingURI||ST.uri,ch=u!==ST.uri;ST.uri=u;ST.playing=!d.isPaused;ST.pos=d.position||0;ST.dur=d.duration||0;ST.ts=Date.now();if(ch){const m=META[u];ST.title=m?m.title:'';ST.cover=m?m.cover:''}if(u&&!META[u]&&pend!==u&&(!FAIL[u]||Date.now()-FAIL[u]>15000)){pend=u;getMeta(u).then(m=>{pend='';if(ST.uri===u){ST.title=m.title;ST.cover=m.cover;draw()}})}draw()};
 const useFrame=()=>{if(fr||ctl)return;fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/'+SPM[1]+'/'+SPM[2]+'?utm_source=generator&theme=0';fr.height=String(H);fr.title='Spotify player';fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.addEventListener('load',()=>clearTimeout(tm));host.append(fr)};
 const mk=()=>{if(ld)return;ld=true;tm=setTimeout(()=>show('up'),12000);
-window.onSpotifyIframeApiReady=A=>{if(ctl)return;if(fr){fr.remove();fr=null}host.textContent='';const el=document.createElement('div');host.append(el);try{A.createController(el,{uri:'spotify:'+SPM[1]+':'+SPM[2],width:Math.max(280,Math.round(host.clientWidth||sp.clientWidth||320)),height:H},c=>{ctl=c;const f=host.querySelector('iframe');if(f){f.removeAttribute('width');f.style.width='100%'}c.addListener('ready',()=>{clearTimeout(tm);if(msg.indexOf('API')>-1){msg='';draw()}});c.addListener('playback_update',onUp)})}catch(err){msg='Spotify API error: '+(err&&err.message||err);draw();useFrame()}};
+window.onSpotifyIframeApiReady=A=>{if(ctl)return;if(fr){fr.remove();fr=null}host.textContent='';const el=document.createElement('div');host.append(el);try{A.createController(el,{uri:'spotify:'+SPM[1]+':'+SPM[2],width:Math.max(280,Math.round(host.clientWidth||sp.clientWidth||320)),height:H},c=>{ctl=c;const f=host.querySelector('iframe');if(f){f.removeAttribute('width');f.style.width='100%'}c.addListener('ready',()=>{clearTimeout(tm);if(/API|Memuat/.test(msg)){msg='';draw()}});c.addListener('playback_update',onUp)})}catch(err){msg='Spotify API error: '+(err&&err.message||err);draw();useFrame()}};
 const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onload=()=>{lo=true};sc.onerror=()=>{msg='Spotify API diblokir (adblock, DNS, atau mode privasi)';draw();useFrame()};document.head.append(sc);
 setTimeout(()=>{if(!ctl&&!fr){msg=lo?'Spotify API dimuat tapi tidak aktif, info lagu di widget tidak tersedia':'Spotify API tidak termuat, info lagu di widget tidak tersedia';draw();useFrame()}},8000)};
-const show=v=>{const u=v==='up';tabs.querySelectorAll('.mp-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));card.hidden=!u;sp.hidden=u;if(u){if(ctl)ctl.pause();else if(fr){fr.remove();fr=null}ST.playing=false;ST.pos=cur();ST.ts=Date.now();emit()}else{pause();mk();draw()}};
+const show=v=>{const u=v==='up';tabs.querySelectorAll('.mp-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));card.hidden=!u;sp.hidden=u;if(u){if(ctl)ctl.pause();else if(fr){fr.remove();fr=null}ST.playing=false;ST.pos=cur();ST.ts=Date.now();emit()}else{pause();if(!ld)msg='Memuat Spotify\u2026';mk();draw()}};
 tabs.addEventListener('click',e=>{const b=e.target.closest('.mp-tab');if(b)show(b.dataset.v)});
-if('IntersectionObserver' in window){const io=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){mk();io.disconnect()}},{rootMargin:'240px'});io.observe(root)}else mk();
 }
 setVol();load(0,false);
 })();
