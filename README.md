@@ -62,6 +62,11 @@ tazfasyarif.github.io/
 │   ├── owner.js                  Dashboard admin
 │   └── owner-config.js           Konfigurasi dashboard dan Supabase (anon key publik)
 │
+├── supabase/                 Alert login ke Telegram
+│   ├── config.toml               Pengaturan fungsi (tanpa JWT, dijaga secret webhook)
+│   ├── .env.example              Contoh env, salin jadi supabase/.env lalu isi
+│   └── functions/notify-login/   Edge Function pengirim notifikasi
+│
 ├── vendor/                   Library pihak ketiga (React, lightweight-charts, ikon koin)
 │
 └── img/                      Hanya aset kode
@@ -81,6 +86,12 @@ tazfasyarif.github.io/
 - **Katalog layanan**: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
 - **Ikon platform** (`js/brands.js`): dipakai di **Link sosial** (profil) dan **Hard Skill**. Di dashboard, klik kotak ikon untuk memilih dari daftar dengan kolom pencarian, atau ketik nama di kolom Nama lalu pilih saran yang muncul. Ikon juga terdeteksi otomatis dari nama, dan untuk link sosial juga dari alamat link. Link sosial punya batas 30 link. Hard Skill punya tambahan ikon teknologi (PHP, Laravel, HTML5, Docker, dan lainnya) yang tidak muncul di pilihan link sosial. Skill tetap bisa memakai ikon kustom lewat path atau upload (`img/skills/`) kalau tidak memilih ikon platform.
 - **Bahasa situs dan dashboard** (`js/i18n.js`, `js/owner-ui.js`): 8 bahasa (Indonesia sebagai sumber, ditambah Inggris, Mandarin, Spanyol, Hindi, Jepang, Prancis, Korea), masing-masing dengan ikon bendera SVG. Menu **Bahasa** di sidebar dashboard, tepat di bawah Pengaturan, dipakai untuk memilih bahasa: pilihannya mengubah seluruh dashboard dan situs publik sekaligus dan diingat di browser. Label dashboard diterjemahkan dari kamus `tools/owner-dict.txt`, teks lain yang ada di `js/owner.js` diterjemahkan otomatis di browser lalu disimpan di cache. Isi yang diketik owner (judul, bio, deskripsi) tidak pernah ikut diterjemahkan di tampilan dashboard. Daftar teks yang boleh diterjemahkan dibuat otomatis oleh `node tools/ownui.js` (dijalankan hook pre-commit, jalankan manual bila hook belum aktif). Tombol Terjemahkan konten ada di Pengaturan, bagian Data. Terjemahan otomatis memakai cache bersama di Supabase: tabel `translations` (dibaca publik lewat fungsi `get_translations`, ditulis hanya oleh Edge Function `translate`). Saat bahasa dipilih, bundel bahasa itu dimuat dulu lalu ditampilkan sekaligus supaya tidak berkedip, dan teks yang belum ada diterjemahkan sekali oleh fungsi lalu dipakai semua pengunjung. Bila fungsi tidak terjangkau, browser kembali memakai terjemahan langsung seperti sebelumnya.
+- **Alert login ke Telegram** (`supabase/functions/notify-login`): setiap login baru ke dashboard (metode Email + sandi, status ok) dikirim ke bot atau channel Telegram berisi akun, waktu, IP, lokasi, ISP, dan perangkat. Sesi tersimpan yang dimuat ulang dan percobaan gagal tidak dikirim. Token bot tidak pernah ada di browser atau repo, hanya di secret Supabase. Pemasangan, sekali per proyek, dari VPS atau mesin mana pun yang punya Supabase CLI:
+  1. Buat bot di @BotFather, lalu dapatkan chat ID (kirim pesan ke bot, buka `https://api.telegram.org/bot<TOKEN>/getUpdates`). Untuk channel, jadikan bot admin, ID biasanya diawali `-100`.
+  2. `git clone` repo, lalu `cp supabase/.env.example supabase/.env` dan `nano supabase/.env` untuk mengisi nilai asli. File `.env` sudah ada di `.gitignore`.
+  3. `supabase login`, `supabase link --project-ref yyexlediwsjahflbifwm`, `supabase secrets set --env-file supabase/.env`, lalu `supabase functions deploy notify-login --no-verify-jwt`.
+  4. Di Supabase, buka Database, Webhooks, buat webhook baru: tabel `login_log`, event Insert, tipe Supabase Edge Functions atau HTTP Request ke `https://yyexlediwsjahflbifwm.supabase.co/functions/v1/notify-login`, tambahkan header `x-webhook-secret` berisi nilai `WEBHOOK_SECRET` yang sama.
+  5. Coba login ke dashboard, notifikasi masuk dalam beberapa detik. Kalau tidak masuk, cek log fungsi di Supabase, bagian Edge Functions.
 - **Versi aset otomatis**: `?v=` di `index.html` dan `js/site-loader.js` diisi dari hash isi file oleh `tools/stamp.js`. Aktifkan sekali per clone dengan `git config core.hooksPath .githooks`, atau jalankan manual `node tools/stamp.js`.
 
 ---
