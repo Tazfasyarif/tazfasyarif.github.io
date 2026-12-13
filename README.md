@@ -62,7 +62,11 @@ tazfasyarif.github.io/
 │   ├── owner.js                  Dashboard admin
 │   └── owner-config.js           Konfigurasi dashboard dan Supabase (anon key publik)
 │
-├── supabase/                 Alert login ke Telegram
+├── alert-login/              Alert login ke Telegram (skrip di VPS)
+│   ├── notify.js                 Skrip pengecek login baru dan pengirim Telegram
+│   └── .env.example              Contoh env, salin jadi alert-login/.env lalu isi
+│
+├── supabase/                 Alternatif alert tanpa VPS (Edge Function)
 │   ├── config.toml               Pengaturan fungsi (tanpa JWT, dijaga secret webhook)
 │   ├── .env.example              Contoh env, salin jadi supabase/.env lalu isi
 │   └── functions/notify-login/   Edge Function pengirim notifikasi
@@ -86,14 +90,93 @@ tazfasyarif.github.io/
 - **Katalog layanan**: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
 - **Ikon platform** (`js/brands.js`): dipakai di **Link sosial** (profil) dan **Hard Skill**. Di dashboard, klik kotak ikon untuk memilih dari daftar dengan kolom pencarian, atau ketik nama di kolom Nama lalu pilih saran yang muncul. Ikon juga terdeteksi otomatis dari nama, dan untuk link sosial juga dari alamat link. Link sosial punya batas 30 link. Hard Skill punya tambahan ikon teknologi (PHP, Laravel, HTML5, Docker, dan lainnya) yang tidak muncul di pilihan link sosial. Skill tetap bisa memakai ikon kustom lewat path atau upload (`img/skills/`) kalau tidak memilih ikon platform.
 - **Bahasa situs dan dashboard** (`js/i18n.js`, `js/owner-ui.js`): 8 bahasa (Indonesia sebagai sumber, ditambah Inggris, Mandarin, Spanyol, Hindi, Jepang, Prancis, Korea), masing-masing dengan ikon bendera SVG. Menu **Bahasa** di sidebar dashboard, tepat di bawah Pengaturan, dipakai untuk memilih bahasa: pilihannya mengubah seluruh dashboard dan situs publik sekaligus dan diingat di browser. Label dashboard diterjemahkan dari kamus `tools/owner-dict.txt`, teks lain yang ada di `js/owner.js` diterjemahkan otomatis di browser lalu disimpan di cache. Isi yang diketik owner (judul, bio, deskripsi) tidak pernah ikut diterjemahkan di tampilan dashboard. Daftar teks yang boleh diterjemahkan dibuat otomatis oleh `node tools/ownui.js` (dijalankan hook pre-commit, jalankan manual bila hook belum aktif). Tombol Terjemahkan konten ada di Pengaturan, bagian Data. Terjemahan otomatis memakai cache bersama di Supabase: tabel `translations` (dibaca publik lewat fungsi `get_translations`, ditulis hanya oleh Edge Function `translate`). Saat bahasa dipilih, bundel bahasa itu dimuat dulu lalu ditampilkan sekaligus supaya tidak berkedip, dan teks yang belum ada diterjemahkan sekali oleh fungsi lalu dipakai semua pengunjung. Bila fungsi tidak terjangkau, browser kembali memakai terjemahan langsung seperti sebelumnya.
-- **Alert login ke Telegram** (`supabase/functions/notify-login`): setiap login baru ke dashboard (metode Email + sandi, status ok) dikirim ke bot atau channel Telegram berisi akun, waktu, IP, lokasi, ISP, dan perangkat. Sesi tersimpan yang dimuat ulang dan percobaan gagal tidak dikirim. Token bot tidak pernah ada di browser atau repo, hanya di secret Supabase. Panduan pemasangan copy-paste ada di bagian [Alert login Telegram](#alert-login-telegram) di bawah.
+- **Alert login ke Telegram** (`alert-login/`): setiap login baru ke dashboard (metode Email + sandi, status ok) dikirim ke channel dan atau akun Telegram berisi akun, waktu, IP, lokasi, ISP, dan perangkat. Cukup salin `.env.example` jadi `.env`, isi dengan `nano`, lalu jalankan skripnya di VPS. Panduan copy-paste ada di bagian [Alert login Telegram](#alert-login-telegram). Ada juga alternatif tanpa VPS lewat Edge Function Supabase.
 - **Versi aset otomatis**: `?v=` di `index.html` dan `js/site-loader.js` diisi dari hash isi file oleh `tools/stamp.js`. Aktifkan sekali per clone dengan `git config core.hooksPath .githooks`, atau jalankan manual `node tools/stamp.js`.
 
 ---
 
 ## Alert login Telegram
 
-Folder `supabase/` bukan nama proyek, melainkan folder wajib yang dicari Supabase CLI (`supabase/config.toml` dan `supabase/functions/`). Jangan diganti nama, kalau diganti perintah `supabase` tidak akan menemukan fungsinya.
+Skrip kecil di VPS mengecek tabel `login_log` setiap 10 detik. Kalau ada login owner baru, langsung dikirim ke Telegram. Tidak perlu domain, Nginx, atau mengubah kode situs. Cukup isi `.env` dengan `nano`.
+
+### 1. Siapkan bot dan ID Telegram
+
+1. Di Telegram buka @BotFather, kirim `/newbot`, ikuti langkahnya, simpan token bot.
+2. ID akun pribadi: kirim `/start` ke bot kamu, lalu ambil ID lewat @userinfobot atau perintah di bawah.
+3. ID channel: jadikan bot sebagai admin channel, kirim satu pesan di channel, lalu jalankan perintah di bawah.
+
+```
+curl "https://api.telegram.org/bot<TOKEN_BOT>/getUpdates"
+```
+
+Cari `"chat":{"id":...}`. ID akun berupa angka, ID channel biasanya diawali `-100`.
+
+### 2. Ambil secret key Supabase
+
+Buka dashboard Supabase, Project Settings, API Keys, lalu salin **Secret key** (diawali `sb_secret_`). Key lama `service_role` juga bisa dipakai.
+
+### 3. Jalankan di VPS
+
+Butuh Node 18 atau lebih baru. Cek dengan `node -v`. Kalau belum ada (Debian atau Ubuntu):
+
+```
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+Lalu:
+
+```
+git clone https://github.com/Tazfasyarif/tazfasyarif.github.io.git
+cd tazfasyarif.github.io/alert-login
+cp .env.example .env
+nano .env
+chmod 600 .env
+node notify.js
+```
+
+Isi `.env` seperti ini. Chat ID boleh lebih dari satu, pisahkan dengan koma (channel dan akun):
+
+```
+SUPABASE_URL=https://yyexlediwsjahflbifwm.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_isi_key_kamu
+TELEGRAM_BOT_TOKEN=123456:isi_token_bot
+TELEGRAM_CHAT_IDS=-1001234567890,123456789
+```
+
+Simpan di nano dengan `Ctrl+O`, `Enter`, keluar `Ctrl+X`. Saat skrip jalan pertama kali, pesan "Alert login dashboard aktif" masuk ke semua chat. Itu tanda isi `.env` sudah benar. Setelah itu coba login ke dashboard owner, notifikasi masuk dalam sekitar 10 detik.
+
+### 4. Biarkan jalan terus di background
+
+```
+sudo npm i -g pm2
+pm2 start notify.js --name alert-login
+pm2 save
+pm2 startup
+```
+
+`pm2 startup` mencetak satu perintah, salin lalu jalankan supaya skrip hidup lagi setelah VPS restart. Perintah berguna:
+
+```
+pm2 logs alert-login
+pm2 restart alert-login
+```
+
+Setelah mengubah `.env`, jalankan `pm2 restart alert-login`.
+
+### Catatan
+
+- Secret key Supabase punya akses penuh ke database. Simpan hanya di `alert-login/.env` di VPS (sudah ada di `.gitignore`), pakai `chmod 600`, dan jangan dibagikan.
+- Kalau VPS sempat mati, login yang terjadi saat itu tetap dikirim begitu skrip hidup lagi.
+- Jangan jalankan bersamaan dengan Edge Function di bawah, nanti notifikasinya dobel.
+- `supabase menolak kunci`: `SUPABASE_SECRET_KEY` salah. `telegram 400` atau `403`: chat ID salah, belum `/start` ke bot, atau bot belum jadi admin channel.
+- Alert hanya muncul untuk login lewat halaman dashboard, karena riwayat login dicatat oleh dashboard.
+
+---
+
+## Alternatif: alert login lewat Edge Function Supabase (tanpa VPS)
+
+Pakai ini hanya kalau tidak mau menjalankan skrip di VPS. Folder `supabase/` bukan nama proyek, melainkan folder wajib yang dicari Supabase CLI (`supabase/config.toml` dan `supabase/functions/`). Jangan diganti nama, kalau diganti perintah `supabase` tidak akan menemukan fungsinya.
 
 Cara kerja: login owner masuk ke tabel `login_log`, Database Webhook memanggil fungsi `notify-login`, fungsi mengirim pesan ke Telegram. Dikerjakan sekali, dari VPS atau komputer mana pun yang punya Supabase CLI.
 
