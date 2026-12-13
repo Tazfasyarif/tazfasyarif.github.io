@@ -63,7 +63,7 @@ tazfasyarif.github.io/
 │   └── owner-config.js           Konfigurasi dashboard dan Supabase (anon key publik)
 │
 ├── alert-login/              Alert login ke Telegram (skrip di VPS)
-│   ├── notify.js                 Skrip pengecek login baru dan pengirim Telegram
+│   ├── notify.py                 Skrip Python pengecek login (berhasil dan gagal) dan pengirim Telegram
 │   └── .env.example              Contoh env, salin jadi alert-login/.env lalu isi
 │
 ├── supabase/                 Alternatif alert tanpa VPS (Edge Function)
@@ -90,14 +90,14 @@ tazfasyarif.github.io/
 - **Katalog layanan**: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
 - **Ikon platform** (`js/brands.js`): dipakai di **Link sosial** (profil) dan **Hard Skill**. Di dashboard, klik kotak ikon untuk memilih dari daftar dengan kolom pencarian, atau ketik nama di kolom Nama lalu pilih saran yang muncul. Ikon juga terdeteksi otomatis dari nama, dan untuk link sosial juga dari alamat link. Link sosial punya batas 30 link. Hard Skill punya tambahan ikon teknologi (PHP, Laravel, HTML5, Docker, dan lainnya) yang tidak muncul di pilihan link sosial. Skill tetap bisa memakai ikon kustom lewat path atau upload (`img/skills/`) kalau tidak memilih ikon platform.
 - **Bahasa situs dan dashboard** (`js/i18n.js`, `js/owner-ui.js`): 8 bahasa (Indonesia sebagai sumber, ditambah Inggris, Mandarin, Spanyol, Hindi, Jepang, Prancis, Korea), masing-masing dengan ikon bendera SVG. Menu **Bahasa** di sidebar dashboard, tepat di bawah Pengaturan, dipakai untuk memilih bahasa: pilihannya mengubah seluruh dashboard dan situs publik sekaligus dan diingat di browser. Label dashboard diterjemahkan dari kamus `tools/owner-dict.txt`, teks lain yang ada di `js/owner.js` diterjemahkan otomatis di browser lalu disimpan di cache. Isi yang diketik owner (judul, bio, deskripsi) tidak pernah ikut diterjemahkan di tampilan dashboard. Daftar teks yang boleh diterjemahkan dibuat otomatis oleh `node tools/ownui.js` (dijalankan hook pre-commit, jalankan manual bila hook belum aktif). Tombol Terjemahkan konten ada di Pengaturan, bagian Data. Terjemahan otomatis memakai cache bersama di Supabase: tabel `translations` (dibaca publik lewat fungsi `get_translations`, ditulis hanya oleh Edge Function `translate`). Saat bahasa dipilih, bundel bahasa itu dimuat dulu lalu ditampilkan sekaligus supaya tidak berkedip, dan teks yang belum ada diterjemahkan sekali oleh fungsi lalu dipakai semua pengunjung. Bila fungsi tidak terjangkau, browser kembali memakai terjemahan langsung seperti sebelumnya.
-- **Alert login ke Telegram** (`alert-login/`): setiap login baru ke dashboard (metode Email + sandi, status ok) dikirim ke channel dan atau akun Telegram berisi akun, waktu, IP, lokasi, ISP, dan perangkat. Cukup salin `.env.example` jadi `.env`, isi dengan `nano`, lalu jalankan skripnya di VPS. Panduan copy-paste ada di bagian [Alert login Telegram](#alert-login-telegram). Ada juga alternatif tanpa VPS lewat Edge Function Supabase.
+- **Alert login ke Telegram** (`alert-login/`): setiap login ke dashboard (metode Email + sandi) dikirim ke channel dan atau akun Telegram. Login berhasil menampilkan hasil MASUK dashboard, email, waktu, IP, lokasi, ISP, dan perangkat. Percobaan gagal menampilkan hasil TIDAK MASUK dashboard, email yang dicoba, alasan, dan penanda VPN, Proxy, Tor, atau Datacenter. Cukup salin `.env.example` jadi `.env`, isi dengan `nano`, lalu jalankan skripnya di VPS. Panduan copy-paste ada di bagian [Alert login Telegram](#alert-login-telegram). Ada juga alternatif tanpa VPS lewat Edge Function Supabase.
 - **Versi aset otomatis**: `?v=` di `index.html` dan `js/site-loader.js` diisi dari hash isi file oleh `tools/stamp.js`. Aktifkan sekali per clone dengan `git config core.hooksPath .githooks`, atau jalankan manual `node tools/stamp.js`.
 
 ---
 
 ## Alert login Telegram
 
-Skrip kecil di VPS mengecek tabel `login_log` setiap 10 detik. Kalau ada login owner baru, langsung dikirim ke Telegram. Tidak perlu domain, Nginx, atau mengubah kode situs. Cukup isi `.env` dengan `nano`.
+Skrip Python kecil di VPS mengecek tabel `login_log` setiap 10 detik. Login berhasil maupun percobaan gagal langsung dikirim ke Telegram. Tidak perlu domain, Nginx, atau mengubah kode situs. Cukup isi `.env` dengan `nano`.
 
 ### 1. Siapkan bot dan ID Telegram
 
@@ -117,11 +117,10 @@ Buka dashboard Supabase, Project Settings, API Keys, lalu salin **Secret key** (
 
 ### 3. Jalankan di VPS
 
-Butuh Node 18 atau lebih baru. Cek dengan `node -v`. Kalau belum ada (Debian atau Ubuntu):
+Butuh Python 3.8 atau lebih baru, tanpa pip. Cek dengan `python3 --version`. Kalau belum ada (Debian atau Ubuntu):
 
 ```
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs
+sudo apt install -y python3 git
 ```
 
 Lalu:
@@ -132,7 +131,7 @@ cd tazfasyarif.github.io/alert-login
 cp .env.example .env
 nano .env
 chmod 600 .env
-node notify.js
+python3 notify.py --test
 ```
 
 Isi `.env` seperti ini. Chat ID boleh lebih dari satu, pisahkan dengan koma (channel dan akun):
@@ -144,25 +143,48 @@ TELEGRAM_BOT_TOKEN=123456:isi_token_bot
 TELEGRAM_CHAT_IDS=-1001234567890,123456789
 ```
 
-Simpan di nano dengan `Ctrl+O`, `Enter`, keluar `Ctrl+X`. Saat skrip jalan pertama kali, pesan "Alert login dashboard aktif" masuk ke semua chat. Itu tanda isi `.env` sudah benar. Setelah itu coba login ke dashboard owner, notifikasi masuk dalam sekitar 10 detik.
+Simpan di nano dengan `Ctrl+O`, `Enter`, keluar `Ctrl+X`. Perintah `--test` mengirim satu contoh pesan login berhasil dan satu contoh login gagal ke semua chat. Kalau dua-duanya masuk, `.env` sudah benar. Untuk menjalankan sungguhan:
+
+```
+python3 notify.py
+```
+
+Saat jalan pertama kali, pesan "Alert login dashboard aktif" masuk ke semua chat. Setelah itu coba login ke dashboard owner, notifikasi masuk dalam sekitar 10 detik.
 
 ### 4. Biarkan jalan terus di background
 
-```
-sudo npm i -g pm2
-pm2 start notify.js --name alert-login
-pm2 save
-pm2 startup
-```
-
-`pm2 startup` mencetak satu perintah, salin lalu jalankan supaya skrip hidup lagi setelah VPS restart. Perintah berguna:
+Buat service systemd:
 
 ```
-pm2 logs alert-login
-pm2 restart alert-login
+sudo tee /etc/systemd/system/alert-login.service >/dev/null <<EOF
+[Unit]
+Description=Alert login dashboard ke Telegram
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=$(pwd)
+ExecStart=/usr/bin/python3 $(pwd)/notify.py
+Restart=always
+RestartSec=5
+User=$(whoami)
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now alert-login
 ```
 
-Setelah mengubah `.env`, jalankan `pm2 restart alert-login`.
+Perintah berguna:
+
+```
+sudo systemctl status alert-login
+sudo journalctl -u alert-login -f
+sudo systemctl restart alert-login
+```
+
+Setelah mengubah `.env`, jalankan `sudo systemctl restart alert-login`.
 
 ### Catatan
 
@@ -170,7 +192,10 @@ Setelah mengubah `.env`, jalankan `pm2 restart alert-login`.
 - Kalau VPS sempat mati, login yang terjadi saat itu tetap dikirim begitu skrip hidup lagi.
 - Jangan jalankan bersamaan dengan Edge Function di bawah, nanti notifikasinya dobel.
 - `supabase menolak kunci`: `SUPABASE_SECRET_KEY` salah. `telegram 400` atau `403`: chat ID salah, belum `/start` ke bot, atau bot belum jadi admin channel.
-- Alert hanya muncul untuk login lewat halaman dashboard, karena riwayat login dicatat oleh dashboard.
+- Alert hanya muncul untuk login lewat halaman dashboard, karena riwayat login dicatat oleh dashboard. Login lewat API Supabase langsung tidak tercatat.
+- Banjir percobaan gagal: maksimal 5 pesan per pengecekan, sisanya diringkas jadi satu pesan berisi jumlah, email, dan IP.
+- Baris gagal bisa ditulis siapa pun yang punya anon key yang publik (dibatasi 10 per menit oleh database). Anggap notifikasi gagal sebagai petunjuk, bukan bukti.
+- Mau pindah dari versi Node lama: hentikan dulu `pm2 stop alert-login` dan `pm2 delete alert-login`, supaya notifikasi tidak dobel.
 
 ---
 
