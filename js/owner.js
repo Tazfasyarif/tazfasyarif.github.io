@@ -174,7 +174,7 @@ const pChk=d=>{const p=d.profile||{},e={},s=v=>String(v==null?'':v).trim();
  ['heroImg','photo','contactImg','cvImg'].forEach(k=>{if(s(p[k])&&!URLOK(p[k]))e[k]='Path atau link gambar tidak valid.'});
  if(s(p.bio).length>600)e.bio='Maksimal 600 karakter.';
  (d.links||[]).forEach((l,i)=>{if(!s(l.n))e['l'+i+'n']='Nama wajib.';else if(s(l.n).length>30)e['l'+i+'n']='Maksimal 30.';
-  if(s(l.i).length>3)e['l'+i+'i']='Maks 3 huruf.';else if(!s(l.i))e['l'+i+'i']='Wajib.';
+  if(s(l.i).length>24)e['l'+i+'i']='Kode ikon tidak valid.';
   if(s(l.h).length>40)e['l'+i+'h']='Maksimal 40.';
   if(!s(l.u)||!URLOK(l.u))e['l'+i+'u']='Isi https://... atau # kalau belum ada.'});
  return e};
@@ -182,6 +182,46 @@ const upBtn=()=>'<button type="button" class="o-btn g sm" data-act="up">'+ic('up
 const fld=(key,label,val,o)=>{o=o||{};const inp='<input class="o-in2" data-f="'+key+'" type="'+(o.type||'text')+'" value="'+esc(val)+'"'+(o.max?' maxlength="'+o.max+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' spellcheck="false" autocomplete="off">';
  return '<label class="o-fl"><span>'+label+(o.req?' <i>*</i>':'')+'</span>'+(o.up?'<div class="o-upw">'+inp+upBtn()+'</div>':inp)+'<small class="o-h">'+(o.hint||'')+'</small><small class="o-er" data-e="'+key+'"></small></label>'};
 const lkf=(i,k,val,ph,cls,max)=>'<label class="o-lkf '+cls+'"><input class="o-in2" data-l="'+i+'.'+k+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+' link '+(i+1)+'" maxlength="'+max+'" spellcheck="false" autocomplete="off"><small class="o-er" data-e="l'+i+k+'"></small></label>';
+const LKMAX=30;
+const lkTile=l=>{const B=window.BRANDS;if(!B)return '<span class="o-bt o-bt0">'+esc(String(l.n||'?').slice(0,2).toUpperCase())+'</span>';const b=B.pick(l);return b?'<span class="o-bt" style="background:'+B.bg(b.k)+';color:'+B.fg(b.k)+'">'+B.svg(b.k)+'</span>':'<span class="o-bt o-bt0">'+B.svg('link')+'</span>'};
+const LKP={el:null,btn:null,i:-1,off:null};
+const lkItems=(q,cur)=>{const B=window.BRANDS;if(!B)return '';const r=B.find(q);return r.length?r.map(b=>'<button type="button" class="o-bk'+(b.k===cur?' on':'')+'" role="option" aria-selected="'+(b.k===cur)+'" data-act="lk-pk" data-k="'+b.k+'" title="'+esc(b.n)+'"><span class="o-bt" style="background:'+B.bg(b.k)+';color:'+B.fg(b.k)+'">'+B.svg(b.k)+'</span><em>'+esc(b.n)+'</em></button>').join(''):'<p class="o-icpe">Tidak ada yang cocok. Pakai ikon Link lain, atau isi nama saja.</p>'};
+const lkClose=()=>{if(LKP.el){LKP.el.remove();if(LKP.off)LKP.off();LKP.el=null;LKP.off=null}};
+const lkOpen=btn=>{const i=+btn.dataset.i,l=(O.data.links||[])[i],B=window.BRANDS;if(!l||!B)return;const same=LKP.el&&LKP.i===i;lkClose();if(same)return;lkSgClose();
+ const cur=(B.pick(l)||{}).k||'',d=document.createElement('div');d.className='o-icpop';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pilih ikon platform');
+ d.innerHTML='<div class="o-icps"><input type="search" class="o-in2" data-lsq="1" placeholder="Cari platform: instagram, wa, github..." aria-label="Cari platform" autocomplete="off" spellcheck="false"></div><div class="o-icpg" role="listbox" aria-label="Daftar ikon">'+lkItems('',cur)+'</div><div class="o-icpf"><span>'+B.list().length+' ikon tersedia</span><button type="button" class="o-btn g sm" data-act="lk-auto">Otomatis dari nama atau link</button></div>';
+ root.appendChild(d);LKP.el=d;LKP.btn=btn;LKP.i=i;
+ const place=()=>{const r=btn.getBoundingClientRect();if(!btn.isConnected||r.bottom<0||r.top>innerHeight){lkClose();return}const w=d.offsetWidth,h=d.offsetHeight,vw=innerWidth,vh=innerHeight;let x=Math.max(12,Math.min(r.left,vw-w-12)),y=r.bottom+8;if(y+h>vh-12)y=Math.max(12,r.top-h-8);d.style.left=x+'px';d.style.top=y+'px'};
+ place();
+ const out=e=>{if(!d.contains(e.target)&&!btn.contains(e.target))lkClose()},esc2=e=>{if(e.key==='Escape'){e.stopPropagation();lkClose();btn.focus()}},sc=e=>{if(!d.contains(e.target))place()};
+ setTimeout(()=>{document.addEventListener('mousedown',out,true);document.addEventListener('touchstart',out,true)},0);document.addEventListener('keydown',esc2,true);addEventListener('scroll',sc,true);addEventListener('resize',place);
+ LKP.off=()=>{document.removeEventListener('mousedown',out,true);document.removeEventListener('touchstart',out,true);document.removeEventListener('keydown',esc2,true);removeEventListener('scroll',sc,true);removeEventListener('resize',place)};
+ const s=d.querySelector('input');if(s)s.focus({preventScroll:true})};
+const lkFilter=t=>{const d=LKP.el;if(!d)return;const l=(O.data.links||[])[LKP.i],B=window.BRANDS,cur=l&&B&&(B.pick(l)||{}).k||'';d.querySelector('.o-icpg').innerHTML=lkItems(t.value,cur)};
+const lkSetBrand=(i,k)=>{const L=O.data.links||[],l=L[i],B=window.BRANDS;if(!l||!B)return;
+ if(!k){l.i=''}else{const b=B.get(k);if(!b)return;l.i=k;const nm=String(l.n||'').trim();if(!nm||nm==='Link baru'||B.pick({n:nm}))l.n=b.n}
+ const ni=root.querySelector('[data-l="'+i+'.n"]');if(ni)ni.value=l.n||'';pRefresh();touched()};
+const lkPick=b=>{const sg=b.dataset.act==='lk-sg',i=sg?+b.dataset.i:LKP.i,k=b.dataset.act==='lk-auto'?'':b.dataset.k,btn=LKP.btn;lkSetBrand(i,k);if(sg){lkSgClose();const ni=root.querySelector('[data-l="'+i+'.n"]');if(ni){ni.focus();const n=ni.value.length;ni.setSelectionRange(n,n)}}else{lkClose();if(btn&&btn.isConnected)btn.focus()}};
+const lkSgClose=()=>{root.querySelectorAll('.o-sug').forEach(x=>x.remove())};
+const lkSg=(el,i)=>{lkSgClose();const B=window.BRANDS,v=String(el.value||'').trim();if(!B||!v)return;const l=(O.data.links||[])[i],cur=l&&String(l.i||'');
+ const r=B.find(v,6).filter(b=>!(b.k===cur&&b.n.toLowerCase()===v.toLowerCase()));if(!r.length)return;
+ const d=document.createElement('div');d.className='o-sug';d.setAttribute('role','listbox');d.style.top=(el.offsetHeight+4)+'px';
+ d.innerHTML=r.map((b,j)=>'<button type="button" class="o-sg'+(j?'':' on')+'" role="option" data-act="lk-sg" data-i="'+i+'" data-k="'+b.k+'"><span class="o-bt" style="background:'+B.bg(b.k)+';color:'+B.fg(b.k)+'">'+B.svg(b.k)+'</span><b>'+esc(b.n)+'</b></button>').join('');
+ el.parentElement.appendChild(d)};
+const lkBind=()=>{
+ root.addEventListener('mousedown',e=>{if(e.target.closest('.o-sug'))e.preventDefault()});
+ root.addEventListener('focusout',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.l&&/\.n$/.test(t.dataset.l))setTimeout(lkSgClose,0)});
+ root.addEventListener('keydown',e=>{const t=e.target;
+  if(t&&t.dataset&&t.dataset.l&&/\.n$/.test(t.dataset.l)){const d=t.parentElement.querySelector('.o-sug');if(!d)return;const it=[].slice.call(d.querySelectorAll('.o-sg')),n=it.findIndex(x=>x.classList.contains('on'));
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const m=(n+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,j)=>x.classList.toggle('on',j===m))}
+   else if(e.key==='Enter'){e.preventDefault();if(it[n])lkPick(it[n])}
+   else if(e.key==='Escape'){e.stopPropagation();lkSgClose()}
+   return}
+  const d=LKP.el;if(!d||!d.contains(t))return;
+  if(t.dataset&&t.dataset.lsq!=null){if(e.key==='Enter'){e.preventDefault();const f=d.querySelector('.o-bk');if(f)lkPick(f)}else if(e.key==='ArrowDown'){e.preventDefault();const f=d.querySelector('.o-bk');if(f)f.focus()}return}
+  if(t.classList.contains('o-bk')){const g=d.querySelector('.o-icpg'),it=[].slice.call(g.querySelectorAll('.o-bk')),n=it.indexOf(t),cols=getComputedStyle(g).gridTemplateColumns.split(' ').length;let m=-1;
+   if(e.key==='ArrowRight')m=n+1;else if(e.key==='ArrowLeft')m=n-1;else if(e.key==='ArrowDown')m=n+cols;else if(e.key==='ArrowUp')m=n-cols;else return;
+   e.preventDefault();if(m<0){d.querySelector('input').focus()}else if(m<it.length)it[m].focus()}})};
 const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
  const pv=(k,t)=>'<figure data-pv="'+k+'" data-t="'+esc(t)+'">'+th(p[k],t)+'<figcaption>'+t+'</figcaption><em class="o-miss">File tidak ditemukan</em></figure>';
  return head('Profil','Identitas yang tampil di halaman depan. Perubahan baru tayang setelah Publish.')+
@@ -201,7 +241,7 @@ const vProfil=()=>{const d=O.data||{},p=d.profile||{},L=d.links||[];
   fld('contactImg','Foto Kontak',p.contactImg,{ph:'img/contact.jpg',up:1,hint:'Kartu Find Me di Contact.'})+
   '<p class="o-hint2">'+ic('upload',14)+'<span>Foto dikompres otomatis lalu diunggah ke penyimpanan Supabase. Foto baru tayang di situs setelah kamu klik <b>Publish</b>.</span></p></section></div></div>'+
  card('Bio','<label class="o-fl"><textarea class="o-in2 o-ta" data-f="bio" rows="5" maxlength="700" placeholder="Perkenalan singkat: fokus, minat, dan apa yang ingin dibangun.">'+esc(p.bio)+'</textarea><small class="o-h"><span data-c="bio">0</span>/600 karakter. Baris baru tidak tampil di situs.</small><small class="o-er" data-e="bio"></small></label>')+
- card('Link sosial <em class="o-cnt">'+L.length+' dari 8</em>','<ul class="o-lks">'+(L.map((l,i)=>'<li class="o-lk"><span class="o-th"><b data-lp="'+i+'">'+esc((l.i||'?').slice(0,3))+'</b></span><div class="o-lkg">'+lkf(i,'i',l.i,'Ikon','i',3)+lkf(i,'n',l.n,'Nama','n',30)+lkf(i,'h',l.h,'Username','h',40)+lkf(i,'u',l.u,'https://...','u',300)+'</div><div class="o-lka"><button type="button" class="o-ib" data-act="lk-up" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button type="button" class="o-ib" data-act="lk-dn" data-i="'+i+'" aria-label="Turun"'+(i===L.length-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button><button type="button" class="o-ib dng" data-act="lk-del" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></li>').join('')||'<li class="o-mut">Belum ada link.</li>')+'</ul><div class="o-acts"><button type="button" class="o-btn g sm" data-act="lk-add"'+(L.length>=8?' disabled':'')+'>+ Tambah link</button></div>')+
+ card('Link sosial <em class="o-cnt">'+L.length+' link</em>','<ul class="o-lks">'+(L.map((l,i)=>'<li class="o-lk"><button type="button" class="o-lkb" data-act="lk-ic" data-i="'+i+'" data-lp="'+i+'" aria-label="Pilih ikon link '+(i+1)+'" aria-haspopup="dialog" title="Pilih ikon">'+lkTile(l)+'</button><div class="o-lkg">'+lkf(i,'n',l.n,'Nama platform','n',30)+lkf(i,'h',l.h,'Username','h',40)+lkf(i,'u',l.u,'https://...','u',300)+'</div><div class="o-lka"><button type="button" class="o-ib" data-act="lk-up" data-i="'+i+'" aria-label="Naik"'+(i===0?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(90deg)"')+'</button><button type="button" class="o-ib" data-act="lk-dn" data-i="'+i+'" aria-label="Turun"'+(i===L.length-1?' disabled':'')+'>'+ic('back',16).replace('<svg','<svg style="transform:rotate(-90deg)"')+'</button><button type="button" class="o-ib dng" data-act="lk-del" data-i="'+i+'" aria-label="Hapus">'+ic('x',16)+'</button></div></li>').join('')||'<li class="o-mut">Belum ada link.</li>')+'</ul><div class="o-acts"><button type="button" class="o-btn g sm" data-act="lk-add"'+(L.length>=LKMAX?' disabled':'')+'>+ Tambah link</button></div><p class="o-hint2">'+ic('check',14)+'<span>Klik kotak ikon untuk memilih ikon asli platform, atau ketik nama platform di kolom Nama lalu pilih sarannya. Ikon juga terdeteksi otomatis dari link. Link yang masih # tidak tampil di situs.</span></p>')+
  card('Pratinjau','<div class="o-prev"><small>Judul tab: <span data-pr="title"></span></small><b data-pr="name"></b><span data-pr="role"></span><p data-pr="bio"></p><small data-pr="foot"></small></div>')};
 const pRefresh=()=>{const d=O.data||{},p=d.profile||{},er=allChk(d),R=root.querySelector('#oView');if(!R)return;
  R.querySelectorAll('[data-e]').forEach(x=>{const m=er[x.dataset.e]||'';x.textContent=m;const i=x.parentElement.querySelector('input,textarea,select');if(i&&!/\.count$/.test(x.dataset.e))i.classList.toggle('bad',!!m)});
@@ -210,13 +250,13 @@ const pRefresh=()=>{const d=O.data||{},p=d.profile||{},er=allChk(d),R=root.query
  set('title',(nm||'...')+' | Portofolio');set('name',nm||'(nama kosong)');set('role',String(p.role||'').trim());set('bio',String(p.bio||'').trim()||'(bio kosong)');set('foot','© '+(p.year||'')+' '+nm+'. All Rights Reserved.');
  const c=R.querySelector('[data-c="bio"]');if(c){c.textContent=String(p.bio||'').trim().length;c.parentElement.classList.toggle('over',String(p.bio||'').trim().length>600)}
  const cs=R.querySelector('#oCst');if(cs){const f=String(p.formEndpoint||'').trim(),m=String(p.email||'').trim(),st=f?['ok','Form kontak aktif lewat endpoint.']:m?['ok','Form kontak membuka aplikasi email ke '+m+'.']:['warn','Form kontak belum tersambung. Isi Email atau Form endpoint.'];cs.className='o-cst '+st[0];cs.innerHTML=ic(st[0]==='ok'?'check':'alert',15)+'<span>'+esc(st[1])+'</span>'}
- (d.links||[]).forEach((l,i)=>{const b=R.querySelector('[data-lp="'+i+'"]');if(b)b.textContent=String(l.i||'?').slice(0,3)});
+ (d.links||[]).forEach((l,i)=>{const b=R.querySelector('[data-lp="'+i+'"]');if(b)b.innerHTML=lkTile(l)});
  const brand=root.querySelector('.o-brand small');if(brand)brand.textContent=nm||'Situs saya';
  return er};
 const pvSync=(k)=>{const f=root.querySelector('figure[data-pv="'+k+'"]');if(!f)return;const v=String(((O.data||{}).profile||{})[k]||'').trim();f.classList.remove('miss');f.firstElementChild.outerHTML=th(v,f.dataset.t)};
 const pSet=el=>{const D=O.data,f=el.dataset.f,l=el.dataset.l;
  if(f){const P=D.profile||(D.profile={});P[f]=f==='year'?(el.value===''?'':+el.value):el.value;if(f==='heroImg'||f==='photo'||f==='contactImg')pvSync(f)}
- else if(l){const t=l.split('.');const o=(D.links||[])[+t[0]];if(o)o[t[1]]=el.value}
+ else if(l){const t=l.split('.');const o=(D.links||[])[+t[0]];if(o){o[t[1]]=el.value;if(t[1]==='n')lkSg(el,+t[0])}}
  else if(el.dataset.s){const t=el.dataset.s.split('.'),sc=SCH[t[0]],f=sc&&sc.fields.find(x=>x.k===t[2]),o=((D[t[0]])||[])[+t[1]];if(o&&f){let v=el.value;if(f.kind==='tags')v=v.split(',').map(x=>x.trim()).filter(Boolean);else if(f.type==='number')v=v===''?'':+v;o[t[2]]=v;rowSync(t[0],+t[1])}}
  pRefresh();touched()};
 
@@ -403,7 +443,7 @@ const touched=()=>{saveChip();clearTimeout(dT);dT=setTimeout(saveDraft,600)};
 const restoreDraft=()=>{const x=SS.get(DRAFT);if(!x)return;try{const d=JSON.parse(x);if(d.data&&typeof d.data==='object'&&JSON.stringify(d.data)!==O.orig){O.data=d.data;O.restored=true}else SS.del(DRAFT)}catch(e){SS.del(DRAFT)}};
 const SECLBL={catalog:'Katalog',catalogMeta:'Katalog',market:'Market',profile:'Profil',links:'Link sosial',skills:'Skill',gallery:'Galeri',music:'Musik',projects:'Projects',meta:'Projects',certs:'Sertifikat',awards:'Penghargaan',edu:'Pendidikan',exp:'Pengalaman',version:'Versi data',i18n:'Terjemahan'};
 const changed=()=>{const a=JSON.parse(O.orig),b=O.data,L=[];Object.keys(Object.assign({},a,b)).forEach(k=>{if(JSON.stringify(a[k])!==JSON.stringify(b[k])){const t=SECLBL[k]||k;if(!L.includes(t))L.push(t)}});return L};
-const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','cvImg','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>['n','h','u','i'].forEach(k=>{l[k]=t(l[k])}));
+const norm=()=>{const p=O.data.profile||(O.data.profile={}),t=v=>String(v==null?'':v).trim();['name','role','bio','email','formEndpoint','cv','cvImg','heroImg','photo','contactImg'].forEach(k=>{if(k in p||k==='cv')p[k]=t(p[k])});if(!p.cv)p.cv='#';p.year=+p.year;(O.data.links||[]).forEach(l=>{['n','h','u','i'].forEach(k=>{l[k]=t(l[k])});const B=window.BRANDS,b=B&&B.pick(l);if(b)l.i=b.k;else if(l.i==='LK')l.i=''});
  Object.keys(SCH).forEach(sk=>(O.data[sk]||[]).forEach(x=>SCH[sk].fields.forEach(f=>{if(f.kind==='tags')x.tags=(Array.isArray(x.tags)?x.tags:[]).map(g=>t(g)).filter(Boolean);else if(f.type==='number')x[f.k]=+x[f.k];else x[f.k]=t(x[f.k])})));pjNorm();catNorm();mkNorm()};
 const i18nSrc=d=>{const I=window.I18N,set=new Set(),w=(v,k)=>{if(k==='i18n')return;if(typeof v==='string'){const t=v.trim();if(t&&I.worth(t)&&!I.known(t)){set.add(t);const c=t.replace(/\s+/g,' ');if(c!==t&&I.worth(c))set.add(c)}}else if(Array.isArray(v))v.forEach(x=>w(x));else if(v&&typeof v==='object')Object.keys(v).forEach(x=>w(v[x],x))};w(d);return Array.from(set).slice(0,500)};
 const hasO=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -1077,9 +1117,11 @@ const bind=()=>{
    else if(a==='cat-f'){CATUI.cat=b.dataset.v||'';catApply()}
    else if(a==='cat-all'){const op=b.dataset.v==='1';root.querySelectorAll('#oCatL .o-cr').forEach(d=>{if(!d.parentElement.hidden)d.open=op})}
   else if(a==='it-up'||a==='it-dn'){const L=O.data[b.dataset.sec],i=+b.dataset.i,j=a==='it-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;if(b.dataset.sec==='catalog')cOpenMap(k=>k===i?j:(k===j?i:k));view(true);touched()}
-  else if(a==='lk-add'){const D=O.data,L=D.links||(D.links=[]);if(L.length>=8){toast('Maksimal 8 link.','warn');return}L.push({n:'Link baru',h:'@username',u:'#',i:'LK'});view(true);touched();const r=root.querySelectorAll('.o-lk');const f=r.length&&r[r.length-1].querySelector('[data-l$=".n"]');if(f){f.focus();f.select()}}
-  else if(a==='lk-del'){O.data.links.splice(+b.dataset.i,1);view(true);touched()}
-  else if(a==='lk-up'||a==='lk-dn'){const L=O.data.links,i=+b.dataset.i,j=a==='lk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
+  else if(a==='lk-add'){const D=O.data,L=D.links||(D.links=[]);if(L.length>=LKMAX){toast('Maksimal '+LKMAX+' link.','warn');return}L.push({n:'Link baru',h:'@username',u:'#',i:''});view(true);touched();const r=root.querySelectorAll('.o-lkb');const f=r.length&&r[r.length-1];if(f){f.scrollIntoView({block:'center',behavior:'smooth'});lkOpen(f)}}
+  else if(a==='lk-del'){lkClose();O.data.links.splice(+b.dataset.i,1);view(true);touched()}
+  else if(a==='lk-ic')lkOpen(b);
+  else if(a==='lk-pk'||a==='lk-auto'||a==='lk-sg')lkPick(b);
+  else if(a==='lk-up'||a==='lk-dn'){lkClose();const L=O.data.links,i=+b.dataset.i,j=a==='lk-up'?i-1:i+1;if(j<0||j>=L.length)return;const t=L[i];L[i]=L[j];L[j]=t;view(true);touched()}
   else if(/^(pj|pr)-/.test(a)||a==='pp-gal')ppAct(a,b,e);
   else if(a==='ic-pick')icPick(b);
   else if(a.indexOf('sq-')===0)sqAct(a,b);
@@ -1091,7 +1133,7 @@ const bind=()=>{
   });
  root.addEventListener('submit',async e=>{if(e.target.id!=='sbForm')return;e.preventDefault();const btn=root.querySelector('#sbGo'),err=root.querySelector('#sbErr');err.textContent='';btn.disabled=true;btn.textContent='Memeriksa...';
   try{const em=root.querySelector('#sbEm').value;await sbLogin(em,root.querySelector('#sbPw').value,root.querySelector('#sbRem').checked);LL.p=llStart('Email + sandi');await startSb()}catch(ex){llFail(root.querySelector('#sbEm')&&root.querySelector('#sbEm').value,ex.message);err.textContent=ex.message;btn.disabled=false;btn.textContent='Masuk'}});
- root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.sq!=null)sqPaint();else if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.cq!=null){CATUI.q=t.value;catApply()}else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
+ root.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.sq!=null)sqPaint();else if(t.dataset.lsq!=null)lkFilter(t);else if(t.dataset.gp)gpSet(t);else if(t.dataset.f||t.dataset.l||t.dataset.s)pSet(t);else if(t.dataset.pp!=null)ppSet(t);else if(t.dataset.cm!=null)cmSet(t);else if(t.dataset.cq!=null){CATUI.q=t.value;catApply()}else if(t.dataset.mk!=null||t.dataset.mkiv!=null)mkSet(t)}});
  root.addEventListener('error',e=>{const t=e.target,f=t&&t.tagName==='IMG'&&t.closest('figure[data-pv]');if(f)f.classList.add('miss');const r=t&&t.tagName==='IMG'&&t.closest('.o-rth');if(r){const h=t.parentElement;h.classList.add('miss');h.innerHTML='<b>!</b>';h.title='File gambar tidak ditemukan'}},true);
  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mkNew'){e.preventDefault();const b=root.querySelector('[data-act="mk-add"]');if(b&&!b.disabled)mkAct('mk-add',b)}});
   addEventListener('routechange',route);
@@ -1099,6 +1141,6 @@ const bind=()=>{
  document.addEventListener('keydown',e=>{if(!isOpen)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();palette()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();publish()}else if(e.key==='Escape'&&navOpen&&!root.querySelector('.o-modal')){navOpen=false;const w=root.querySelector('.o-shell');w&&w.classList.remove('nav-open')}},true);
  addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})};
 
-const init=()=>{SS.del('own-tok');try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();startIdle();setInterval(llBeat,60000);window.OWNX={isOpen:()=>isOpen,exit,open:()=>{RT.go('/owner')}};if(parse())route()};
+const init=()=>{SS.del('own-tok');try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();lkBind();startIdle();setInterval(llBeat,60000);window.OWNX={isOpen:()=>isOpen,exit,open:()=>{RT.go('/owner')}};if(parse())route()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

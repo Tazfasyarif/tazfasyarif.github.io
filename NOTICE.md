@@ -10,3 +10,7 @@ This repository is released under the license in the `LICENSE` file. Anyone who 
 2. Include a link to the original repository above.
 3. Show a visible credit on any website derived from it, for example "Design and code by Tazfa Syarif".
 4. Replace all personal content (name, photos, CV, certificates, projects, logos) before publishing.
+
+## Third-party assets
+
+Brand icons in `js/brands.js` come from [Simple Icons](https://simpleicons.org) (CC0 1.0). The logos themselves remain trademarks of their respective owners.
