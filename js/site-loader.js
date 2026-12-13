@@ -65,7 +65,21 @@ function afterBoot(){
  if(typeof u==='string'&&u&&window.Image&&!/^\/(owner|projects)(\/|$)/.test(location.pathname)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,500)}
  else go()}
 
-(window.LICENSE_READY||Promise.resolve(false)).then(function(ok){
+var GSEAL='aa2ef9dfc57f5c499af2e02a925d301bc090060ce42ea80ed479a7d9bdad4c1c';
+var OFFH=['tazfasyarif.web.id','www.tazfasyarif.web.id','tazfasyarif.github.io','localhost','127.0.0.1'];
+function gate(){
+ var p=window.LICENSE_READY;
+ if(!p||typeof p.then!=='function')return Promise.resolve(false);
+ if(OFFH.indexOf(location.hostname)>-1)return p;
+ if(!document.querySelector('script[src*="/js/license-guard.js"]'))return Promise.resolve(false);
+ var c=window.crypto;
+ if(!c||!c.subtle||!window.fetch||!window.TextEncoder)return p;
+ return fetch('/js/license-guard.js',{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+  return c.subtle.digest('SHA-256',new TextEncoder().encode(String(t).replace(/\r\n?/g,'\n')))}).then(function(b){
+  var a=new Uint8Array(b),s='',i;for(i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);
+  return s===GSEAL?p:false}).catch(function(){return false})}
+
+gate().then(function(ok){
 if(!ok)return;
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
 var snap=loadSnap();

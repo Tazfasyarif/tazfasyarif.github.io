@@ -10,8 +10,10 @@ Original website: https://tazfasyarif.web.id
 
 Permission is granted, free of charge, to any person obtaining a copy of the
 source code in this repository (HTML, CSS, JavaScript and related files,
-the "Software") to use, copy, modify, merge, publish, distribute and
-sublicense it, subject to the conditions below.
+the "Software") to use, copy, modify, merge, publish and distribute it,
+subject to every condition below. Every copy and every derivative work must
+be distributed under this same License, with this file unmodified.
+Sublicensing under any other terms is not permitted.
 
 2. Mandatory attribution
 
@@ -20,20 +22,21 @@ must:
 
 a. keep this LICENSE file and the copyright line "Copyright (c) 2026 Tazfa
    Syarif" intact and unmodified;
-b. keep a link to the original repository above in the README or in an
-   equivalent visible place of the distribution;
+b. keep the NOTICE.md file and a link to the original repository above in the
+   README or in an equivalent visible place of the distribution;
 c. if the Software or a derivative is published as a website, show a visible
    credit on every public page that reuses the design or code, for example
    "Design and code by Tazfa Syarif" linking to the original repository or
-   website. The credit must not be hidden, removed, obscured or made
-   unreadable.
+   website. The credit must not be hidden, removed, obscured, moved off
+   screen, made transparent, made unreadable or replaced;
+d. keep the integrity lock described in Section 10 present and functional.
 
 3. Personal content is NOT licensed
 
 The following are the exclusive property of Tazfa Syarif and are not covered
 by Section 1. All rights are reserved:
 
-- name, photos, likeness, biography, CV and personal texts;
+- name, photos, likeness, voice, biography, CV and personal texts;
 - certificates, awards, education and experience data;
 - project descriptions, screenshots, images, logos and product catalog;
 - any content loaded from the website's database or storage.
@@ -42,13 +45,53 @@ You must remove or replace all of the above before publishing any copy or
 derivative work. Presenting the owner's identity or content as your own is
 prohibited.
 
-4. Termination
+4. Prohibited uses
 
-Any breach of Section 2 or Section 3 automatically terminates the permission
-granted in Section 1. Permission is reinstated only if the breach is fully
-corrected and the owner confirms it in writing.
+Without prior written permission from the owner, you must not:
 
-5. No warranty
+a. use any content in Section 3 to train, fine-tune, evaluate or build
+   datasets for artificial intelligence or machine learning systems;
+b. scrape, mirror or republish the website or its content as your own;
+c. use the owner's name, face, voice or identity to impersonate, endorse or
+   imitate the owner, including by synthetic media;
+d. sell, rent or offer the Software or any derivative as a template, theme,
+   product or service, whether free or paid, without keeping every condition
+   of this License and obtaining written permission for commercial resale.
+
+5. Anti-circumvention
+
+You must not remove, disable, bypass, spoof or weaken the integrity lock or
+the attribution, including by: editing js/license-guard.js, the gate in
+js/site-loader.js, the seal values or tools/license-seal.js; faking the
+hostname, the fetch results or the LICENSE response; serving a copy of
+LICENSE that differs from the one in this repository; or hiding the credit
+through scripts or style rules. Publishing or distributing tools or
+instructions whose purpose is to do any of this is also prohibited.
+
+6. Termination
+
+Any breach of Section 2, 3, 4 or 5 automatically terminates the permission
+granted in Section 1. On termination you must stop using the Software, delete
+all copies and take down every published derivative within seven days of
+notice from the owner. Permission is reinstated only if the breach is fully
+corrected and the owner confirms it in writing. Termination does not release
+you from liability for past use.
+
+7. Remedies and enforcement
+
+The owner may seek injunctive relief, damages, takedown through hosting,
+domain and platform providers (including notices under the DMCA and
+equivalent laws), and every remedy available under the Undang-Undang Republik
+Indonesia Nomor 28 Tahun 2014 tentang Hak Cipta, including its provisions on
+moral rights, rights management information and technological protection
+measures.
+
+8. Governing law
+
+This License is governed by the laws of the Republic of Indonesia, without
+prejudice to the owner's right to seek relief in any competent jurisdiction.
+
+9. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -56,16 +99,33 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
 
-6. Integrity lock
+10. Integrity lock
 
-This repository contains an integrity lock (js/license-guard.js and the
-loader in js/site-loader.js). On any host other than the original website, the
-Software checks that this LICENSE file is present and unmodified, including the
-watermark line "tazfasyarif.github.io | By Tazfasyarif", before it runs. If this
-file is removed, renamed or altered, the Software refuses to run.
+This repository contains an integrity lock (js/license-guard.js and the gate
+in js/site-loader.js). On any host other than the original website, the
+Software checks that this LICENSE file is present, matches its sealed length
+and hashes, matches the LICENSE served by the original website, and contains
+the watermark line "tazfasyarif.github.io | By Tazfasyarif". It also checks
+that the guard file itself is unmodified, keeps the credit in Section 2c
+visible, and repeats these checks while the page is open. If any check fails,
+the Software refuses to run.
 
 Removing, disabling or bypassing the lock, or altering this file or its
-watermark, is a breach of Section 2 and terminates the permission granted in
-Section 1 under Section 4.
+watermark, is a breach of Sections 2 and 5 and terminates the permission
+granted in Section 1 under Section 6.
+
+11. Ringkasan Bahasa Indonesia
+
+Kode boleh dipakai, diubah, dan dibagikan hanya dengan syarat: lisensi ini
+tetap utuh, kredit "Design and code by Tazfa Syarif" tampil jelas di situs,
+dan kunci integritas tetap aktif. Semua konten pribadi pemilik (nama, foto,
+CV, sertifikat, proyek, logo, katalog) tidak dilisensikan dan wajib diganti.
+Dilarang melatih AI dengan konten pemilik, menyalin situs sebagai milik
+sendiri, menjual ulang sebagai template tanpa izin tertulis, serta
+menghapus, menonaktifkan, atau menipu kunci integritas. Pelanggaran
+mengakhiri izin secara otomatis, dan pemilik dapat menempuh upaya hukum
+berdasarkan Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta. Teks
+Bahasa Inggris dan ringkasan ini sama-sama berlaku; jika ada perbedaan,
+yang dipakai adalah penafsiran yang paling melindungi hak pemilik.
 
 tazfasyarif.github.io | By Tazfasyarif

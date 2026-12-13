@@ -199,24 +199,34 @@ Setelah mengubah `.env`, jalankan `sudo systemctl restart alert-login`.
 
 Kode dirilis dengan **Attribution Source License** (berbasis MIT, wajib atribusi). Ringkasnya:
 
-- Boleh dipakai, diubah, dan dibagikan, **asal** file `LICENSE`, `NOTICE.md`, dan baris hak cipta Tazfa Syarif tetap ada.
-- Wajib mencantumkan tautan ke repo asli dan menampilkan kredit yang terlihat di situs hasil turunan.
-- Konten pribadi (nama, foto, CV, sertifikat, proyek, logo, katalog) **bukan** bagian lisensi dan tidak boleh dipakai ulang.
-- Pelanggaran mencabut izin secara otomatis.
+- Boleh dipakai, diubah, dan dibagikan hanya di bawah lisensi yang sama: file `LICENSE`, `NOTICE.md`, dan baris hak cipta Tazfa Syarif tetap utuh, tanpa sublisensi dengan syarat lain.
+- Wajib mencantumkan tautan ke repo asli dan menampilkan kredit "Design and code by Tazfa Syarif" yang terlihat di situs hasil turunan.
+- Konten pribadi (nama, foto, suara, CV, sertifikat, proyek, logo, katalog) **bukan** bagian lisensi dan tidak boleh dipakai ulang.
+- Dilarang melatih AI dengan konten pemilik, menyalin situs sebagai milik sendiri, menjual ulang sebagai template tanpa izin tertulis, dan mengakali kunci integritas.
+- Pelanggaran Pasal 2, 3, 4, atau 5 mencabut izin secara otomatis, dan pemilik dapat menempuh upaya hukum berdasarkan UU No. 28 Tahun 2014 tentang Hak Cipta.
 
 ### Kunci lisensi
 
-Situs ini menolak berjalan di domain selain milik Tazfa Syarif kalau file `LICENSE` asli tidak ada atau sudah diubah. `js/license-guard.js` mengambil `/LICENSE`, memeriksa teks wajib (hak cipta, tautan repo asli, watermark `tazfasyarif.github.io | By Tazfasyarif`) dan hash SHA-256-nya. Kalau tidak cocok, halaman diganti layar "Situs ini terkunci" dan `js/site-loader.js` tidak memuat apa pun, termasuk dashboard owner. Domain resmi (`tazfasyarif.web.id` dan `tazfasyarif.github.io`) tidak terkena pemeriksaan ini.
+Kunci bekerja berlapis. Di domain resmi (`tazfasyarif.web.id`, `tazfasyarif.github.io`, dan `localhost` untuk pengembangan) tidak ada pemeriksaan. Di domain lain:
 
-Kalau owner sengaja mengubah `LICENSE`, segel harus diperbarui supaya hash cocok lagi:
+1. `js/license-guard.js` mengambil `/LICENSE`, memeriksa teks wajib, panjang, hash SHA-256, hash SHA-512, dan checksum cadangan untuk konteks tanpa `crypto.subtle`.
+2. LICENSE salinan dibandingkan dengan LICENSE yang disajikan situs resmi. Kalau situs resmi terjangkau dan isinya beda, situs terkunci.
+3. `js/site-loader.js` memeriksa hash `js/license-guard.js` (segel `GSEAL`) dan keberadaan tag skripnya di `index.html` sebelum memuat apa pun.
+4. Kredit "Design and code by Tazfa Syarif" dipasang otomatis dan diawasi: dihapus, disembunyikan, diubah, atau digeser keluar layar akan memasang ulang, lalu mengunci kalau gagal.
+5. Pemeriksaan LICENSE diulang tiap 90 detik selama halaman terbuka, dan layar kunci dipasang ulang kalau dibuang.
+6. GitHub Actions (`.github/workflows/license-lock.yml`) menolak push dan pull request kalau rantai segel tidak cocok, dan `.github/CODEOWNERS` mewajibkan persetujuan pemilik untuk file kunci.
+
+Halaman yang terkunci diganti layar "Situs ini terkunci" dan `js/site-loader.js` tidak memuat apa pun, termasuk dashboard owner.
+
+Kalau owner sengaja mengubah `LICENSE`, rantai segel harus diperbarui:
 
 ```
 node tools/license-seal.js
 node tools/stamp.js
-git add LICENSE js/license-guard.js index.html js/site-loader.js
+git add LICENSE js/license-guard.js js/site-loader.js index.html
 ```
 
-Hook `pre-commit` menolak commit kalau `LICENSE` berbeda dari segel. Kunci ini penghalang teknis, bukan pengganti lisensi: yang mengikat secara hukum tetap teks di `LICENSE`, Pasal 6 melarang melepas atau mengakali kunci. Library pihak ketiga di `vendor/` tetap memakai lisensi aslinya masing-masing dan nggak diubah.
+Hook `pre-commit` dan workflow menolak kalau segel tidak cocok. Kunci ini penghalang teknis, bukan pengganti lisensi: JavaScript di browser orang lain selalu bisa diakali oleh yang cukup ahli, jadi yang mengikat secara hukum tetap teks di `LICENSE`, Pasal 5 melarang melepas atau mengakali kunci. Library pihak ketiga di `vendor/` tetap memakai lisensi aslinya masing-masing dan nggak diubah.
 
 Teks lengkap ada di [LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md). Ikon platform di `js/brands.js` berasal dari [Simple Icons](https://simpleicons.org) (CC0 1.0), logonya tetap merek dagang pemiliknya.
 

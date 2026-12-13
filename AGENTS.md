@@ -40,7 +40,7 @@ Jangan pakai nama atau email bawaan alat.
 
 ## Kunci lisensi
 
-`js/license-guard.js` memverifikasi `LICENSE` memakai hash yang disegel. Jangan mengubah `LICENSE` tanpa menjalankan `node tools/license-seal.js`, lalu `node tools/stamp.js`. Jangan menghapus watermark `tazfasyarif.github.io | By Tazfasyarif`, gerbang di `js/site-loader.js`, atau tag skrip guard di `index.html`. Hook `pre-commit` menolak commit kalau segel tidak cocok.
+Rantai segel: `LICENSE` disegel (panjang, SHA-256, SHA-512, checksum cadangan) di `js/license-guard.js`, lalu hash `js/license-guard.js` disegel di `js/site-loader.js` (`GSEAL`). Jangan mengubah `LICENSE` atau `js/license-guard.js` tanpa menjalankan `node tools/license-seal.js`, lalu `node tools/stamp.js`. Jangan menghapus watermark `tazfasyarif.github.io | By Tazfasyarif`, kredit "Design and code by Tazfa Syarif", gerbang `gate()` di `js/site-loader.js`, tag skrip guard di `index.html`, workflow `.github/workflows/license-lock.yml`, atau `.github/CODEOWNERS`. Hook `pre-commit` dan workflow menolak kalau segel tidak cocok. Periksa manual dengan `node tools/license-seal.js --check`.
 
 ## Versi aset otomatis
 
