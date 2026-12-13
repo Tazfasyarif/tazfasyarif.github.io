@@ -1,0 +1,84 @@
+Ringkasan|Overview|概览|Resumen|सारांश|概要|Aperçu|개요
+Umum|General|常规|General|सामान्य|一般|Général|일반
+Konten|Content|内容|Contenido|सामग्री|コンテンツ|Contenu|콘텐츠
+Sistem|System|系统|Sistema|सिस्टम|システム|Système|시스템
+Profil|Profile|个人资料|Perfil|प्रोफ़ाइल|プロフィール|Profil|프로필
+Hard Skill|Hard skills|硬技能|Habilidades técnicas|तकनीकी कौशल|ハードスキル|Compétences techniques|하드 스킬
+Projects & Produk|Projects & Products|项目与产品|Proyectos y productos|प्रोजेक्ट और उत्पाद|プロジェクトと製品|Projets et produits|프로젝트 및 제품
+Katalog|Catalog|目录|Catálogo|कैटलॉग|カタログ|Catalogue|카탈로그
+Market|Market|行情|Mercado|बाज़ार|マーケット|Marché|마켓
+Galeri|Gallery|图库|Galería|गैलरी|ギャラリー|Galerie|갤러리
+Musik|Music|音乐|Música|संगीत|ミュージック|Musique|음악
+Sertifikat|Certificates|证书|Certificados|प्रमाणपत्र|資格証明|Certificats|자격증
+Penghargaan|Awards|奖项|Premios|पुरस्कार|受賞歴|Distinctions|수상 경력
+Pendidikan|Education|教育|Educación|शिक्षा|学歴|Formation|학력
+Pengalaman|Experience|经历|Experiencia|अनुभव|職歴|Expérience|경력
+Pengaturan|Settings|设置|Ajustes|सेटिंग्स|設定|Paramètres|설정
+Bahasa|Language|语言|Idioma|भाषा|言語|Langue|언어
+Mode Owner|Owner mode|所有者模式|Modo propietario|ओनर मोड|オーナーモード|Mode propriétaire|오너 모드
+Website|Website|网站|Sitio web|वेबसाइट|ウェブサイト|Site web|웹사이트
+Owner|Owner|所有者|Propietario|ओनर|オーナー|Propriétaire|오너
+Cari...|Search...|搜索...|Buscar...|खोजें...|検索...|Rechercher...|검색...
+Buang|Discard|放弃|Descartar|छोड़ें|破棄|Annuler|취소
+Publish|Publish|发布|Publicar|प्रकाशित करें|公開|Publier|게시
+Tersimpan|Saved|已保存|Guardado|सहेजा गया|保存済み|Enregistré|저장됨
+Ada perubahan|Unsaved changes|有更改|Hay cambios|बदलाव हैं|変更あり|Modifications en attente|변경 사항 있음
+Menyimpan...|Saving...|保存中...|Guardando...|सहेजा जा रहा है...|保存中...|Enregistrement...|저장 중...
+Batal|Cancel|取消|Cancelar|रद्द करें|キャンセル|Annuler|취소
+Hapus|Delete|删除|Eliminar|हटाएं|削除|Supprimer|삭제
+Keluar|Sign out|退出|Cerrar sesión|साइन आउट|ログアウト|Se déconnecter|로그아웃
+Kunci sekarang|Lock now|立即锁定|Bloquear ahora|अभी लॉक करें|今すぐロック|Verrouiller maintenant|지금 잠그기
+Masuk|Sign in|登录|Iniciar sesión|साइन इन|ログイン|Se connecter|로그인
+Password|Password|密码|Contraseña|पासवर्ड|パスワード|Mot de passe|비밀번호
+Email|Email|邮箱|Correo|ईमेल|メール|E-mail|이메일
+Judul|Title|标题|Título|शीर्षक|タイトル|Titre|제목
+Deskripsi|Description|描述|Descripción|विवरण|説明|Description|설명
+Nama|Name|名称|Nombre|नाम|名前|Nom|이름
+Peran|Role|角色|Rol|भूमिका|役割|Rôle|역할
+Tahun|Year|年份|Año|वर्ष|年|Année|연도
+Foto|Photo|照片|Foto|फ़ोटो|写真|Photo|사진
+Link|Link|链接|Enlace|लिंक|リンク|Lien|링크
+Kategori|Category|分类|Categoría|श्रेणी|カテゴリ|Catégorie|카테고리
+Harga|Price|价格|Precio|कीमत|価格|Prix|가격
+Status|Status|状态|Estado|स्थिति|ステータス|Statut|상태
+Upload|Upload|上传|Subir|अपलोड|アップロード|Téléverser|업로드
+Tag|Tags|标签|Etiquetas|टैग|タグ|Tags|태그
+Bio|Bio|简介|Biografía|परिचय|自己紹介|Bio|소개
+Link sosial|Social links|社交链接|Enlaces sociales|सोशल लिंक|SNSリンク|Liens sociaux|소셜 링크
+Pratinjau|Preview|预览|Vista previa|पूर्वावलोकन|プレビュー|Aperçu|미리보기
+Sesi|Session|会话|Sesión|सत्र|セッション|Session|세션
+Data|Data|数据|Datos|डेटा|データ|Données|데이터
+File|Files|文件|Archivos|फ़ाइल|ファイル|Fichiers|파일
+Keamanan|Security|安全|Seguridad|सुरक्षा|セキュリティ|Sécurité|보안
+Pintasan|Shortcuts|快捷键|Atajos|शॉर्टकट|ショートカット|Raccourcis|단축키
+Riwayat login|Login history|登录记录|Historial de inicio de sesión|लॉगिन इतिहास|ログイン履歴|Historique de connexion|로그인 기록
+Riwayat perubahan|Change history|更改记录|Historial de cambios|बदलाव इतिहास|変更履歴|Historique des modifications|변경 기록
+Segarkan|Refresh|刷新|Actualizar|रीफ़्रेश करें|更新|Actualiser|새로고침
+Salin SQL|Copy SQL|复制 SQL|Copiar SQL|SQL कॉपी करें|SQLをコピー|Copier le SQL|SQL 복사
+Bahasa situs|Site language|网站语言|Idioma del sitio|साइट की भाषा|サイトの言語|Langue du site|사이트 언어
+Terjemahkan konten|Translate content|翻译内容|Traducir contenido|सामग्री अनुवाद करें|コンテンツを翻訳|Traduire le contenu|콘텐츠 번역
+Sumber|Source|源语言|Origen|स्रोत|ソース|Source|원본
+Lengkap|Complete|完整|Completo|पूर्ण|完了|Complet|완료
+Tidak ada|None|无|Ninguno|कोई नहीं|なし|Aucun|없음
+Ada|Yes|有|Sí|हाँ|あり|Oui|있음
+Ya|Yes|是|Sí|हाँ|はい|Oui|예
+Tidak|No|否|No|नहीं|いいえ|Non|아니요
+Aktif|Active|活跃|Activo|सक्रिय|アクティブ|Actif|활성
+Berhasil|Success|成功|Correcto|सफल|成功|Réussi|성공
+Gagal|Failed|失败|Fallido|विफल|失敗|Échec|실패
+Semua|All|全部|Todos|सभी|すべて|Tous|전체
+Buka|Open|打开|Abrir|खोलें|開く|Ouvrir|열기
+Perintah|Commands|命令|Comandos|कमांड|コマンド|Commandes|명령
+Tahap|Stage|阶段|Etapa|चरण|ステージ|Étape|단계
+Menghubungkan...|Connecting...|正在连接...|Conectando...|कनेक्ट हो रहा है...|接続中...|Connexion...|연결 중...
+Memuat data situs|Loading site data|正在加载网站数据|Cargando datos del sitio|साइट डेटा लोड हो रहा है|サイトデータを読み込み中|Chargement des données du site|사이트 데이터 불러오는 중
+Area khusus admin|Admin-only area|仅限管理员区域|Área solo para administradores|केवल एडमिन क्षेत्र|管理者専用エリア|Espace réservé aux administrateurs|관리자 전용 영역
+Situs saya|My site|我的网站|Mi sitio|मेरी साइट|マイサイト|Mon site|내 사이트
+Tidak ada hasil|No results|没有结果|Sin resultados|कोई परिणाम नहीं|結果なし|Aucun résultat|결과 없음
+Belum ada item.|No items yet.|暂无条目。|Aún no hay elementos.|अभी कोई आइटम नहीं।|項目はまだありません。|Aucun élément pour le moment.|아직 항목이 없습니다.
+Buka semua|Expand all|全部展开|Expandir todo|सभी खोलें|すべて開く|Tout développer|모두 열기
+Tutup semua|Collapse all|全部收起|Contraer todo|सभी बंद करें|すべて閉じる|Tout réduire|모두 닫기
+Bahasa dashboard|Dashboard language|仪表盘语言|Idioma del panel|डैशबोर्ड भाषा|ダッシュボードの言語|Langue du tableau de bord|대시보드 언어
+Terjemahan konten|Content translation|内容翻译|Traducción de contenido|सामग्री अनुवाद|コンテンツの翻訳|Traduction du contenu|콘텐츠 번역
+Pilih bahasa dashboard dan atur terjemahan konten situs.|Choose the dashboard language and manage site content translations.|选择仪表盘语言并管理网站内容翻译。|Elige el idioma del panel y gestiona las traducciones del contenido del sitio.|डैशबोर्ड की भाषा चुनें और साइट सामग्री के अनुवाद प्रबंधित करें।|ダッシュボードの言語を選び、サイトコンテンツの翻訳を管理します。|Choisissez la langue du tableau de bord et gérez les traductions du contenu du site.|대시보드 언어를 선택하고 사이트 콘텐츠 번역을 관리하세요.
+Pilihan bahasa mengubah dashboard ini dan situs publik sekaligus, lalu diingat di browser ini.|Your choice changes this dashboard and the public site together, and is remembered in this browser.|所选语言会同时应用于此仪表盘和公开网站，并在此浏览器中记住。|Tu elección cambia este panel y el sitio público a la vez, y se recuerda en este navegador.|आपकी चुनी भाषा इस डैशबोर्ड और सार्वजनिक साइट दोनों पर लागू होती है और इस ब्राउज़र में याद रखी जाती है।|選んだ言語はこのダッシュボードと公開サイトの両方に適用され、このブラウザーに保存されます。|Votre choix s'applique à ce tableau de bord et au site public, et il est mémorisé dans ce navigateur.|선택한 언어는 이 대시보드와 공개 사이트에 함께 적용되며 이 브라우저에 저장됩니다.

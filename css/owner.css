@@ -511,3 +511,8 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-lnb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g1),var(--g2))}
 #own .o-ln .o-chip{flex:none}
 @media(max-width:620px){#own .o-lns{grid-template-columns:minmax(0,1fr)}}
+#own .o-lp{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:rgb(255 255 255/.03);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+#own .o-lp:hover{background:rgb(255 255 255/.07)}
+#own .o-lp:focus-visible{outline:2px solid var(--g1);outline-offset:2px}
+#own .o-lp.on{border-color:var(--g1);background:rgb(var(--g2r)/.14)}
+#own .o-lpk{flex:none;margin-left:auto;display:grid;place-items:center;color:var(--g1)}

@@ -177,7 +177,7 @@ const PAT=[
 [/^(\d+) item$/,'{0} item',false],
 [/^(\d+) lagu$/,'{0} lagu',false],
 [/^Nama Perusahaan (\d+)$/,'Nama Perusahaan {0}',false]];
-const SKIP='.gs-root,script,style,textarea,#own,#bio';
+const SKIP='.gs-root,script,style,textarea,#bio';
 const AUTO_SKIP='.gs-root,#own,#market,#music,#nm,#hrole,#skills-chart,.fm,.tl .hd b,.cl,[data-i18n-skip]';
 const GT={en:'en',zh:'zh-CN',es:'es',hi:'hi',ja:'ja',fr:'fr',ko:'ko'};
 const QUE=[],QSET=new Set(),FAILED=new Set();
@@ -239,8 +239,35 @@ if(el&&el.closest&&el.closest(AUTO_SKIP))return null;
 if(has(CACHE,core))return CACHE[core]===core?null:CACHE[core];
 enqueue(core);
 return null}
+let OWN=null;
+function ownData(){
+if(OWN)return OWN;
+const u=window.OWN_UI;
+if(!u||!Array.isArray(u.list))return null;
+const dict={};
+String(u.raw||'').split('\n').forEach(line=>{
+const p=line.split('|');
+if(p.length<2||!p[0])return;
+const o={};
+ORDER.forEach((c,i)=>{if(p[i+1])o[c]=p[i+1]});
+dict[p[0]]=o});
+OWN={set:new Set(u.list),dict};
+return OWN}
+function ownLookup(core,el){
+if(lang==='id'||el.closest('[data-i18n-skip]'))return null;
+const d=ownData();
+if(!d)return null;
+const e=d.dict[core];
+if(e&&e[lang])return e[lang];
+const f=DICT[core];
+if(f&&f[lang]&&f[lang]!==core)return f[lang];
+if(!GT[lang]||!d.set.has(core))return null;
+if(has(CACHE,core))return CACHE[core]===core?null:CACHE[core];
+enqueue(core);
+return null}
 function lookup(core,el){
 if(lang==='id')return null;
+if(el&&el.closest&&el.closest('#own'))return ownLookup(core,el);
 const e=DICT[core];
 if(e&&e[lang]&&e[lang]!==core)return e[lang];
 for(let i=0;i<PAT.length;i++){

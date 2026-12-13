@@ -1,2 +1,2 @@
 #!/bin/sh
-node tools/stamp.js && git add index.html js/site-loader.js 404.html
+node tools/ownui.js && git add js/owner-ui.js && node tools/stamp.js && git add index.html js/site-loader.js 404.html
