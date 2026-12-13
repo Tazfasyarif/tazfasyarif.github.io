@@ -73,3 +73,7 @@
 .mp-npt b{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-npt small{color:var(--dim);font-size:.78rem}
 .mp-np[hidden]{display:none}
+.mp-tab{display:inline-flex;align-items:center;gap:8px}
+.mp-tab svg{width:18px;height:18px;fill:currentColor;flex:none}
+.mp-npc.sp-ph{background:#121212}
+.mp-npc.sp-ph svg{width:28px;height:28px;fill:#1DB954}
