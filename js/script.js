@@ -19,7 +19,7 @@ if(img){b.href=img;b.addEventListener('click',e=>{e.preventDefault();window.open
 else if(lk&&lk!=='#'){b.href=lk;b.target='_blank';b.rel='noopener noreferrer'}
 else b.hidden=true})();
 $('#ft').textContent='© '+D.year+' '+D.name+'. All Rights Reserved.';
-if(D.heroImg){$('#home').classList.add('himg');$('#home').style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
+if(D.heroImg){const hm=$('#home'),hb=document.createElement('i');hm.classList.add('himg');hb.className='hbg';hb.setAttribute('aria-hidden','true');hb.style.backgroundImage='linear-gradient(180deg,rgba(5,5,16,.5) 0%,rgba(5,5,16,.4) 50%,#050510 100%),url('+D.heroImg+')';hm.prepend(hb);$$('#home .m,#home .sun,#hnote').forEach(e=>e.remove())}
 $('#av').innerHTML=D.photo?'<img src="'+E(D.photo)+'" alt="'+E(D.name)+'" width="640" height="800" loading="lazy" decoding="async" fetchpriority="low">':'<div class="ph" style="width:100%;height:100%;aspect-ratio:auto">'+PH.replace('<svg','<svg style="width:54px;height:54px"')+'<span>Memuat foto…</span></div>';
 const tl=a=>a.map((x,i)=>'<li><span class="n"></span><div><div class="hd">'+(x.l?'<img class="lg" src="'+E(x.l)+'" alt="" loading="lazy" decoding="async">':'<span class="lg lp">'+E(x.o.slice(-1))+'</span>')+'<b>'+E(x.o)+'</b><span class="chip">'+E(x.y)+'</span></div><div class="ti">'+E(x.t)+'</div><div class="x"><span class="s">'+E(x.s)+'</span><br><span class="chip">'+E(x.g)+'</span></div></div></li>').join('');
 $('#edu').innerHTML=tl(D.edu);$('#exp').innerHTML=tl(D.exp);

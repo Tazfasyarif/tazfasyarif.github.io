@@ -43,7 +43,7 @@ D.addEventListener('click',function(e){
  var h=a.getAttribute('href');
  if(h.charAt(0)==='#'){
   e.preventDefault();
-  if(h.length>1){var t=null;try{t=D.getElementById(decodeURIComponent(h.slice(1)))}catch(x){}if(t)t.scrollIntoView()}
+  if(h.length>1){var t=null;try{t=D.getElementById(decodeURIComponent(h.slice(1)))}catch(x){}if(t){if(W.LENIS)W.LENIS.scrollTo(t,{offset:0,duration:1.3});else t.scrollIntoView()}}
   return}
  if(LINK.test(h)){e.preventDefault();W.RT.go(h)}},true);
 })();

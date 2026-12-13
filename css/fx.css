@@ -1,0 +1,8 @@
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
+h2.t::after{content:"";display:block;width:64px;height:3px;margin:14px auto 0;border-radius:3px;background:linear-gradient(90deg,#2f66f5,#7b5cf0,#46d6ff);transform:scaleX(var(--u,1));transform-origin:center}
+nav a,.seg button{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:reduce){h2.t::after{transform:none}}
