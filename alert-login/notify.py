@@ -114,11 +114,9 @@ def fetch_rows(since):
         f"&created_at=gt.{urllib.parse.quote(since)}"
         f"&order=created_at.asc&limit={BATCH_LIMIT}"
     )
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Accept": "application/json",
-    }
+    headers = {"apikey": SUPABASE_KEY, "Accept": "application/json"}
+    if SUPABASE_KEY.startswith("eyJ"):
+        headers["Authorization"] = f"Bearer {SUPABASE_KEY}"
     try:
         return http_json(f"{SUPABASE_URL}/rest/v1/login_log?{query}", headers=headers) or []
     except urllib.error.HTTPError as error:
