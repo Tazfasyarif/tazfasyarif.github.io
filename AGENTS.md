@@ -37,3 +37,13 @@ Jangan pakai nama atau email bawaan alat.
 - Token GitHub tidak pernah ditulis di repo, termasuk file ini. Kalau butuh push dan belum punya token, minta ke pemilik repo di chat, pakai sementara lewat environment atau URL sekali pakai, jangan ditulis ke `git config`.
 - Kode ditulis bersih tanpa komentar (`//`, `/* */`, `#`).
 - Dilarang menghapus data atau file sebelum ada cadangan dan verifikasi di situs.
+
+## Versi aset otomatis
+
+Versi `?v=` di `index.html` dan `js/site-loader.js` diisi otomatis dari hash isi file, jadi tidak perlu dinaikkan manual. Aktifkan sekali di setiap clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+Setelah itu setiap `git commit` menjalankan `node tools/stamp.js` dan menyertakan hasilnya. Bisa juga dijalankan manual dengan `node tools/stamp.js`. File yang tidak berubah tetap memakai cache browser, file yang berubah langsung diunduh ulang.

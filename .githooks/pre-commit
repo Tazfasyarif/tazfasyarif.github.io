@@ -1,0 +1,2 @@
+#!/bin/sh
+node tools/stamp.js && git add index.html js/site-loader.js 404.html
