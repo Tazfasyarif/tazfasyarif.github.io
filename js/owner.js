@@ -465,7 +465,7 @@ const trBuild=async(data,quiet)=>{const I=window.I18N;if(!I||!I.translate||!I.co
  const go=async()=>{while(!stop&&n<jobs.length){const j=jobs[n++];let r=null;try{r=await I.translate(j[0],j[1])}catch(e){}
   if(r){next[j[1]][j[0]]=r;run=0}else{fail++;if(++run>=8)stop=true}
   if(chip)chip.innerHTML='<i></i>Menerjemahkan '+Math.min(n,jobs.length)+'/'+jobs.length}};
- if(jobs.length)await Promise.all([go(),go(),go(),go(),go(),go()]);
+ if(jobs.length)await Promise.all(Array.from({length:24},()=>go()));
  const left=stop?jobs.length-n+1:0;
  const out=src.length?next:null,changed=out?JSON.stringify(out)!==JSON.stringify(cur):('i18n' in data);
  return{jobs:jobs.length,fail:fail+left,changed,next:out}};

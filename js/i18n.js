@@ -214,14 +214,61 @@ if(g&&Array.isArray(g[0])){const o=g[0].map(x=>x&&x[0]||'').join('').trim();if(o
 const m=await one('https://api.mymemory.translated.net/get?langpair='+encodeURIComponent('id|'+code)+'&q='+encodeURIComponent(s));
 const o=m&&m.responseData&&m.responseData.translatedText;
 return o&&+m.responseStatus===200&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(o)?o:null}
+const cfg=()=>{const c=window.OWNER_CFG&&window.OWNER_CFG.supabase;return c&&c.url&&c.anonKey?{u:String(c.url).replace(/\/+$/,''),k:c.anonKey}:null};
+const bkey=c=>'gs-tb:'+c;
+const BFRESH=10*60*1000;
+const fresh=c=>{try{return Date.now()-(+localStorage.getItem(bkey(c))||0)<BFRESH}catch(e){return false}};
+const stamp=c=>{try{localStorage.setItem(bkey(c),String(Date.now()))}catch(e){}};
+function merge(c,o){
+const cur=loadCache(c);let ch=false;
+Object.keys(o).forEach(k=>{const v=o[k];if(typeof v!=='string'||!v)return;if(cur[k]!==v){cur[k]=v;ch=true}if(c===lang&&!has(CACHE,k))CACHE[k]=v});
+if(ch)saveCache(c,cur)}
+async function pullBundle(c){
+const g=cfg();
+if(!g||!GT[c])return false;
+const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+try{
+const r=await fetch(g.u+'/rest/v1/rpc/get_translations',{method:'POST',signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:g.k},body:JSON.stringify({p_lang:c})});
+const o=r.ok?await r.json():null;
+if(o&&typeof o==='object'&&!Array.isArray(o)){merge(c,o);stamp(c);return true}
+return false}
+catch(e){return false}
+finally{clearTimeout(tm)}}
+async function callFn(l,texts){
+const g=cfg();
+if(!g)return null;
+const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+try{
+const r=await fetch(g.u+'/functions/v1/translate',{method:'POST',signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',apikey:g.k},body:JSON.stringify({lang:l,texts})});
+return r.ok?await r.json():null}
+catch(e){return null}
+finally{clearTimeout(tm)}}
+const BQ=new Map();
+function translate(s,l){
+return new Promise(res=>{
+let b=BQ.get(l);
+if(!b){b={items:[],tm:0};BQ.set(l,b)}
+b.items.push({s,res});
+if(b.items.length>=30)flush(l);
+else if(!b.tm)b.tm=setTimeout(()=>flush(l),40)})}
+async function flush(l){
+const b=BQ.get(l);
+if(!b||!b.items.length)return;
+clearTimeout(b.tm);
+BQ.delete(l);
+const items=b.items,r=await callFn(l,items.map(x=>x.s)),tr=r&&r.tr&&typeof r.tr==='object'?r.tr:{},rest=[];
+items.forEach(x=>{const v=tr[x.s];if(typeof v==='string'&&v)x.res(v);else rest.push(x)});
+let i=0;
+const w=async()=>{while(i<rest.length){const x=rest[i++];let v=null;try{v=await remote(x.s,l)}catch(e){}x.res(v)}};
+await Promise.all([w(),w(),w()])}
 function schedule(){
 if(refresh)return;
 refresh=setTimeout(()=>{refresh=0;apply()},400)}
 function pump(){
-while(inflight<3&&QUE.length){
+while(inflight<30&&QUE.length){
 const s=QUE.shift(),l=lang;
 inflight++;
-remote(s,l).then(r=>{
+translate(s,l).then(r=>{
 inflight--;
 QSET.delete(s);
 if(!r){FAILED.add(l+'\u0001'+s);if(++fails>=6){QUE.length=0;QSET.clear()}}
@@ -396,25 +443,40 @@ else text(m.target)}
 else if(m.type==='attributes')attrs(m.target)}
 heads()}
 mo.takeRecords()}
+let sw=0;
 function set(c){
 if(!valid(c))return;
+const me=++sw;
 lang=c;
 save(c);
 CACHE=seed(c);
 QUE.length=0;
 QSET.clear();
+let done=false;
+const fin=()=>{
+if(done||me!==sw)return;
+done=true;
 apply();
 HOOKS.slice().forEach(fn=>{try{fn(c)}catch(e){}});
-document.dispatchEvent(new CustomEvent('lang-change',{detail:c}))}
+document.dispatchEvent(new CustomEvent('lang-change',{detail:c}))};
+if(c==='id'||!GT[c]||fresh(c)){
+fin();
+if(c!=='id'&&GT[c])pullBundle(c).then(ok=>{if(ok&&c===lang)schedule()});
+return}
+const tm=setTimeout(fin,1200);
+pullBundle(c).then(ok=>{
+clearTimeout(tm);
+if(me!==sw)return;
+if(done){if(ok&&c===lang)schedule()}else fin()})}
 function on(fn){
 HOOKS.push(fn);
 return()=>{const i=HOOKS.indexOf(fn);if(i>-1)HOOKS.splice(i,1)}}
 function name(c){const l=LANGS.filter(x=>x.c===c)[0];return l?l.n:c}
 const FLAG={id:'<rect width="60" height="20" fill="#e70011"/><rect y="20" width="60" height="20" fill="#fff"/>',en:'<rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"/>',zh:'<rect width="60" height="40" fill="#de2910"/><polygon points="10.00,4.00 11.35,8.15 15.71,8.15 12.18,10.71 13.53,14.85 10.00,12.29 6.47,14.85 7.82,10.71 4.29,8.15 8.65,8.15" fill="#ffde00"/><polygon points="18.29,5.03 19.24,3.93 18.49,2.69 19.83,3.26 20.78,2.16 20.66,3.61 21.99,4.18 20.58,4.50 20.45,5.95 19.70,4.70" fill="#ffde00"/><polygon points="22.02,8.28 23.32,7.64 23.12,6.20 24.13,7.25 25.44,6.61 24.76,7.89 25.77,8.93 24.34,8.69 23.66,9.97 23.45,8.53" fill="#ffde00"/><polygon points="22.08,13.45 23.53,13.40 23.93,12.00 24.43,13.37 25.88,13.31 24.73,14.21 25.23,15.57 24.03,14.76 22.88,15.66 23.28,14.26" fill="#ffde00"/><polygon points="18.44,16.75 19.80,17.26 20.71,16.13 20.64,17.58 22.00,18.09 20.60,18.48 20.53,19.93 19.73,18.71 18.33,19.10 19.24,17.96" fill="#ffde00"/>',es:'<rect width="60" height="40" fill="#c60b1e"/><rect y="10" width="60" height="20" fill="#ffc400"/>',hi:'<rect width="60" height="13.34" fill="#ff9933"/><rect y="13.33" width="60" height="13.34" fill="#fff"/><rect y="26.66" width="60" height="13.34" fill="#138808"/><circle cx="30" cy="20" r="5.2" fill="none" stroke="#000080" stroke-width="1"/><circle cx="30" cy="20" r="1" fill="#000080"/><line x1="31.00" y1="20.00" x2="35.20" y2="20.00" stroke="#000080" stroke-width=".45"/><line x1="30.97" y1="20.26" x2="35.02" y2="21.35" stroke="#000080" stroke-width=".45"/><line x1="30.87" y1="20.50" x2="34.50" y2="22.60" stroke="#000080" stroke-width=".45"/><line x1="30.71" y1="20.71" x2="33.68" y2="23.68" stroke="#000080" stroke-width=".45"/><line x1="30.50" y1="20.87" x2="32.60" y2="24.50" stroke="#000080" stroke-width=".45"/><line x1="30.26" y1="20.97" x2="31.35" y2="25.02" stroke="#000080" stroke-width=".45"/><line x1="30.00" y1="21.00" x2="30.00" y2="25.20" stroke="#000080" stroke-width=".45"/><line x1="29.74" y1="20.97" x2="28.65" y2="25.02" stroke="#000080" stroke-width=".45"/><line x1="29.50" y1="20.87" x2="27.40" y2="24.50" stroke="#000080" stroke-width=".45"/><line x1="29.29" y1="20.71" x2="26.32" y2="23.68" stroke="#000080" stroke-width=".45"/><line x1="29.13" y1="20.50" x2="25.50" y2="22.60" stroke="#000080" stroke-width=".45"/><line x1="29.03" y1="20.26" x2="24.98" y2="21.35" stroke="#000080" stroke-width=".45"/><line x1="29.00" y1="20.00" x2="24.80" y2="20.00" stroke="#000080" stroke-width=".45"/><line x1="29.03" y1="19.74" x2="24.98" y2="18.65" stroke="#000080" stroke-width=".45"/><line x1="29.13" y1="19.50" x2="25.50" y2="17.40" stroke="#000080" stroke-width=".45"/><line x1="29.29" y1="19.29" x2="26.32" y2="16.32" stroke="#000080" stroke-width=".45"/><line x1="29.50" y1="19.13" x2="27.40" y2="15.50" stroke="#000080" stroke-width=".45"/><line x1="29.74" y1="19.03" x2="28.65" y2="14.98" stroke="#000080" stroke-width=".45"/><line x1="30.00" y1="19.00" x2="30.00" y2="14.80" stroke="#000080" stroke-width=".45"/><line x1="30.26" y1="19.03" x2="31.35" y2="14.98" stroke="#000080" stroke-width=".45"/><line x1="30.50" y1="19.13" x2="32.60" y2="15.50" stroke="#000080" stroke-width=".45"/><line x1="30.71" y1="19.29" x2="33.68" y2="16.32" stroke="#000080" stroke-width=".45"/><line x1="30.87" y1="19.50" x2="34.50" y2="17.40" stroke="#000080" stroke-width=".45"/><line x1="30.97" y1="19.74" x2="35.02" y2="18.65" stroke="#000080" stroke-width=".45"/>',ja:'<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#bc002d"/>',fr:'<rect width="20" height="40" fill="#0055a4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ef4135"/>',ko:'<rect width="60" height="40" fill="#fff"/><path d="M22 20a8 8 0 0 1 16 0z" fill="#cd2e3a"/><path d="M22 20a8 8 0 0 0 16 0z" fill="#0047a0"/><circle cx="26" cy="20" r="4" fill="#cd2e3a"/><circle cx="34" cy="20" r="4" fill="#0047a0"/><path d="M22 20a4 4 0 0 1 8 0z" fill="#cd2e3a"/><path d="M30 20a4 4 0 0 0 8 0z" fill="#0047a0"/><g transform="rotate(-56 30 20) translate(30 1.2)"><rect x="-5" y="0" width="10" height="1.8" fill="#000"/><rect x="-5" y="3" width="10" height="1.8" fill="#000"/><rect x="-5" y="6" width="10" height="1.8" fill="#000"/></g><g transform="rotate(56 30 20) translate(30 1.2)"><rect x="-5" y="0" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="0" width="4.2" height="1.8" fill="#000"/><rect x="-5" y="3" width="10" height="1.8" fill="#000"/><rect x="-5" y="6" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="6" width="4.2" height="1.8" fill="#000"/></g><g transform="rotate(-124 30 20) translate(30 1.2)"><rect x="-5" y="0" width="10" height="1.8" fill="#000"/><rect x="-5" y="3" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="3" width="4.2" height="1.8" fill="#000"/><rect x="-5" y="6" width="10" height="1.8" fill="#000"/></g><g transform="rotate(124 30 20) translate(30 1.2)"><rect x="-5" y="0" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="0" width="4.2" height="1.8" fill="#000"/><rect x="-5" y="3" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="3" width="4.2" height="1.8" fill="#000"/><rect x="-5" y="6" width="4.2" height="1.8" fill="#000"/><rect x="0.8" y="6" width="4.2" height="1.8" fill="#000"/></g>'};
 const flag=c=>FLAG[c]?'<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'+FLAG[c]+'</svg>':'';
-window.I18N={langs:LANGS,flag,t,set,on,name,worth,translate:remote,codes:ORDER.slice(),known:x=>!!DICT[x],get lang(){return lang}};
+window.I18N={langs:LANGS,flag,t,set,on,name,worth,translate,codes:ORDER.slice(),known:x=>!!DICT[x],get lang(){return lang}};
 mo=new MutationObserver(onMut);
 mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
-if(lang!=='id')apply();
+if(lang!=='id'){apply();if(GT[lang]&&!fresh(lang))pullBundle(lang).then(ok=>{if(ok)schedule()})}
 else document.documentElement.lang='id'
 })();
