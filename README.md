@@ -65,5 +65,16 @@ tazfasyarif.github.io/
 
 ---
 
+## Lisensi
+
+Kode dirilis dengan **Attribution Source License** (berbasis MIT, wajib atribusi). Ringkasnya:
+
+- Boleh dipakai, diubah, dan dibagikan, **asal** file `LICENSE`, `NOTICE.md`, dan baris hak cipta Tazfa Syarif tetap ada.
+- Wajib mencantumkan tautan ke repo asli dan menampilkan kredit yang terlihat di situs hasil turunan.
+- Konten pribadi (nama, foto, CV, sertifikat, proyek, logo, katalog) **bukan** bagian lisensi dan tidak boleh dipakai ulang.
+- Pelanggaran mencabut izin secara otomatis.
+
+Teks lengkap ada di [LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md).
+
 <p align="center"><b>TAZFA SYARIF</b> © 2026</p>
 - Katalog layanan: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
