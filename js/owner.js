@@ -55,11 +55,16 @@ const loadData=async()=>{
  O.orig=JSON.stringify(O.data);restoreDraft()};
 
 const SBK='own-sb';
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SB_DAYS=30;
+const rtRead=()=>{const v=LS.get(SBK);if(v){try{const o=JSON.parse(v);if(o&&typeof o.rt==='string'&&o.rt&&+o.exp>Date.now())return{rt:o.rt,exp:+o.exp}}catch(e){}LS.del(SBK)}const s=SS.get(SBK);return s?{rt:s,exp:0}:null};
+const rtWrite=(rt,exp)=>{const e=exp&&exp>Date.now()?exp:Date.now()+SB_DAYS*864e5;if(LS.set(SBK,JSON.stringify({rt,exp:e})))SS.del(SBK);else SS.set(SBK,rt)};
+const rtClear=()=>{SS.del(SBK);LS.del(SBK)};
 const snapSave=d=>{try{localStorage.setItem('sl:last:v1',JSON.stringify(d))}catch(e){}};
 const sbOn=()=>!!(CFG.supabase&&CFG.supabase.url&&CFG.supabase.anonKey);
 const sbU=p=>String(CFG.supabase.url).replace(/\/+$/,'')+'/auth/v1/'+p;
 const sbH=x=>Object.assign({'apikey':CFG.supabase.anonKey,'Content-Type':'application/json'},x||{});
-const sbSet=(j,remember)=>{O.sb={at:j.access_token,rt:j.refresh_token||'',email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};if(remember&&j.refresh_token)SS.set(SBK,j.refresh_token);else SS.del(SBK)};
+const sbSet=(j,remember,exp)=>{O.sb={at:j.access_token,rt:j.refresh_token||'',email:(j.user&&j.user.email)||(O.sb&&O.sb.email)||''};O.persist=!!(remember&&j.refresh_token);if(O.persist)rtWrite(j.refresh_token,exp)};
 const sbCall=async(path,body)=>{let r,j=null;
  try{r=await fetch(sbU(path),{method:'POST',headers:sbH(),body:JSON.stringify(body)})}catch(e){throw new Error('Tidak bisa menghubungi server. Cek koneksi internet.')}
  try{j=await r.json()}catch(e){}
@@ -70,9 +75,12 @@ const sbCall=async(path,body)=>{let r,j=null;
   if(r.status===401||r.status===403)throw new Error('Konfigurasi login ditolak. Cek anonKey di owner-config.js.');
   throw new Error('Login gagal'+(j&&(j.msg||j.message)?': '+(j.msg||j.message):' (kode '+r.status+').'))}
  return j};
-const sbLogin=async(email,pw,remember)=>{if(!sbOn())throw new Error('Supabase belum dikonfigurasi di owner-config.js.');email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');sbSet(await sbCall('token?grant_type=password',{email,password:pw}),remember)};
-const sbRefresh=async rt=>{sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:rt}),!!SS.get(SBK))};
-const sbOut=()=>{const at=O.sb&&O.sb.at;O.sb=null;SS.del(SBK);if(at)fetch(sbU('logout'),{method:'POST',headers:sbH({'Authorization':'Bearer '+at})}).catch(()=>{})};
+const sbLogin=async(email,pw,remember)=>{if(!sbOn())throw new Error('Supabase belum dikonfigurasi di owner-config.js.');email=(email||'').trim();if(!email||!pw)throw new Error('Isi email dan sandi dulu.');const j=await sbCall('token?grant_type=password',{email,password:pw});if(!remember)rtClear();sbSet(j,remember)};
+const sbRefresh=async rt=>{
+ const run=async()=>{const cur=O.persist?rtRead():null;sbSet(await sbCall('token?grant_type=refresh_token',{refresh_token:cur?cur.rt:rt}),O.persist,cur?cur.exp:0)};
+ if(navigator.locks&&navigator.locks.request)return navigator.locks.request('own-sb-rt',run);
+ return run()};
+const sbOut=()=>{const at=O.sb&&O.sb.at;O.sb=null;if(O.persist)rtClear();O.persist=false;if(at)fetch(sbU('logout?scope=local'),{method:'POST',headers:sbH({'Authorization':'Bearer '+at})}).catch(()=>{})};
 const DBT=()=>(CFG.supabase&&CFG.supabase.table)||'site_content';
 const dbOn=()=>sbOn()&&!!window.SITEDB;
 const dbU=q=>String(CFG.supabase.url).replace(/\/+$/,'')+'/rest/v1/'+encodeURIComponent(DBT())+(q||'');
@@ -97,16 +105,18 @@ const dbSave=async data=>{const D=O.db;if(!D||D.mode!=='row'||!D.idCol)throw Obj
  const res=await dbReq('PATCH',q,body);
  if(!Array.isArray(res)||!res.length)throw Object.assign(new Error('Database menolak penulisan (tidak ada baris yang berubah).'),{status:403,rls:true});
  D.canon=canon(data)};
-const startSb=()=>{O.tok='sb';O.user=(O.sb&&O.sb.email)||'owner';O.locked=false;O.msg='';O.last=Date.now();O.warned=false;return enter()};
+const idleTxt=()=>CFG.idleMinutes>=120?Math.round(CFG.idleMinutes/60)+' jam':CFG.idleMinutes+' menit';
+const startSb=()=>{O.tok='sb';O.user=(O.sb&&O.sb.email)||'owner';O.locked=false;O.msg='';O.last=Date.now();LS.set('own-act',String(O.last));O.warned=false;return enter()};
 const lockNow=reason=>{llEnd(llWhy(reason));O.tok='';sbOut();O.locked=true;O.msg=reason||'';O.view='sblogin';render()};
 const enter=async()=>{O.view='loading';render();try{if(!(O.data&&dirty()))await loadData();O.view='shell'}catch(e){if(e.status===401){lockNow('Sesi ditolak server. Masuk lagi.');return}O.view='shell';toast('Gagal memuat data: '+e.message,'err')}render();if(O.restored){O.restored=false;toast('Draft perubahan sebelumnya dipulihkan. Cek lalu Publish, atau Buang.','warn')}
  if(O.seeded){O.seeded=false;toast('Data situs disalin ke database Supabase sebagai isi awal.','ok')}
  if(O.dbErr){toast('Database Supabase tidak terbaca: '+O.dbErr+'. Publish dimatikan sampai ini beres.','err')}};
 
-const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isOpen)return;const left=CFG.idleMinutes*60-(Date.now()-O.last)/1000;
- if(left<=0){lockNow('Terkunci otomatis karena '+CFG.idleMinutes+' menit tanpa aktivitas.');return}
+let actT=0;
+const startIdle=()=>{clearInterval(idleT);idleT=setInterval(()=>{if(!O.tok||!isOpen)return;const last=Math.max(O.last,+LS.get('own-act')||0),left=CFG.idleMinutes*60-(Date.now()-last)/1000;
+ if(left<=0){lockNow('Terkunci otomatis karena '+idleTxt()+' tanpa aktivitas.');return}
  if(left<=60&&!O.warned){O.warned=true;toast('Terkunci otomatis dalam 1 menit. Geser atau klik apa saja untuk tetap masuk.','warn')}},1000);
- ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(O.tok){O.last=Date.now();O.warned=false}},{passive:true,capture:true}))};
+ ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(O.tok){const n=Date.now();O.last=n;O.warned=false;if(n-actT>15000){actT=n;LS.set('own-act',String(n))}}},{passive:true,capture:true}))};
 
 const phUrl=()=>{const dp=O&&O.data&&O.data.profile,sp=window.SITE&&window.SITE.profile,u=(dp&&typeof dp.photo==='string'&&dp.photo.trim())?lu(dp.photo.trim()):(sp&&typeof sp.photo==='string'?sp.photo.trim():'');return u||''};
 const lgIcon=(cls,sz)=>{const u=phUrl();
@@ -117,7 +127,7 @@ const vSbLogin=()=>'<div class="o-login"><div class="o-lc"><button type="button"
  (O.msg?'<div class="o-banner">'+ic('alert',16)+'<span>'+esc(O.msg)+'</span></div>':'')+
  '<form id="sbForm" autocomplete="on"><label class="o-f"><span>Email</span><div class="o-pw"><input id="sbEm" type="email" spellcheck="false" autocapitalize="off" autocomplete="username" placeholder="Email@gmail.com" required></div></label>'+
  '<label class="o-f"><span>Password</span><div class="o-pw"><input id="sbPw" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" class="o-eye" data-act="peek-sb" aria-label="Tampilkan password">'+ic('eye',18)+'</button></div></label>'+
- '<label class="o-ck"><input type="checkbox" id="sbRem" checked><span>Ingat selama tab ini terbuka</span></label>'+
+ '<label class="o-ck"><input type="checkbox" id="sbRem" checked><span>Ingat saya selama 30 hari</span></label>'+
  '<button class="o-btn o-wide" type="submit" id="sbGo">Masuk</button><div class="o-err" id="sbErr" role="alert"></div></form>'+
  '<div class="o-foot">'+ic('shield',15)+'<span>Area khusus admin</span><i>terenkripsi</i></div></div></div>';
 const vLoading=()=>'<div class="o-login"><div class="o-lc o-ldg"><div class="o-spin"></div><b>Menghubungkan...</b><span>Memuat data situs</span></div></div>';
@@ -609,7 +619,7 @@ const setLang=c=>{const I=window.I18N;if(!I||typeof I.set!=='function'||c===I.la
 const vBahasa=()=>{if(!window.I18N)i18nLoad();return head('Bahasa','Pilih bahasa dashboard dan situs.')+langPick()};
 const vSetelan=()=>{const ok=(b,t,s)=>'<li class="'+(b?'k':'w')+'">'+ic(b?'check':'alert',15)+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></li>';
  return head('Pengaturan','Sesi, riwayat login, keamanan, dan data.')+'<div class="o-cols">'+
- card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+'<dt>Data</dt><dd>Database Supabase (tabel '+esc(DBT())+')</dd><dt>File</dt><dd>Supabase Storage (bucket '+esc(STB())+')</dd><dt>Kunci otomatis</dt><dd>'+CFG.idleMinutes+' menit tanpa aktivitas</dd><dt>Sesi login</dt><dd>'+(SS.get(SBK)?'Memori + sessionStorage (hilang saat tab ditutup)':'Memori saja')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
+ card('Sesi','<dl class="o-kv">'+(O.sb?'<dt>Login owner</dt><dd>'+esc(O.sb.email)+'</dd>':'')+'<dt>Data</dt><dd>Database Supabase (tabel '+esc(DBT())+')</dd><dt>File</dt><dd>Supabase Storage (bucket '+esc(STB())+')</dd><dt>Kunci otomatis</dt><dd>'+idleTxt()+' tanpa aktivitas</dd><dt>Sesi login</dt><dd>'+(O.persist?'Tersimpan di browser ini sampai 30 hari, dipakai bersama semua tab':'Memori saja (hilang saat tab ditutup)')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="lock">'+ic('lock',16)+'Kunci sekarang</button><button type="button" class="o-btn dng" data-act="logout">'+ic('out',16)+'Keluar</button></div>')+
  card('Keamanan','<ul class="o-ckl">'+ok(true,'Tidak memakai token GitHub','Penulisan lewat login Supabase; RLS database hanya mengizinkan email owner.')+ok(location.protocol==='https:'||location.hostname==='localhost','Koneksi aman (HTTPS)')+ok(true,'Hanya kunci publik di situs','Kunci anon memang publik; tulis data dan file hanya untuk akun owner.')+'</ul>')+'</div>'+llBox()+
  card('Data','<dl class="o-kv"><dt>Sumber</dt><dd>'+(O.src==='supabase'?'Database Supabase: tabel '+esc(DBT()):'Salinan lokal (situs yang sedang tampil)')+'</dd><dt>Ukuran</dt><dd>'+(O.size?(O.size/1024).toFixed(1)+' KB':'-')+'</dd><dt>Perubahan belum disimpan</dt><dd>'+(dirty()?'Ada':'Tidak ada')+'</dd></dl><div class="o-acts"><button type="button" class="o-btn g" data-act="reload">'+ic('refresh',16)+'Muat ulang dari database</button><button type="button" class="o-btn g" data-act="trans">'+ic('refresh',16)+'Terjemahkan konten</button></div>')+
  sqCards()+
@@ -667,7 +677,7 @@ const mkAct=async(a,b)=>{
  view(true);touched()};const LL={ipd:{},rows:[],busy:false,err:'',miss:false,flt:'all',lim:100,more:false,t:0,sid:'',on:false,dev:null,geo:null,devP:null,geoP:null};
 const LLT=()=>(CFG.supabase&&CFG.supabase.logTable)||'login_log';
 const rid=()=>(self.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);
-const llSid=()=>{if(LL.sid)return LL.sid;let s=SS.get('own-sid');if(!s){s=rid();SS.set('own-sid',s)}return LL.sid=s};
+const llSid=()=>{if(LL.sid)return LL.sid;let s=LS.get('own-sid');if(!s){s=rid();LS.set('own-sid',s)}return LL.sid=s};
 const llMiss=e=>{if(e&&(e.status===404||e.code==='42P01'||e.code==='PGRST205'||/login_log|schema cache|does not exist/i.test(e.message||''))){LL.miss=true;LL.err=''}else LL.err=(e&&e.message)||'Gagal memuat riwayat'};
 const llReq=async(method,q,body,o,retry)=>{o=o||{};const sb=CFG.supabase,h={'apikey':sb.anonKey,'Content-Type':'application/json'};
  if(!o.anon){if(!O.sb||!O.sb.at)throw Object.assign(new Error('Belum masuk'),{status:401});h.Authorization='Bearer '+O.sb.at}
@@ -729,7 +739,7 @@ const llBody=async(status,method,reason)=>{const [d,g]=await Promise.all([llDev(
  Object.keys(info).forEach(k=>{if(info[k]===undefined||info[k]===''||info[k]===0&&k!=='touch')delete info[k]});
  return {session_id:llSid(),status,event:status==='ok'?'login':'failed',method,browser:d.browser+(d.bv?' '+d.bv.split('.')[0]:''),os:d.os+(d.ov?' '+d.ov:''),device_type:d.type,device_model:d.model||null,device_id:d.did,ua:d.ua,
   country:g.country||null,region:g.region||null,city:g.city||null,isp:g.isp||null,info}};
-const llStart=async method=>{if(!O.sb)return;LL.geoP=null;LL.sid='';SS.del('own-sid');
+const llStart=async method=>{if(!O.sb)return;LL.geoP=null;LL.sid='';LS.del('own-sid');
  try{const b=await llBody('ok',method);b.email=O.sb.email;await llReq('POST','',b,{prefer:'return=minimal'});LL.on=true;LL.t=0;LL.miss=false}catch(e){llMiss(e)}};
 const llFail=async(email,why)=>{if(!sbOn())return;try{LL.geoP=null;const sid=rid(),b=await llBody('failed','Email + sandi',why);b.session_id=sid;b.email=String(email||'').trim().slice(0,120);await llReq('POST','',b,{anon:true,prefer:'return=minimal'})}catch(e){llMiss(e)}};
 const llResume=async()=>{if(!O.sb)return;const sid=llSid();
@@ -737,7 +747,7 @@ const llResume=async()=>{if(!O.sb)return;const sid=llSid();
   if(Array.isArray(r)&&r.length){LL.on=true;LL.miss=false;if(r[0].revoked_at)lockNow('Sesi ini diakhiri dari perangkat lain.');return}
   await llStart('Sesi tersimpan (muat ulang)')}catch(e){llMiss(e)}};
 const llWhy=t=>/diakhiri/i.test(t||'')?'revoked':/otomatis/i.test(t||'')?'idle':/ditolak|berakhir|kedaluwarsa/i.test(t||'')?'expired':'lock';
-const llEnd=reason=>{if(!LL.on||!O.sb)return;LL.on=false;const sid=LL.sid;LL.sid='';SS.del('own-sid');
+const llEnd=reason=>{if(!LL.on||!O.sb)return;LL.on=false;const sid=LL.sid;LL.sid='';LS.del('own-sid');
  llReq('PATCH','?session_id=eq.'+encodeURIComponent(sid)+'&ended_at=is.null',{ended_at:new Date().toISOString(),end_reason:reason},{prefer:'return=minimal',keep:true}).catch(()=>{})};
 const llBeat=async()=>{if(!LL.on||!O.sb||O.view!=='shell')return;
  try{const r=await llReq('PATCH','?session_id=eq.'+encodeURIComponent(LL.sid)+'&status=eq.ok&select=revoked_at',{last_seen:new Date().toISOString()},{prefer:'return=representation'});
@@ -1120,9 +1130,14 @@ const route=()=>{const r=parse();if(!r){close();return}open();O.sec=r.sec;navOpe
  else if(O.view==='sblogin'||O.view==='login'){
   if(!sbOn()){O.view='sblogin';O.msg='Supabase belum dikonfigurasi di owner-config.js.';render()}
   else if(O.sb){if(!O.tok)startSb()}
-  else{const r0=SS.get(SBK);
-   if(r0&&!O.locked){O.view='loading';render();sbRefresh(r0).then(()=>{llResume();startSb()}).catch(()=>{SS.del(SBK);O.view='sblogin';O.msg='Sesi berakhir. Masuk lagi.';render()})}
+  else{const r0=rtRead();
+   if(r0&&!O.locked){O.persist=true;O.view='loading';render();sbRefresh(r0.rt).then(()=>{llResume();startSb()}).catch(ex=>{const off=/menghubungi server/i.test((ex&&ex.message)||'');if(!off)rtClear();O.persist=false;O.view='sblogin';O.msg=off?'Tidak bisa menghubungi server. Coba lagi saat online.':'Sesi berakhir. Masuk lagi.';render()})}
    else{O.view='sblogin';render()}}}};
+
+const sbSync=()=>{addEventListener('storage',e=>{
+ if(e.storageArea!==localStorage||e.key!==SBK)return;
+ if(!e.newValue){if(O.tok&&O.persist){O.tok='';O.sb=null;O.persist=false;O.locked=true;O.msg='Kamu keluar dari tab atau perangkat lain.';O.view='sblogin';render()}return}
+ if(isOpen&&!O.tok&&O.view!=='loading'&&!O.sb){O.locked=false;route()}})};
 
 const bind=()=>{
  root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -1158,6 +1173,6 @@ const bind=()=>{
  document.addEventListener('keydown',e=>{if(!isOpen)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();palette()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();publish()}else if(e.key==='Escape'&&navOpen&&!root.querySelector('.o-modal')){navOpen=false;const w=root.querySelector('.o-shell');w&&w.classList.remove('nav-open')}},true);
  addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})};
 
-const init=()=>{SS.del('own-tok');try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();lkBind();startIdle();setInterval(llBeat,60000);window.OWNX={isOpen:()=>isOpen,exit,open:()=>{RT.go('/owner')}};if(parse())route()};
+const init=()=>{SS.del('own-tok');try{const u=JSON.parse(SS.get('own-ups')||'[]');if(Array.isArray(u))O.ups=u.filter(p=>typeof p==='string')}catch(e){}build();bind();lkBind();startIdle();sbSync();setInterval(llBeat,60000);window.OWNX={isOpen:()=>isOpen,exit,open:()=>{RT.go('/owner')}};if(parse())route()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

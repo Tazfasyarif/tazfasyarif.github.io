@@ -40,7 +40,7 @@ function loadFx(){
  if(fxState)return;fxState=1;
  if(/^\/owner(\/|$)/.test(location.pathname))return;
  FX.forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})}
-var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=d10d4055','/js/owner-ui.js?v=d836524b'];
+var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=b75b2d4c','/js/owner-ui.js?v=9464c6ca'];
 var ownerState=0;
 function loadOwner(cb){
  if(ownerState===2){cb&&cb();return}

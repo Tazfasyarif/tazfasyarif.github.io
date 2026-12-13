@@ -72,7 +72,7 @@ tazfasyarif.github.io/
 
 **Data dan media tidak disimpan di repo.** Konten situs dibaca dari Supabase (tabel `site_content`), sedangkan gambar dan lagu dari bucket `media`. Repo hanya berisi code.
 
-**Dashboard Owner** (`/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
+**Dashboard Owner** (`/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Sesi login disimpan 30 hari di browser (opsi Ingat saya) dan dipakai bersama semua tab: perpanjangan token dikunci antar tab dan login atau logout di satu tab ikut berlaku di tab lain. Kunci otomatis setelah 12 jam tanpa aktivitas di semua tab (`idleMinutes: 720`). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
 
 ---
 
