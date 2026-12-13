@@ -26,10 +26,11 @@ tazfasyarif.github.io/
 ├── LICENSE                   Lisensi
 │
 ├── .githooks/                Hook git
-│   └── pre-commit                Menjalankan tools/ownui.js dan tools/stamp.js sebelum commit
+│   └── pre-commit                Memeriksa segel LICENSE, lalu menjalankan tools/ownui.js dan tools/stamp.js sebelum commit
 │
 ├── tools/
 │   ├── stamp.js                  Mengisi versi ?v= aset dari hash isi file
+│   ├── license-seal.js           Menyegel hash LICENSE ke js/license-guard.js (--check hanya memeriksa)
 │   ├── ownui.js                  Membuat js/owner-ui.js dari teks di js/owner.js dan kamus di bawah
 │   └── owner-dict.txt            Kamus terjemahan label dashboard (id|en|zh|es|hi|ja|fr|ko)
 │
@@ -46,7 +47,8 @@ tazfasyarif.github.io/
 │   └── owner.css                 Dashboard admin
 │
 ├── js/                       Logika situs
-│   ├── site-loader.js            Pemuat data Supabase dan pemuat script situs
+│   ├── license-guard.js          Gerbang lisensi: memeriksa LICENSE asli sebelum situs jalan di domain lain
+│   ├── site-loader.js            Pemuat data Supabase dan pemuat script situs (menunggu gerbang lisensi)
 │   ├── script.js                 Logika halaman utama
 │   ├── i18n.js                   Terjemahan
 │   ├── sidebar.js                Sidebar, menu, tema warna
@@ -201,6 +203,20 @@ Kode dirilis dengan **Attribution Source License** (berbasis MIT, wajib atribusi
 - Wajib mencantumkan tautan ke repo asli dan menampilkan kredit yang terlihat di situs hasil turunan.
 - Konten pribadi (nama, foto, CV, sertifikat, proyek, logo, katalog) **bukan** bagian lisensi dan tidak boleh dipakai ulang.
 - Pelanggaran mencabut izin secara otomatis.
+
+### Kunci lisensi
+
+Situs ini menolak berjalan di domain selain milik Tazfa Syarif kalau file `LICENSE` asli tidak ada atau sudah diubah. `js/license-guard.js` mengambil `/LICENSE`, memeriksa teks wajib (hak cipta, tautan repo asli, watermark `tazfasyarif.github.io | By Tazfasyarif`) dan hash SHA-256-nya. Kalau tidak cocok, halaman diganti layar "Situs ini terkunci" dan `js/site-loader.js` tidak memuat apa pun, termasuk dashboard owner. Domain resmi (`tazfasyarif.web.id` dan `tazfasyarif.github.io`) tidak terkena pemeriksaan ini.
+
+Kalau owner sengaja mengubah `LICENSE`, segel harus diperbarui supaya hash cocok lagi:
+
+```
+node tools/license-seal.js
+node tools/stamp.js
+git add LICENSE js/license-guard.js index.html js/site-loader.js
+```
+
+Hook `pre-commit` menolak commit kalau `LICENSE` berbeda dari segel. Kunci ini penghalang teknis, bukan pengganti lisensi: yang mengikat secara hukum tetap teks di `LICENSE`, Pasal 6 melarang melepas atau mengakali kunci. Library pihak ketiga di `vendor/` tetap memakai lisensi aslinya masing-masing dan nggak diubah.
 
 Teks lengkap ada di [LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md). Ikon platform di `js/brands.js` berasal dari [Simple Icons](https://simpleicons.org) (CC0 1.0), logonya tetap merek dagang pemiliknya.
 

@@ -1,3 +1,5 @@
+tazfasyarif.github.io | By Tazfasyarif
+
 Attribution Source License (MIT-based, with mandatory attribution)
 
 Copyright (c) 2026 Tazfa Syarif
@@ -53,3 +55,17 @@ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+6. Integrity lock
+
+This repository contains an integrity lock (js/license-guard.js and the
+loader in js/site-loader.js). On any host other than the original website, the
+Software checks that this LICENSE file is present and unmodified, including the
+watermark line "tazfasyarif.github.io | By Tazfasyarif", before it runs. If this
+file is removed, renamed or altered, the Software refuses to run.
+
+Removing, disabling or bypassing the lock, or altering this file or its
+watermark, is a breach of Section 2 and terminates the permission granted in
+Section 1 under Section 4.
+
+tazfasyarif.github.io | By Tazfasyarif

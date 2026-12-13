@@ -38,6 +38,10 @@ Jangan pakai nama atau email bawaan alat.
 - Kode ditulis bersih tanpa komentar (`//`, `/* */`, `#`).
 - Dilarang menghapus data atau file sebelum ada cadangan dan verifikasi di situs.
 
+## Kunci lisensi
+
+`js/license-guard.js` memverifikasi `LICENSE` memakai hash yang disegel. Jangan mengubah `LICENSE` tanpa menjalankan `node tools/license-seal.js`, lalu `node tools/stamp.js`. Jangan menghapus watermark `tazfasyarif.github.io | By Tazfasyarif`, gerbang di `js/site-loader.js`, atau tag skrip guard di `index.html`. Hook `pre-commit` menolak commit kalau segel tidak cocok.
+
 ## Versi aset otomatis
 
 Versi `?v=` di `index.html` dan `js/site-loader.js` diisi otomatis dari hash isi file, jadi tidak perlu dinaikkan manual. Aktifkan sekali di setiap clone:

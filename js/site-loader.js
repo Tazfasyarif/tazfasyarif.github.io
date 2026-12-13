@@ -65,6 +65,8 @@ function afterBoot(){
  if(typeof u==='string'&&u&&window.Image&&!/^\/(owner|projects)(\/|$)/.test(location.pathname)){var im=new Image();im.onload=im.onerror=go;im.src=u;setTimeout(go,500)}
  else go()}
 
+(window.LICENSE_READY||Promise.resolve(false)).then(function(ok){
+if(!ok)return;
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
 var snap=loadSnap();
 if(snap){
@@ -75,4 +77,5 @@ else{
   var d=a[0];
   if(d){window.SITE=RT.fix(d);window.SITE_SRC='db';boot(afterBoot)}
   else{window.SITE_SRC='none';boot(afterBoot)}})}
+});
 })();
