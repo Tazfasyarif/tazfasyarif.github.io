@@ -2,6 +2,4 @@
 alert-login/.env
 alert-login/.state
 node_modules/
-supabase/.env
-supabase/.temp/
 __pycache__/

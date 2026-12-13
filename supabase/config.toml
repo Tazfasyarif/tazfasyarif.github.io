@@ -1,2 +1,0 @@
-[functions.notify-login]
-verify_jwt = false
