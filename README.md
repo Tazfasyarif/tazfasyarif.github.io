@@ -22,6 +22,14 @@ tazfasyarif.github.io/
 ├── site.webmanifest          Manifest PWA
 ├── robots.txt                Aturan crawler
 ├── sitemap.xml               Peta situs
+├── NOTICE.md                 Atribusi dan aset pihak ketiga
+├── LICENSE                   Lisensi
+│
+├── .githooks/                Hook git
+│   └── pre-commit                Menjalankan tools/stamp.js sebelum commit
+│
+├── tools/
+│   └── stamp.js                  Mengisi versi ?v= aset dari hash isi file
 │
 ├── css/                      Gaya tampilan
 │   ├── style.css                 Gaya utama situs
@@ -43,6 +51,7 @@ tazfasyarif.github.io/
 │   ├── music.js                  Pemutar musik
 │   ├── catalog.js                Katalog layanan
 │   ├── skills.js                 Bagian Hard Skill
+│   ├── brands.js                 Daftar ikon platform dan teknologi (Simple Icons)
 │   ├── market.js                 Harga live
 │   ├── kurs.js                   Aplikasi Kurs IDR (route /kurs)
 │   ├── app.js                    Tampilan Projects
@@ -55,13 +64,21 @@ tazfasyarif.github.io/
 │
 └── img/                      Hanya aset kode
     ├── icons/                    Favicon dan ikon PWA
-    ├── skills/                   Ikon skill (svg)
+    ├── skills/                   Ikon skill kustom (svg), dipakai kalau tidak ada ikon platform
     └── og-image.jpg              Gambar pratinjau link
 ```
 
 **Data dan media tidak disimpan di repo.** Konten situs dibaca dari Supabase (tabel `site_content`), sedangkan gambar dan lagu dari bucket `media`. Repo hanya berisi code.
 
 **Dashboard Owner** (`/owner`) hanya memakai Supabase: masuk dengan email dan sandi akun owner, isi situs disimpan ke tabel `site_content`, dan gambar atau lagu diunggah ke bucket `media`. Tidak ada token GitHub dan tidak ada commit dari dashboard. Perubahan konten langsung tampil di situs tanpa menunggu build. Pengaturan ada di `owner-config.js` (`idleMinutes` dan blok `supabase`, anon key bersifat publik). Keamanan penulisan dijaga oleh Row Level Security di Supabase, bukan oleh file di repo.
+
+---
+
+## Fitur
+
+- **Katalog layanan**: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
+- **Ikon platform** (`js/brands.js`): dipakai di **Link sosial** (profil) dan **Hard Skill**. Di dashboard, klik kotak ikon untuk memilih dari daftar dengan kolom pencarian, atau ketik nama di kolom Nama lalu pilih saran yang muncul. Ikon juga terdeteksi otomatis dari nama, dan untuk link sosial juga dari alamat link. Link sosial punya batas 30 link. Hard Skill punya tambahan ikon teknologi (PHP, Laravel, HTML5, Docker, dan lainnya) yang tidak muncul di pilihan link sosial. Skill tetap bisa memakai ikon kustom lewat path atau upload (`img/skills/`) kalau tidak memilih ikon platform.
+- **Versi aset otomatis**: `?v=` di `index.html` dan `js/site-loader.js` diisi dari hash isi file oleh `tools/stamp.js`. Aktifkan sekali per clone dengan `git config core.hooksPath .githooks`, atau jalankan manual `node tools/stamp.js`.
 
 ---
 
@@ -74,7 +91,6 @@ Kode dirilis dengan **Attribution Source License** (berbasis MIT, wajib atribusi
 - Konten pribadi (nama, foto, CV, sertifikat, proyek, logo, katalog) **bukan** bagian lisensi dan tidak boleh dipakai ulang.
 - Pelanggaran mencabut izin secara otomatis.
 
-Teks lengkap ada di [LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md).
+Teks lengkap ada di [LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md). Ikon platform di `js/brands.js` berasal dari [Simple Icons](https://simpleicons.org) (CC0 1.0), logonya tetap merek dagang pemiliknya.
 
 <p align="center"><b>TAZFA SYARIF</b> © 2026</p>
-- Katalog layanan: bagian kartu di atas pemutar musik (`js/catalog.js`, `css/catalog.css`), lengkap dengan kolom pencarian, filter kategori, dan popup detail saat kartu diklik. Isinya dikelola di Owner dashboard, menu **Katalog**: tambah, hapus, urutkan, ganti kategori, harga, dan link tombol. Ikon dipilih dari daftar (49 ikon), bukan upload logo. Judul bagian juga bisa diganti di sana. Kalau data katalog belum ada di database, bagian Katalog disembunyikan.
