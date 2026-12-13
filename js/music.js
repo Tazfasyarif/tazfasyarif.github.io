@@ -65,5 +65,17 @@ if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setAc
 const info=()=>({title:tr().t,artist:tr().a,cover:tr().cover||'',playing:playing,ready:TR1.length>0&&real(),progress:dur()?Math.min(1,now()/dur()):0,cur:now(),dur:dur()});
 const emit=()=>{try{document.dispatchEvent(new CustomEvent('mp-change',{detail:info()}))}catch(e){}};
 window.MPX={info:info,seek:f=>{const d=dur();if(!d)return;const c=d*Math.min(1,Math.max(0,+f||0));if(real())au.currentTime=c;else pos=c;ui()},toggle:()=>playing?pause():play(),next:()=>load(pick(1),playing),prev:prev,canAirplay:typeof au.webkitShowPlaybackTargetPicker==='function',airplay:()=>{try{au.webkitShowPlaybackTargetPicker()}catch(e){}}};
+const SP0=String((window.SITE&&window.SITE.spotify)||'https://open.spotify.com/playlist/37i9dQZF1DXa2EiKmMLhFD'),SPM=SP0.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]{10,30})/);
+if(SPM){
+const card=root.querySelector('.mp-card'),head=root.querySelector('.mp-head'),tabs=document.createElement('div'),sp=document.createElement('div'),src='https://open.spotify.com/embed/'+SPM[1]+'/'+SPM[2]+'?utm_source=generator&theme=0';
+tabs.className='mp-tabs';tabs.setAttribute('role','tablist');
+tabs.innerHTML='<button type="button" role="tab" class="mp-tab" data-v="sp" aria-selected="true">Spotify</button><button type="button" role="tab" class="mp-tab" data-v="up" aria-selected="false">Playlist Upload</button>';
+sp.className='mp-sp';head.after(tabs);card.before(sp);card.hidden=true;
+let fr=null,tm=0;
+const mk=()=>{if(fr)return;fr=document.createElement('iframe');fr.src=src;fr.height=SPM[1]==='track'?'152':'352';fr.title='Spotify player';fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.addEventListener('load',()=>clearTimeout(tm));sp.append(fr);tm=setTimeout(()=>show('up'),12000)};
+const show=v=>{const u=v==='up';tabs.querySelectorAll('.mp-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));card.hidden=!u;sp.hidden=u;if(!u){pause();mk()}};
+tabs.addEventListener('click',e=>{const b=e.target.closest('.mp-tab');if(b)show(b.dataset.v)});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(r=>{if(r.some(x=>x.isIntersecting)){mk();io.disconnect()}},{rootMargin:'240px'});io.observe(root)}else mk();
+}
 setVol();load(0,false);
 })();
