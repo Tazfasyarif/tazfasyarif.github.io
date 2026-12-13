@@ -500,13 +500,14 @@ html.own-open .gs-fab,html.own-open .gs-sb,html.own-open .gs-scrim{display:none!
 #own .o-bpw{display:flex;align-items:center;gap:12px;min-width:0}
 #own .o-bpw b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #own .o-bpr>.o-h{margin-top:6px}
-#own .o-lgs{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#own .o-lg{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:rgb(255 255 255/.03)}
-#own .o-lgc{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--g1);background:rgb(var(--g2r)/.14)}
-#own .o-lgn{flex:1;min-width:0;display:block}
-#own .o-lgn b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#own .o-lgn small{display:block;margin-top:2px;color:var(--mt);font-size:12px}
-#own .o-lgb{display:block;height:4px;margin-top:7px;border-radius:99px;background:rgb(255 255 255/.08);overflow:hidden}
-#own .o-lgb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g1),var(--g2))}
-#own .o-lg .o-chip{flex:none}
-@media(max-width:620px){#own .o-lgs{grid-template-columns:minmax(0,1fr)}}
+#own .o-lns{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#own .o-ln{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:rgb(255 255 255/.03)}
+#own .o-lnc{flex:none;display:block;width:36px;height:24px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgb(255 255 255/.2);font-size:12px;font-weight:800;text-align:center;line-height:24px;color:var(--g1)}
+#own .o-lnc svg{display:block;width:100%;height:100%}
+#own .o-lnn{flex:1;min-width:0;display:block}
+#own .o-lnn b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#own .o-lnn small{display:block;margin-top:2px;color:var(--mt);font-size:12px}
+#own .o-lnb{display:block;height:4px;margin-top:7px;border-radius:99px;background:rgb(255 255 255/.08);overflow:hidden}
+#own .o-lnb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+#own .o-ln .o-chip{flex:none}
+@media(max-width:620px){#own .o-lns{grid-template-columns:minmax(0,1fr)}}

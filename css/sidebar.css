@@ -123,6 +123,8 @@ html.app-open .gs-fab{opacity:0;pointer-events:none;visibility:hidden}
 .gs-lg-row.gs-on .gs-lg-ch{transform:rotate(180deg)}
 .gs-lg-box{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s var(--ease),visibility 0s .4s}
 .gs-lg-box.gs-on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s var(--ease),visibility 0s}
+.gs-flg{flex:none;display:block;width:26px;height:18px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.gs-flg svg{display:block;width:100%;height:100%}
 .gs-lg-in{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .gs-lg-box.gs-on .gs-lg-in{padding-top:6px}
 .gs-lg{display:flex;align-items:center;gap:8px;min-width:0;height:40px;padding:0 10px;border-radius:12px;text-align:left;font-size:.8rem;font-weight:600;color:#c9d0ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:background .25s,border-color .25s,color .25s}
