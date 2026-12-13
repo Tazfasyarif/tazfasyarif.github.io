@@ -1,12 +1,12 @@
 # NOTICE
 
-Karya asli: **Tazfa Syarif**
-Repo asli: https://github.com/Tazfasyarif/tazfasyarif.github.io
-Situs asli: https://tazfasyarif.web.id
+Original work by **Tazfa Syarif**
+Original repository: https://github.com/Tazfasyarif/tazfasyarif.github.io
+Original website: https://tazfasyarif.web.id
 
-Repo ini memakai lisensi di file `LICENSE`. Siapa pun yang clone, fork, atau memakai ulang wajib:
+This repository is released under the license in the `LICENSE` file. Anyone who clones, forks or reuses it must:
 
-1. Mempertahankan file `LICENSE`, file ini, dan baris hak cipta asli.
-2. Mencantumkan tautan ke repo asli di atas.
-3. Menampilkan kredit yang terlihat di situs hasil turunan, misalnya "Design and code by Tazfa Syarif".
-4. Mengganti semua konten pribadi (nama, foto, CV, sertifikat, proyek, logo) sebelum dipublikasikan.
+1. Keep the `LICENSE` file, this file, and the original copyright line intact.
+2. Include a link to the original repository above.
+3. Show a visible credit on any website derived from it, for example "Design and code by Tazfa Syarif".
+4. Replace all personal content (name, photos, CV, certificates, projects, logos) before publishing.
