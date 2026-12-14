@@ -106,7 +106,7 @@ const tick=()=>{raf=0;sy+=(ty-sy)*.12;if(Math.abs(ty-sy)<.1)sy=ty;const h=innerH
 hh.style.opacity=1-p;hh.style.transform='translate3d(0,'+sy*.28+'px,0) scale('+(1-p*.1)+')';
 if(sunEl)sunEl.style.translate='0 '+sy*.4+'px';if(m1)m1.style.transform='translate3d(0,'+sy*.1+'px,0)';if(m2)m2.style.transform='translate3d(0,'+sy*.18+'px,0)';
 pgb.style.transform='scaleX('+Math.min(1,sy/Math.max(1,document.documentElement.scrollHeight-h))+')';
-const r=itx.getBoundingClientRect();its.style.transform='translate3d('+((h/2-(r.top+r.height/2))*.2)+'px,0,0)';
+const r=itx.getBoundingClientRect();if(r.bottom>-h&&r.top<h*2){const dx=(h/2-(r.top+r.height/2))*.2,mx=innerWidth*.6;its.style.transform='translate3d('+Math.max(-mx,Math.min(mx,dx))+'px,0,0)'}
 if(sy!==ty)raf=requestAnimationFrame(tick)};
 if(!RM){addEventListener('scroll',()=>{ty=scrollY;if(!raf)raf=requestAnimationFrame(tick)},{passive:true});tick()}
 if(!TOUCH&&!RM){const g=document.createElement('div');g.id='glow';document.body.appendChild(g);

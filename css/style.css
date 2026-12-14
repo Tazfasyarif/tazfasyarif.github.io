@@ -48,7 +48,7 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 .lp{display:grid;place-items:center;background:#1b2250;color:#9db4ff;font-weight:800;font-size:.8rem}
 .ti{font-weight:700;margin-top:6px;font-size:.95rem}
 .chip{display:inline-block;margin:6px 6px 0 0;padding:2px 9px;border-radius:99px;font-size:.68rem;background:rgba(255,255,255,.1);color:var(--dim)}
-.inter{min-height:72svh;display:grid;place-items:center;padding:0 10px;font-size:clamp(2.4rem,11.5vw,9rem);font-weight:900;letter-spacing:.03em;text-align:center}
+.inter{min-height:72svh;display:grid;place-items:center;padding:0 10px;font-size:clamp(2.4rem,11.5vw,9rem);font-weight:900;letter-spacing:.03em;text-align:center;overflow:hidden;overflow:clip;max-width:100%}
 .inter span{display:inline-block;clip-path:inset(0 100% 0 0);transition:clip-path 1.2s var(--e)}
 .inter.in span{clip-path:inset(0 0 0 0)}
 #portfolio{margin-top:calc(-1*clamp(26px,6vw,96px));padding-top:calc(clamp(72px,12vw,140px) + clamp(26px,6vw,96px));clip-path:polygon(0 clamp(26px,6vw,96px),100% 0,100% 100%,0 100%)}
@@ -71,8 +71,8 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 .pol{position:absolute;left:var(--x);top:var(--y);width:clamp(96px,22vw,200px);background:#fff;padding:6px 6px 22px;border-radius:8px;box-shadow:0 12px 30px rgba(20,30,90,.2);transform:rotate(var(--r)) scale(.7);opacity:0;transition:transform .9s var(--e),opacity .6s;transition-delay:calc(var(--i)*.1s)}
 .gal.in .pol{opacity:1;transform:rotate(var(--r))}
 .pol .ph{aspect-ratio:1;font-size:.65rem}
-.cg{display:grid;gap:26px;max-width:1000px;margin:auto}
-@media(min-width:860px){.cg{grid-template-columns:1fr 1fr;align-items:start;gap:34px}}
+.cg{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;max-width:1000px;margin:auto}.cg>*{min-width:0}
+@media(min-width:860px){.cg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:34px}}
 .card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 14px 40px rgba(20,30,90,.12)}
 .card h3{font-size:1.1rem;margin-bottom:14px;display:flex;gap:8px;align-items:center}
 .fl{display:block;font-size:.78rem;font-weight:700;margin:12px 0 6px}
