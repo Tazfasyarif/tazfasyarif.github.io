@@ -42,7 +42,9 @@ html.kurs-open #nav{display:none}
 #kurs .kr-dot{width:8px;height:8px;border-radius:50%;background:#34d399;flex:none}
 #kurs .kr-dot.wait{background:var(--star)}
 #kurs .kr-dot.off{background:#ff6b6b}
-#kurs .kr-tools{display:flex;gap:10px;margin:14px 0 14px}
+#kurs .kr-tools{display:flex;gap:10px;margin:0 0 18px}
+#kurs .kr-b.kr-fl{padding:0;overflow:hidden;background:none;border-color:rgba(255,255,255,.14)}
+#kurs .kr-fl img{display:block;width:100%;height:100%;object-fit:cover}
 #kurs .kr-q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--aln);border-radius:14px;background:rgba(255,255,255,.035);transition:border-color .25s}
 #kurs .kr-q:focus-within{border-color:rgb(var(--a1r)/.55)}
 #kurs .kr-q input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;font-size:.94rem}

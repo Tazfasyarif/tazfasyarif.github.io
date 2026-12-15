@@ -5,6 +5,7 @@ const DEFAULT_FAV=['USD','EUR','SGD','MYR','JPY','SAR','AUD','GBP'];
 const QUICK=[1,10000,100000,1000000,10000000];
 const MAX_AMOUNT=1e15;
 const EXTRA_NAMES={FOK:'Krona Kepulauan Faroe',GGP:'Pound Guernsey',IMP:'Pound Pulau Man',JEP:'Pound Jersey',KID:'Dolar Kiribati',TVD:'Dolar Tuvalu',CNH:'Yuan Tiongkok (offshore)',XDR:'Hak Penarikan Khusus (IMF)',ZWG:'Zimbabwe Gold'};
+const FLAGS={AED:'ae',AFN:'af',ALL:'al',AMD:'am',ANG:'cw',AOA:'ao',ARS:'ar',AUD:'au',AWG:'aw',AZN:'az',BAM:'ba',BBD:'bb',BDT:'bd',BGN:'bg',BHD:'bh',BIF:'bi',BMD:'bm',BND:'bn',BOB:'bo',BRL:'br',BSD:'bs',BTN:'bt',BWP:'bw',BYN:'by',BZD:'bz',CAD:'ca',CDF:'cd',CHF:'ch',CLP:'cl',CNH:'cn',CNY:'cn',COP:'co',CRC:'cr',CUP:'cu',CVE:'cv',CZK:'cz',DJF:'dj',DKK:'dk',DOP:'do',DZD:'dz',EGP:'eg',ERN:'er',ETB:'et',EUR:'eu',FJD:'fj',FKP:'fk',FOK:'fo',GBP:'gb',GEL:'ge',GGP:'gg',GHS:'gh',GIP:'gi',GMD:'gm',GNF:'gn',GTQ:'gt',GYD:'gy',HKD:'hk',HNL:'hn',HRK:'hr',HTG:'ht',HUF:'hu',IDR:'id',ILS:'il',IMP:'im',INR:'in',IQD:'iq',IRR:'ir',ISK:'is',JEP:'je',JMD:'jm',JOD:'jo',JPY:'jp',KES:'ke',KGS:'kg',KHR:'kh',KID:'ki',KMF:'km',KRW:'kr',KWD:'kw',KYD:'ky',KZT:'kz',LAK:'la',LBP:'lb',LKR:'lk',LRD:'lr',LSL:'ls',LYD:'ly',MAD:'ma',MDL:'md',MGA:'mg',MKD:'mk',MMK:'mm',MNT:'mn',MOP:'mo',MRU:'mr',MUR:'mu',MVR:'mv',MWK:'mw',MXN:'mx',MYR:'my',MZN:'mz',NAD:'na',NGN:'ng',NIO:'ni',NOK:'no',NPR:'np',NZD:'nz',OMR:'om',PAB:'pa',PEN:'pe',PGK:'pg',PHP:'ph',PKR:'pk',PLN:'pl',PYG:'py',QAR:'qa',RON:'ro',RSD:'rs',RUB:'ru',RWF:'rw',SAR:'sa',SBD:'sb',SCR:'sc',SDG:'sd',SEK:'se',SGD:'sg',SHP:'sh',SLE:'sl',SLL:'sl',SOS:'so',SRD:'sr',SSP:'ss',STN:'st',SYP:'sy',SZL:'sz',THB:'th',TJS:'tj',TMT:'tm',TND:'tn',TOP:'to',TRY:'tr',TTD:'tt',TVD:'tv',TWD:'tw',TZS:'tz',UAH:'ua',UGX:'ug',USD:'us',UYU:'uy',UZS:'uz',VES:'ve',VND:'vn',VUV:'vu',WST:'ws',YER:'ye',ZAR:'za',ZMW:'zm',ZWG:'zw',ZWL:'zw'};
 const SORTS=[['code','Kode A sampai Z'],['name','Nama A sampai Z'],['high','Nilai terbesar'],['low','Nilai terkecil']];
 const ICONS={
  back:'M19 12H5M12 19l-7-7 7-7',
@@ -180,6 +181,8 @@ const sorter=()=>{
  return by[prefs.sort];
 };
 
+const badgeHtml=c=>{const iso=FLAGS[c],h=hue(c);return iso?'<span class="kr-b kr-fl" data-c="'+c+'" style="--h:'+h+'"><img src="https://flagcdn.com/w80/'+iso+'.png" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'<span class="kr-b" style="--h:'+h+'">'+c+'</span>'};
+const onImgErr=e=>{const im=e.target;if(im.tagName!=='IMG')return;const b=im.parentNode;if(!b||!b.classList.contains('kr-fl'))return;b.classList.remove('kr-fl');b.textContent=b.dataset.c};
 const rowHtml=d=>{
  const fav=prefs.fav.includes(d.c);
  const target=prefs.dir==='from'?d.c:'IDR';
@@ -187,7 +190,7 @@ const rowHtml=d=>{
  const hl=S.hl===d.c?' hl':'';
  return '<li class="kr'+hl+'" data-c="'+d.c+'">'+
   '<button type="button" class="kr-row" data-act="copy" data-c="'+d.c+'" aria-label="Salin '+esc(valueText)+' '+target+'">'+
-   '<span class="kr-b" style="--h:'+hue(d.c)+'">'+d.c+'</span>'+
+   badgeHtml(d.c)+
    '<span class="kr-n"><b>'+esc(d.n)+'</b><small>1 '+d.c+' = Rp '+fmt(1/d.r)+'</small></span>'+
    '<span class="kr-v"><b>'+esc(valueText)+'</b><small>'+target+'</small></span>'+
   '</button>'+
@@ -262,14 +265,14 @@ const build=()=>{
   '<div class="kr-ttl">Kurs Rupiah</div>'+
   '<button type="button" class="kr-rf" data-act="refresh" aria-label="Perbarui kurs">'+svg('refresh')+'</button></div>'+
   '<div class="kr-main" tabindex="-1"><div class="kr-in">'+
+   '<div class="kr-tools"><label class="kr-q">'+svg('search')+'<input id="krQ" type="search" autocomplete="off" placeholder="Cari kode atau nama, misalnya USD atau yen" aria-label="Cari mata uang"></label>'+
+   '<select class="kr-sort" id="krSort" aria-label="Urutkan daftar">'+SORTS.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join('')+'</select></div>'+
    '<h1>Rupiah ke semua mata uang</h1>'+
    '<label class="kr-field" for="krAmt"><span class="kr-cur" id="krCur"></span><input id="krAmt" class="kr-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0" aria-describedby="krHint"></label>'+
    '<p class="kr-hint" id="krHint" role="status"></p>'+
    '<div class="kr-ctl"><div class="kr-seg" role="group" aria-label="Arah konversi"><button type="button" data-act="dir" data-d="from">Dari Rupiah</button><button type="button" data-act="dir" data-d="to">Ke Rupiah</button></div>'+
    '<div class="kr-chips" role="group" aria-label="Jumlah cepat">'+QUICK.map(v=>'<button type="button" class="kr-chip" data-act="quick" data-v="'+v+'">'+numberFormat(0).format(v)+'</button>').join('')+'</div></div>'+
    '<div class="kr-stat" id="krStat" aria-live="polite"></div>'+
-   '<div class="kr-tools"><label class="kr-q">'+svg('search')+'<input id="krQ" type="search" autocomplete="off" placeholder="Cari kode atau nama, misalnya USD atau yen" aria-label="Cari mata uang"></label>'+
-   '<select class="kr-sort" id="krSort" aria-label="Urutkan daftar">'+SORTS.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join('')+'</select></div>'+
    '<div class="kr-panel" id="krList"></div>'+
    '<p class="kr-ft" id="krFt"></p>'+
   '</div></div><div class="kr-toast" id="krToast" role="status" aria-live="polite"></div>';
@@ -383,6 +386,7 @@ const init=()=>{
  root.addEventListener('click',onClick);
  root.addEventListener('input',onInput);
  root.addEventListener('change',onChange);
+ root.addEventListener('error',onImgErr,true);
  document.addEventListener('keydown',e=>{
   if(!isOpen||e.key!=='Escape'||document.querySelector('.gs-sb.gs-open'))return;
   e.preventDefault();exit();
