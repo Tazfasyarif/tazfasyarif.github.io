@@ -27,7 +27,6 @@ nav.lt{background:rgba(255,255,255,.88)}nav.lt a{color:var(--dk)}nav.lt a.on{col
 #home small{display:block;margin-top:14px;font-size:clamp(.8rem,2vw,1rem);font-weight:500;letter-spacing:.2em;opacity:.8}
 .cue{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;font-size:.75rem;letter-spacing:.2em;opacity:.7;animation:bob 1.8s infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-.hnote{position:absolute;top:84px;right:14px;display:inline-flex;align-items:center;gap:7px;font-size:.68rem;opacity:.8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:4px 11px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ag{display:grid;gap:36px;align-items:center;margin-top:24px}
 @media(min-width:860px){.ag{grid-template-columns:5fr 6fr;gap:64px}}
 .av{aspect-ratio:4/5;width:min(100%,360px);margin:auto;border-radius:28px;background:linear-gradient(160deg,#18224d,#0b0f26);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;overflow:hidden;position:relative}
@@ -230,7 +229,7 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 .spn,.ph span::before,.lb .lph span::before{content:"";display:inline-block;width:10px;height:10px;flex:none;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 .ph span,.lb .lph span{display:inline-flex;align-items:center;gap:6px}
 html.sl-idle .ph{animation:none}
-html.sl-idle .ph span,html.sl-idle .lb .lph span,html.sl-idle #hnote{display:none}
+html.sl-idle .ph span,html.sl-idle .lb .lph span{display:none}
 @media(prefers-reduced-motion:reduce){.ph,.spn,.ph span::before,.lb .lph span::before{animation:none}}
 
 .tk{position:absolute;left:0;right:0;bottom:0;z-index:2;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(180deg,rgba(10,13,28,.42),rgba(5,5,16,.78));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(130,160,255,.2);box-shadow:0 -1px 0 rgba(47,102,245,.18),0 -14px 40px rgba(47,102,245,.08);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
