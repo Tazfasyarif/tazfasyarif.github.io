@@ -108,7 +108,7 @@ const dbSave=async data=>{const D=O.db;if(!D||D.mode!=='row'||!D.idCol)throw Obj
 const idleTxt=()=>CFG.idleMinutes>=120?Math.round(CFG.idleMinutes/60)+' jam':CFG.idleMinutes+' menit';
 const startSb=()=>{O.tok='sb';O.user=(O.sb&&O.sb.email)||'owner';O.locked=false;O.msg='';O.last=Date.now();LS.set('own-act',String(O.last));O.warned=false;return enter()};
 const lockNow=reason=>{llEnd(llWhy(reason));O.tok='';sbOut();O.locked=true;O.msg=reason||'';O.view='sblogin';render()};
-const enter=async()=>{O.view='loading';render();try{if(!(O.data&&dirty()))await loadData();O.view='shell'}catch(e){if(e.status===401){lockNow('Sesi ditolak server. Masuk lagi.');return}O.view='shell';toast('Gagal memuat data: '+e.message,'err')}render();if(O.restored){O.restored=false;toast('Draft perubahan sebelumnya dipulihkan. Cek lalu Publish, atau Buang.','warn')}
+const enter=async()=>{O.view='loading';render();try{if(!(O.data&&dirty()))await loadData();if(SS.get('own-json-pending')&&O.data&&!dirty())pubJson();O.view='shell'}catch(e){if(e.status===401){lockNow('Sesi ditolak server. Masuk lagi.');return}O.view='shell';toast('Gagal memuat data: '+e.message,'err')}render();if(O.restored){O.restored=false;toast('Draft perubahan sebelumnya dipulihkan. Cek lalu Publish, atau Buang.','warn')}
  if(O.seeded){O.seeded=false;toast('Data situs disalin ke database Supabase sebagai isi awal.','ok')}
  if(O.dbErr){toast('Database Supabase tidak terbaca: '+O.dbErr+'. Publish dimatikan sampai ini beres.','err')}};
 
@@ -425,6 +425,8 @@ const stCall=async(method,url,hd,body,retry)=>{let r,j=null;
 const stPut=(key,blob,ext)=>stCall('POST',stBase()+'object/'+STB()+'/'+key,{'Content-Type':MIME[ext]||blob.type||'application/octet-stream','x-upsert':'false','cache-control':'max-age=31536000'},blob);
 const stDel=keys=>stCall('DELETE',stBase()+'object/'+STB(),{'Content-Type':'application/json'},JSON.stringify({prefixes:keys}));
 const stRefs=d=>{const set=new Set(),w=v=>{if(typeof v==='string'){const t=v.trim();if(stKey(t))set.add(t)}else if(Array.isArray(v))v.forEach(w);else if(v&&typeof v==='object')Object.values(v).forEach(w)};w(d);return set};
+const stPutJson=data=>stCall('POST',stBase()+'object/'+STB()+'/site.json',{'Content-Type':'application/json','x-upsert':'true','cache-control':'max-age=60'},new Blob([JSON.stringify(data)],{type:'application/json'}));
+const pubJson=async()=>{for(let i=0;i<2;i++){try{await stPutJson(O.data);SS.del('own-json-pending');return true}catch(e){}}SS.set('own-json-pending','1');return false};
 const planStCleanup=()=>{let old;try{old=JSON.parse(O.orig)}catch(e){return []}
  const now=stRefs(O.data),c=new Set();stRefs(old).forEach(u=>{if(!now.has(u))c.add(u)});O.ups.forEach(u=>{if(stKey(u)&&!now.has(u))c.add(u)});return [...c]};
 const processUpload=async(file,key,sk)=>{
@@ -510,7 +512,7 @@ const publish=async()=>{if(O.busy||!dirty()||O.view!=='shell')return;
    else toast('Gagal menyimpan ke database: '+e.message,'err');
    return}
   if(sdel.length){try{await stDel(sdel.map(stKey))}catch(e){toast('Sebagian file lama di penyimpanan tidak terhapus: '+((e&&e.message)||'error'),'warn')}}
-  chLog(L);O.ups=[];SS.del('own-ups');O.size=JSON.stringify(O.data).length;toast('Berhasil dipublish. Situs sudah ter-update.','ok')}
+  chLog(L);O.ups=[];SS.del('own-ups');O.size=JSON.stringify(O.data).length;const jok=await pubJson();toast(jok?'Berhasil dipublish. Situs sudah ter-update.':'Data tersimpan, tapi salinan publik gagal diperbarui. Akan dicoba lagi otomatis saat dashboard dibuka.',jok?'ok':'warn')}
  catch(e){toast('Gagal publish: '+((e&&e.message)||'error'),'err')}
  finally{O.busy=false;saveDraft();if(O.view==='shell')view(true);if(dbDone)setTimeout(trBg,0)}};
 const discard=async()=>{if(!dirty()||O.busy)return;if(!await ask('Buang perubahan?','Semua perubahan yang belum dipublish dikembalikan ke versi terakhir di database.','Buang',true))return;O.data=JSON.parse(O.orig);clearDraft();view(true);toast('Perubahan dibuang')};

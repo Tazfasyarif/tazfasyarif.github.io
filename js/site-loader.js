@@ -30,6 +30,11 @@ function pull(ms){
 
 function pullR(){var t0=Date.now();
  return pull(15000).then(function(d){return d||(Date.now()-t0<3000?pull(10000):null)}).then(function(d){if(d)saveSnap(d);return d})}
+function fromStore(ms){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},ms);
+ return fetch(BASE+'/storage/v1/object/public/'+encodeURIComponent(S.bucket||'media')+'/site.json',{signal:ac?ac.signal:undefined})
+  .then(function(r){return r.ok?r.json():null})
+  .then(function(d){clearTimeout(t);return isSite(d)?d:null})
+  .catch(function(){clearTimeout(t);return null})}
 function fromDb(ms){var p=pullR();
  return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 
@@ -40,7 +45,7 @@ function loadFx(){
  if(fxState)return;fxState=1;
  if(/^\/owner(\/|$)/.test(location.pathname))return;
  FX.forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})}
-var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=2f96488d','/js/owner-ui.js?v=63abdd81'];
+var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=f759dc76','/js/owner-ui.js?v=28371808'];
 var ownerState=0;
 function loadOwner(cb){
  if(ownerState===2){cb&&cb();return}
@@ -87,9 +92,9 @@ if(snap){
  pullR();
  dom.then(function(){window.SITE=RT.fix(snap);window.SITE_SRC='cache';boot(afterBoot)})}
 else{
- Promise.all([fromDb(1500),dom]).then(function(a){
+ Promise.all([fromStore(1500).then(function(d){if(d){saveSnap(d);window.SITE_SRC='store';return d}return fromDb(1500).then(function(x){if(x)window.SITE_SRC='db';return x})}),dom]).then(function(a){
   var d=a[0];
-  if(d){window.SITE=RT.fix(d);window.SITE_SRC='db';boot(afterBoot)}
+  if(d){window.SITE=RT.fix(d);boot(afterBoot)}
   else{window.SITE_SRC='none';boot(afterBoot)}})}
 });
 })();
