@@ -81,6 +81,7 @@ function gate(){
 
 gate().then(function(ok){
 if(!ok)return;
+JS.forEach(function(src){var l=document.createElement('link');l.rel='preload';l.as='script';l.href=src;document.head.appendChild(l)});
 var dom=new Promise(function(res){if(document.readyState==='complete')res();else document.addEventListener('DOMContentLoaded',function(){res()})});
 var snap=loadSnap();
 if(snap){
