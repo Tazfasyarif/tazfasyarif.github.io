@@ -1,0 +1,16 @@
+.promo{margin-top:56px}
+.promo[hidden],.promo [hidden]{display:none!important}
+.pm-track{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.pm-track::-webkit-scrollbar{display:none}
+.pm-slide{flex:0 0 100%;scroll-snap-align:center;overflow:hidden;border-radius:22px;background:linear-gradient(160deg,rgba(47,102,245,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);color:var(--ink);text-decoration:none;text-align:left}
+.pm-slide img{display:block;width:100%;height:auto}
+.pm-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px}
+.pm-text{flex:1 1 240px;min-width:0}
+.pm-badge{display:inline-block;margin-bottom:8px;padding:4px 11px;border-radius:99px;background:linear-gradient(90deg,#ff8a3d,#ff3d77);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pm-text h3{margin:0;font-size:clamp(1.1rem,3vw,1.45rem);font-weight:800;line-height:1.3}
+.pm-text p{margin:6px 0 0;color:var(--dim);font-size:.92rem;line-height:1.6;white-space:pre-line}
+.pm-cta{padding:11px 22px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:.9rem;transition:transform .2s var(--e),box-shadow .2s}
+a.pm-slide:hover .pm-cta{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--blue) 45%,transparent)}
+.pm-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.pm-dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .3s var(--e),background .3s}
+.pm-dots button.on{width:26px;background:var(--blue)}

@@ -35,14 +35,14 @@ function fromStore(ms){var ac=window.AbortController?new AbortController():null,
   .then(function(r){return r.ok?r.json():null})
   .then(function(d){clearTimeout(t);return isSite(d)?d:null})
   .catch(function(){clearTimeout(t);return null})}
-var JS=['/js/brands.js?v=41c534aa','/js/script.js?v=eb07d870','/js/i18n.js?v=0379ef55','/js/catalog.js?v=79b67b98','/js/comments.js?v=754b00f7','/js/sidebar.js?v=efd9660e','/js/music.js?v=7f795817','/js/skills.js?v=a44a66af','/js/market.js?v=bf82608f','/js/app.js?v=a1e0ea20','/js/kurs.js?v=7a8916b8','/js/water.js?v=2e47647e'];
+var JS=['/js/brands.js?v=41c534aa','/js/script.js?v=eb07d870','/js/i18n.js?v=0379ef55','/js/catalog.js?v=79b67b98','/js/promo.js?v=cb62f340','/js/comments.js?v=754b00f7','/js/sidebar.js?v=efd9660e','/js/music.js?v=7f795817','/js/skills.js?v=a44a66af','/js/market.js?v=bf82608f','/js/app.js?v=a1e0ea20','/js/kurs.js?v=7a8916b8','/js/water.js?v=2e47647e'];
 var FX=['/vendor/gsap-3.15.1.min.js','/vendor/ScrollTrigger-3.15.1.min.js','/vendor/lenis-1.3.30.min.js','/vendor/motion-15.0.2.js','/js/fx.js?v=fb8ac59b'];
 var fxState=0;
 function loadFx(){
  if(fxState)return;fxState=1;
  if(/^\/owner(\/|$)/.test(location.pathname))return;
  FX.forEach(function(src){var s=document.createElement('script');s.src=src;s.async=false;document.body.appendChild(s)})}
-var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=f759dc76','/js/owner-ui.js?v=28371808'];
+var OWNER=['/css/owner.css?v=13d2d666','/js/owner.js?v=c63d00ed','/js/owner-ui.js?v=9bb56c6e'];
 var ownerState=0;
 function loadOwner(cb){
  if(ownerState===2){cb&&cb();return}
